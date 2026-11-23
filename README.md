@@ -42,22 +42,19 @@ local file, a `?pdf=` link, or any PDF published under `3d-club/`, with pen,
 line, arrow, eraser, colour, undo/redo, and print tools. Annotations autosave in
 the browser on that device.
 
-There is also a **Tutorials** section of animated worked examples (a problem,
-then the solution steps on a draggable timeline) and a **Sims & Demos**
-section listing standalone p5.js simulations, browser demos, and a classroom
-game. Each one lives in `sims/<slug>/` (a self-contained page plus, for sims, a
-`sketch.js` ES module) and is described by `data/sims.csv` or
-`data/demos.csv` (`slug,title,grade,description`; demos take an optional fifth
-`kind` column, set to `Game` for Basado Bowl). The whole
-`sims/` tree is copied to `dist/sims/` at build time; p5 is vendored at
-`sims/vendor/p5.min.js`. `sims/lift-force/` is the arena shooter: A/D move, W
-jumps (twice for a double), the mouse aims and fires, `1`–`4` swap weapons.
-`sims/delta-v/` is the top-down John Wick chase: balance engine force against
-drag, match the target car's speed and position, then press Space to make the
-jump before the 60-second heat catches up. `sims/momentum-rescue/` is the
-gravity-and-collisions rescue game.
+There is also a **Sims** section listing standalone p5.js physics
+simulations. Each one lives in `sims/<slug>/` (a self-contained page plus a
+`sketch.js` ES module) and is described by `data/sims.csv`
+(`slug,title,grade,description`). The sims are copied to `dist/sims/` at build
+time; p5 is vendored at `sims/vendor/p5.min.js`.
 
-`sims/basado-bowl/` is **Basado Bowl**, the teacher-run three-team trivia game:
+Games and demos are **disabled**: Lift Force, Momentum Rescue, Delta-V, and
+Basado Bowl stay under `sims/` with their metadata in `data/demos.csv`, but
+`deploy.sh` removes their folders (and the shared `sims/questions/` bank) from
+`dist/`, and the landing page does not render them. Tutorials have been
+removed from the site and the repository.
+
+`sims/basado-bowl/` is **Basado Bowl** (kept as disabled source), the teacher-run three-team trivia game:
 The Blue, Red, and Yellow teams stand on floating candy platforms, each with a single item
 orb hovering over an open palm. Teams draft Shield, Double Down, Magic Missile,
 and Jinx — one item before round 1, then a new item after every 5 rounds — and
@@ -80,9 +77,10 @@ match time and time above the noise threshold, and both appear on the game-over
 screen. Tied leaders go to sudden death,
 which uses only tied teams, hard questions, and a 15-second timer; no items can
 be used there. There is no
-shop and no star currency. Questions live in
-`sims/basado-bowl/questions/` and `sims/basado-bowl/questions/bank/`, the
-characters and pixel sprites in `sims/basado-bowl/characters.js`, and all
+shop and no star currency. Questions live in the shared bank at
+`sims/questions/` (with the large authored sets in `sims/questions/bank/`), the
+characters and pixel sprites in
+`sims/basado-bowl/characters.js`, and all
 balance values (points, timers, round default) in `sims/basado-bowl/config.js`. Add `?dev=1` for the debug bar,
 `?fresh=1` to clear the saved match, `?phase=draft` to open the first draft, and
 `?phase=question` to jump straight into a question while editing.

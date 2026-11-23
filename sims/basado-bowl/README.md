@@ -7,8 +7,9 @@ arena. The teacher chooses the units once at setup; every turn draws a random
 question from those units. Every question is worth 100 points and runs on a
 30-second timer.
 
-Published at **`/sims/basado-bowl/`** and listed as a **Game** card in the
-landing page's Sims & Demos section.
+> **Currently disabled:** the source is kept in the repository, but the game is
+> not published and is not listed on the landing page. See the "Simulations"
+> section of the repo's `AGENTS.md` to re-enable it.
 
 ## Run locally
 

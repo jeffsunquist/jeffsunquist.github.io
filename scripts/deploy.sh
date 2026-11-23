@@ -23,8 +23,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 # `SKIP_DECKS=1` keeps existing deck folders in dist/ and only refreshes the
-# landing page, sims, games, tutorials, and utility pages — the fast loop for
-# iterating on those. A normal build starts from a clean dist/.
+# landing page, sims, and utility pages — the fast loop for iterating on those.
+# A normal build starts from a clean dist/.
 if [ "${SKIP_DECKS:-0}" = "1" ]; then
   mkdir -p dist
 else
@@ -52,21 +52,24 @@ fi
 
 # Standalone p5.js simulations (sims/ -> dist/sims/). Each sim is a
 # self-contained page (p5 is vendored at sims/vendor/p5.min.js) linked from the
-# landing page's "Sims (WIP)" section. Not copied into the decks.
+# landing page's "Sims" section. Not copied into the decks.
 if [ -d sims ]; then
   mkdir -p dist/sims
   cp -r sims/. dist/sims/
 fi
 
-# Interactive tutorials: page + shared player, plus the KaTeX runtime they use.
-# Sources live in tutorials/ and are copied verbatim (like sims/).
-if [ -d tutorials ]; then
-  mkdir -p dist/tutorials
-  cp -r tutorials/. dist/tutorials/
-fi
-if [ -d node_modules/katex/dist ]; then
-  mkdir -p dist/katex
-  cp -r node_modules/katex/dist/. dist/katex/
+# Games and demos are disabled: their source stays under sims/ and in
+# data/demos.csv, but they are neither rendered on the landing page nor
+# published. Drop their folders (and the shared question bank only they use)
+# from the built site.
+if [ -f data/demos.csv ]; then
+  while IFS=, read -r slug _; do
+    slug="${slug//[[:space:]]/}"
+    [ -z "$slug" ] && continue
+    [ "$slug" = "slug" ] && continue
+    rm -rf "dist/sims/$slug"
+  done < data/demos.csv
+  rm -rf dist/sims/questions
 fi
 
 # Lesson decks follow the handout naming scheme {TOPIC}-{KIND}{NN}_{Title}
@@ -75,8 +78,8 @@ fi
 # reach the site as stray lesson cards.
 DECK_RE='^[A-Z]{2,5}-L?[0-9]{2}_.*\.md$'
 
-# `SKIP_DECKS=1` is a fast local path for iterating on the landing page, sims,
-# and games: it rebuilds everything else and leaves any existing dist/ decks in
+# `SKIP_DECKS=1` is a fast local path for iterating on the landing page and
+# sims: it rebuilds everything else and leaves any existing dist/ decks in
 # place (a clean checkout has none, so lesson links will be dead until a full
 # build).
 if [ "${SKIP_DECKS:-0}" = "1" ]; then
@@ -347,69 +350,9 @@ if [ -f data/sims.csv ]; then
   sims_json="[$sim_items]"
 fi
 
-# Demos and games from data/demos.csv (`slug,title,grade,description[,kind]`;
-# same shape as sims.csv, with an optional 5th column for the card label and
-# icon — "Demo" by default, "Game" for Basado Bowl). Files live in
-# sims/<slug>/ so they share the vendored p5 build; keep descriptions
-# comma-free.
-demos_json='[]'
-if [ -f data/demos.csv ]; then
-  demo_items=''
-  gf=1
-  while IFS=, read -r slug title grade description kind; do
-    slug="$(clean "${slug:-}")"
-    title="$(clean "${title:-}")"
-    grade="$(clean "${grade:-}")"
-    description="$(clean "${description:-}")"
-    kind="$(clean "${kind:-}")"
-    [ -z "$kind" ] && kind="Demo"
-    [ -z "$slug" ] && continue
-    [ "$slug" = "slug" ] && continue
-
-    case "$grade" in
-      G6|g6|6) g_g6=true; g_g7=false ;;
-      G7|g7|7) g_g6=false; g_g7=true ;;
-      *)       g_g6=true; g_g7=true ;;
-    esac
-
-    case "$kind" in
-      Game) icon="/icons/game.svg" ;;
-      *)    icon="/icons/demo.svg" ;;
-    esac
-
-    [ "$gf" -eq 1 ] || demo_items+=','
-    gf=0
-    demo_items+="{\"slug\":$(json_str "$slug"),\"url\":$(json_str "/sims/$slug/"),\"kind\":$(json_str "$kind"),\"title\":$(json_str "$title"),\"description\":$(json_str "$description"),\"icon\":$(json_str "$icon"),\"g6\":$g_g6,\"g7\":$g_g7}"
-  done < data/demos.csv
-  demos_json="[$demo_items]"
-fi
-
-# Tutorials from data/tutorials.csv (`slug,title,grade,description`; keep
-# descriptions comma-free). Pages live in tutorials/<slug>/.
-tutorials_json='[]'
-if [ -f data/tutorials.csv ]; then
-  tutorial_items=''
-  tf=1
-  while IFS=, read -r slug title grade description; do
-    slug="$(clean "${slug:-}")"
-    title="$(clean "${title:-}")"
-    grade="$(clean "${grade:-}")"
-    description="$(clean "${description:-}")"
-    [ -z "$slug" ] && continue
-    [ "$slug" = "slug" ] && continue
-
-    case "$grade" in
-      G6|g6|6) g_g6=true; g_g7=false ;;
-      G7|g7|7) g_g6=false; g_g7=true ;;
-      *)       g_g6=true; g_g7=true ;;
-    esac
-
-    [ "$tf" -eq 1 ] || tutorial_items+=','
-    tf=0
-    tutorial_items+="{\"slug\":$(json_str "$slug"),\"url\":$(json_str "/tutorials/$slug/"),\"kind\":$(json_str "Tutorial"),\"title\":$(json_str "$title"),\"description\":$(json_str "$description"),\"icon\":$(json_str "/icons/tutorial.svg"),\"g6\":$g_g6,\"g7\":$g_g7}"
-  done < data/tutorials.csv
-  tutorials_json="[$tutorial_items]"
-fi
+# Games and demos (data/demos.csv) and tutorials (formerly data/tutorials.csv)
+# are disabled. Their source is retained, but they are not rendered on the
+# landing page; the demos' folders are excluded from dist/sims/ above.
 
 # Class Clock: standalone page at /clock/, with the schedule CSV served from
 # /data/schedule.csv. The CSV lives in this repo so GitHub Pages builds are
@@ -535,8 +478,6 @@ fi
 template="$(cat scripts/index.template.html)"
 template="${template//__LESSONS_JSON__/$lessons_json}"
 template="${template//__SIMS_JSON__/$sims_json}"
-template="${template//__DEMOS_JSON__/$demos_json}"
-template="${template//__TUTORIALS_JSON__/$tutorials_json}"
 template="${template//__ELEMENT_TIERS_JSON__/$element_tiers_json}"
 template="${template//__AURA_LABELS__/$aura_labels_js}"
 template="${template//__AURA_DATA__/$aura_data_js}"
