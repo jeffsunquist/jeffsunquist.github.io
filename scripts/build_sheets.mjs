@@ -1,13 +1,16 @@
 // =============================================================================
-// build_formula_sheet.mjs — render the A4 formula sheets to PDF.
+// build_sheets.mjs — render the A4 formula and reference sheets to PDF.
 //
-// Source: reference/formula-sheet-<grade>.md (Markdown + KaTeX). A logical page
-// is delimited by an HTML comment `<!-- page -->`; each becomes one printed A4
-// side laid out in 3 columns. Rendered with markdown-it (+ KaTeX) and printed
-// by Playwright Chromium (served over a small local HTTP server so /public
-// figures and node_modules/katex resolve). Output: pdfs/Formula_Sheet_<Grade>.pdf
+// Formula sheets: reference/formula-sheet-<grade>.md (formulas only).
+// Reference sheets: reference/reference-sheet-<grade>.md (expanded material).
+// A logical page is delimited by an HTML comment `<!-- page -->`; each becomes
+// one printed A4 side. Formula sheets use 2 columns; reference sheets use 3.
+// Rendered with markdown-it (+ KaTeX) and printed by Playwright Chromium
+// (served over a small local HTTP server so /public figures and
+// node_modules/katex resolve).
+// Output: pdfs/Formula_Sheet_<Grade>.pdf and pdfs/Reference_Sheet_<Grade>.pdf
 //
-// Run: node scripts/build_formula_sheet.mjs
+// Run: node scripts/build_sheets.mjs
 // =============================================================================
 
 import MarkdownIt from 'markdown-it'
@@ -141,6 +144,8 @@ body { margin:0; color:#0f172a; line-height:1.32;
   font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
 .page { column-count:3; column-gap:5mm; column-rule:1px solid #e2e8f0; }
 .page + .page { break-before: page; }
+body.formula .page { column-count:2; }
+body.formula p { margin:.7em 0; font-size:1.12rem; }
 h1 { column-span:all; font-family:'Patrick Hand', sans-serif; font-size:2rem; line-height:1;
   margin:0 0 1.6mm; padding-bottom:.7mm; border-bottom:2.5px solid #111827; letter-spacing:.3px; }
 h2 { font-size:1.02rem; line-height:1.12; margin:.75em 0 .28em; padding:.2em .45em; background:#111827;
@@ -199,7 +204,7 @@ function renderSheet(source) {
   return parts.map(p => `<section class="page">\n${md.render(p)}\n</section>`).join('\n')
 }
 
-async function build(server, file, outName) {
+async function build(server, file, outName, kind) {
   const { port } = server.address()
   const source = await readFile(path.join(REF, file), 'utf8')
   const html = `<!doctype html>
@@ -207,7 +212,7 @@ async function build(server, file, outName) {
 <title>${file}</title>
 <link rel="stylesheet" href="/node_modules/katex/dist/katex.min.css">
 <style>${STYLE}</style></head>
-<body>
+<body class="${kind}">
 ${renderSheet(source)}
 </body></html>`
   await mkdir(TMP, { recursive: true })
@@ -236,11 +241,13 @@ async function main() {
   const server = await startServer()
   try {
     const sheets = [
-      ['formula-sheet-g6.md', 'Formula_Sheet_G6.pdf'],
-      ['formula-sheet-g7.md', 'Formula_Sheet_G7.pdf'],
+      ['formula-sheet-g6.md', 'Formula_Sheet_G6.pdf', 'formula'],
+      ['formula-sheet-g7.md', 'Formula_Sheet_G7.pdf', 'formula'],
+      ['reference-sheet-g6.md', 'Reference_Sheet_G6.pdf', 'reference'],
+      ['reference-sheet-g7.md', 'Reference_Sheet_G7.pdf', 'reference'],
     ]
-    for (const [file, out] of sheets) {
-      const pdf = await build(server, file, out)
+    for (const [file, out, kind] of sheets) {
+      const pdf = await build(server, file, out, kind)
       console.log(`built ${path.relative(ROOT, pdf)}`)
     }
   } finally {
