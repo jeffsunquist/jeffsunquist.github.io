@@ -81,6 +81,151 @@
       opacity: 0.85;
     }
 
+    /* --- Problem solving & free-body reference band --- */
+
+    #reference-section { margin-top: 1.5rem; }
+
+    .reference-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr);
+      gap: 1rem;
+      align-items: start;
+    }
+
+    .ref-panel {
+      background: #fbfaf6;
+      border: 1px solid var(--line);
+      border-radius: 1rem;
+      padding: 1.1rem 1.2rem 1.15rem;
+      box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+    }
+
+    .ref-panel h3 {
+      font-family: var(--hand);
+      font-weight: 400;
+      font-size: 1.55rem;
+      line-height: 1.1;
+      margin: 0 0 0.75rem;
+      color: var(--ink);
+    }
+
+    .steps-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 0.6rem;
+    }
+
+    .steps-list li {
+      display: flex;
+      gap: 0.65rem;
+      align-items: flex-start;
+      font-size: 0.92rem;
+      line-height: 1.35;
+    }
+
+    .step-num {
+      flex: 0 0 auto;
+      width: 1.65rem;
+      height: 1.65rem;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--ink);
+      color: #fff;
+      font-family: var(--hand);
+      font-size: 1.05rem;
+      line-height: 1;
+      margin-top: 0.05rem;
+    }
+
+    .ref-link {
+      display: inline-block;
+      margin-top: 0.9rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .ref-link:hover { text-decoration: underline; }
+
+    .fbd-rule {
+      margin: 0 0 0.8rem;
+      font-size: 0.86rem;
+      line-height: 1.4;
+      color: var(--muted);
+    }
+
+    .fbd-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.65rem;
+    }
+
+    .fbd-card {
+      margin: 0;
+      padding: 0.45rem 0.35rem 0.4rem;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 0.75rem;
+      text-align: center;
+    }
+
+    .fbd-card svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 132px;
+    }
+
+    .fbd-card figcaption {
+      margin-top: 0.15rem;
+      font-size: 0.72rem;
+      line-height: 1.25;
+      color: var(--muted);
+    }
+
+    .fbd-label {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-style: italic;
+      font-size: 16px;
+      fill: var(--ink);
+    }
+
+    .fbd-checklist {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem 0.85rem;
+      margin: 0.85rem 0 0;
+      padding: 0.7rem 0 0;
+      border-top: 1px dashed var(--line);
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .fbd-checklist li::before {
+      content: '✓';
+      color: var(--g6);
+      margin-right: 0.3rem;
+      font-weight: 700;
+    }
+
+    .fbd-note {
+      margin: 0.55rem 0 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 860px) {
+      .reference-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 460px) {
+      .fbd-grid { grid-template-columns: 1fr; }
+      .fbd-card svg { max-height: 120px; }
+    }
+
     /* --- Toolbar (grade filter) --- */
 
     .toolbar {
@@ -477,6 +622,111 @@
   </div>
 
   <main>
+    <section id="reference-section" aria-labelledby="reference-title">
+      <div class="section-head">
+        <h2 id="reference-title">Problem Solving &amp; Free-Body Diagrams</h2>
+        <span class="rule"></span>
+      </div>
+      <div class="reference-grid">
+        <article class="ref-panel">
+          <h3>Four Problem-Solving Steps</h3>
+          <ol class="steps-list">
+            <li>
+              <span class="step-num" aria-hidden="true">1</span>
+              <span><strong>Annotate</strong> the problem to find the quantities.</span>
+            </li>
+            <li>
+              <span class="step-num" aria-hidden="true">2</span>
+              <span><strong>What equation</strong> connects the quantities?</span>
+            </li>
+            <li>
+              <span class="step-num" aria-hidden="true">3</span>
+              <span><strong>Plug in</strong> with units and solve.</span>
+            </li>
+            <li>
+              <span class="step-num" aria-hidden="true">4</span>
+              <span><strong>Check</strong> the units and direction (if applicable).</span>
+            </li>
+          </ol>
+          <a class="ref-link" href="/SCI-L04_Problem_Solving/">Open the Problem Solving lesson <span aria-hidden="true">→</span></a>
+        </article>
+
+        <article class="ref-panel">
+          <h3>Free-Body Diagrams</h3>
+          <p class="fbd-rule">Draw <strong>one object</strong> and every force acting <strong>on</strong> it as labeled arrows from a dot.</p>
+
+          <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+            <defs>
+              <marker id="fbd-arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M0,0 L10,5 L0,10 Z" fill="#1f2937"></path>
+              </marker>
+            </defs>
+          </svg>
+
+          <div class="fbd-grid">
+            <figure class="fbd-card">
+              <svg viewBox="0 0 180 150" role="img" aria-labelledby="fbd-table-title">
+                <title id="fbd-table-title">Box at rest on a table: normal force up, weight down</title>
+                <line x1="90" y1="68" x2="90" y2="22" stroke="#1f2937" stroke-width="2" stroke-linecap="round" marker-end="url(#fbd-arrow)"></line>
+                <line x1="90" y1="82" x2="90" y2="128" stroke="#1f2937" stroke-width="2" stroke-linecap="round" marker-end="url(#fbd-arrow)"></line>
+                <circle cx="90" cy="75" r="6" fill="#1f2937"></circle>
+                <text class="fbd-label" x="97" y="30"><tspan>F</tspan><tspan font-size="10" dy="3">N</tspan></text>
+                <text class="fbd-label" x="97" y="124"><tspan>F</tspan><tspan font-size="10" dy="3">g</tspan></text>
+              </svg>
+              <figcaption>At rest on a table</figcaption>
+            </figure>
+
+            <figure class="fbd-card">
+              <svg viewBox="0 0 180 150" role="img" aria-labelledby="fbd-hanging-title">
+                <title id="fbd-hanging-title">Box hanging from a rope: tension up, weight down</title>
+                <line x1="90" y1="68" x2="90" y2="22" stroke="#1f2937" stroke-width="2" stroke-linecap="round" marker-end="url(#fbd-arrow)"></line>
+                <line x1="90" y1="82" x2="90" y2="128" stroke="#1f2937" stroke-width="2" stroke-linecap="round" marker-end="url(#fbd-arrow)"></line>
+                <circle cx="90" cy="75" r="6" fill="#1f2937"></circle>
+                <text class="fbd-label" x="97" y="30"><tspan>F</tspan><tspan font-size="10" dy="3">T</tspan></text>
+                <text class="fbd-label" x="97" y="124"><tspan>F</tspan><tspan font-size="10" dy="3">g</tspan></text>
+              </svg>
+              <figcaption>Hanging from a rope</figcaption>
+            </figure>
+
+            <figure class="fbd-card">
+              <svg viewBox="0 0 180 150" role="img" aria-labelledby="fbd-friction-title">
+                <title id="fbd-friction-title">Box sliding with friction: normal force up, weight down, push right, friction left</title>
+                <line x1="90" y1="68" x2="90" y2="22" stroke="#1f2937" stroke-width="2" stroke-linecap="round" marker-end="url(#fbd-arrow)"></line>
+                <line x1="90" y1="82" x2="90" y2="128" stroke="#1f2937" stroke-width="2" stroke-linecap="round" marker-end="url(#fbd-arrow)"></line>
+                <line x1="97" y1="75" x2="162" y2="75" stroke="#1f2937" stroke-width="2" stroke-linecap="round" marker-end="url(#fbd-arrow)"></line>
+                <line x1="83" y1="75" x2="18" y2="75" stroke="#1f2937" stroke-width="2" stroke-linecap="round" marker-end="url(#fbd-arrow)"></line>
+                <circle cx="90" cy="75" r="6" fill="#1f2937"></circle>
+                <text class="fbd-label" x="97" y="30"><tspan>F</tspan><tspan font-size="10" dy="3">N</tspan></text>
+                <text class="fbd-label" x="97" y="124"><tspan>F</tspan><tspan font-size="10" dy="3">g</tspan></text>
+                <text class="fbd-label" x="118" y="64"><tspan>F</tspan><tspan font-size="10" dy="3">push</tspan></text>
+                <text class="fbd-label" x="16" y="64"><tspan>F</tspan><tspan font-size="10" dy="3">f</tspan></text>
+              </svg>
+              <figcaption>Sliding with friction</figcaption>
+            </figure>
+
+            <figure class="fbd-card">
+              <svg viewBox="0 0 180 150" role="img" aria-labelledby="fbd-freefall-title">
+                <title id="fbd-freefall-title">Box in free fall: only weight acts on it</title>
+                <line x1="90" y1="70" x2="90" y2="132" stroke="#1f2937" stroke-width="2" stroke-linecap="round" marker-end="url(#fbd-arrow)"></line>
+                <circle cx="90" cy="64" r="6" fill="#1f2937"></circle>
+                <text class="fbd-label" x="97" y="124"><tspan>F</tspan><tspan font-size="10" dy="3">g</tspan></text>
+              </svg>
+              <figcaption>In free fall</figcaption>
+            </figure>
+          </div>
+
+          <ul class="fbd-checklist">
+            <li>One object only</li>
+            <li>Only forces on it</li>
+            <li>Arrows from a dot</li>
+            <li>Length = magnitude</li>
+            <li>Head = direction</li>
+          </ul>
+          <p class="fbd-note">Labels: <em>F</em><sub>g</sub> weight &middot; <em>F</em><sub>N</sub> normal force &middot; <em>F</em><sub>f</sub> friction.</p>
+        </article>
+      </div>
+    </section>
+
     <section id="lessons-section">
       <div class="section-head">
         <h2>Lessons</h2>

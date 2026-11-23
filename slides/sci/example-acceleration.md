@@ -1,4 +1,5 @@
 ---
+zoom: 0.85
 LO:
   - SCI-16
 ---
@@ -7,17 +8,17 @@ LO:
 
 
 
-A car goes from <mark>$10 \frac{\text{m}}{\text{s}}$</mark> to <mark>$30 \frac{\text{m}}{\text{s}}$</mark> in <mark>$5 \text{ s}$</mark>. What is its <mark>$\text{acceleration}$</mark>?
+A car goes from $\overset{v_0}{\underline{10\ \mathrm{\frac{m}{s}}}}$ to $\overset{v}{\underline{30\ \mathrm{\frac{m}{s}}}}$ in $\overset{t}{\underline{5\ \mathrm{s}}}$. What is its $\overset{a}{\underline{\text{acceleration}}}$?
 
 
 <v-click>
 
-$a = \frac{v - v_0}{t} = \frac{30 \frac{\text{m}}{\text{s}} - 10 \frac{\text{m}}{\text{s}}}{5 \text{ s}} = \frac{20 \frac{\text{m}}{\text{s}}}{5 \text{ s}} = +4 \frac{\text{m}}{\text{s}^2}$
+$a = \frac{v - v_0}{t} = \frac{30\ \mathrm{\frac{m}{s}} - 10\ \mathrm{\frac{m}{s}}}{5\ \mathrm{s}} = \frac{20\ \mathrm{\frac{m}{s}}}{5\ \mathrm{s}} = \boxed{+4\ \mathrm{\frac{m}{s^2}}}$
 
 </v-click>
 
 <v-click>
 
-$a$: $\frac{\text{m}}{\text{s}^2}$, positive
+$a$: $\mathrm{\frac{m}{s^2}}$, positive
 
 </v-click>

@@ -6,17 +6,17 @@ LO:
 ## Example 1
 
 
-A train travels <mark>$180 \text{ km}$</mark> in <mark>$2 \text{ h}$</mark>. What is its <mark>$\text{speed}$</mark>?
+A train travels $\overset{d}{\underline{180\ \mathrm{km}}}$ in $\overset{t}{\underline{2\ \mathrm{h}}}$. What is its $\overset{s}{\underline{\text{speed}}}$?
 
 
 <v-click>
 
-$s = \frac{d}{t} = \frac{180 \text{ km}}{2 \text{ h}} = 90 \frac{\text{km}}{\text{h}}$
+$s = \frac{d}{t} = \frac{180\ \mathrm{km}}{2\ \mathrm{h}} = \boxed{90\ \mathrm{\frac{km}{h}}}$
 
 </v-click>
 
 <v-click>
 
-$s$: $\frac{\text{km}}{\text{h}}$, scalar
+$s$: $\mathrm{\frac{km}{h}}$, scalar
 
 </v-click>

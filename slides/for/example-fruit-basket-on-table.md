@@ -12,6 +12,6 @@ LO:
 </center>
 
 
-- **Normal force** $N$ pushes up from the table.
+- **Normal force** $F_N$ pushes up from the table.
 - The basket's own weight and the fruit push the basket down.
 

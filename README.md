@@ -30,7 +30,10 @@ slide and its objective stay inline in the deck. Add, remove, or reorder a
 content slide by editing the `src:` list in the relevant deck file. The textbook
 builder resolves these imports when it compiles the PDFs.
 
-The landing `index.html` is rendered from `scripts/index.template.html` and has a
+The landing `index.html` is rendered from `scripts/index.template.html` and opens
+with a **Problem Solving & Free-Body Diagrams** reference band: the four course
+problem-solving steps plus four labeled FBD examples using `F_g`, `F_N`, and
+`F_f`. Below it, the page has a
 **Lessons** section split into Grade 6 and Grade 7 columns, plus an **Aura
 Tracker** section pairing the aura chart with an element tier list (from
 `data/element_tier.csv`). Lesson cards show an icon, lesson code, "Lesson N of

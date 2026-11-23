@@ -5,16 +5,16 @@ LO:
 
 ## Example 2
 
-A bird flies <mark>$500 \text{ m}\ \text{east}$</mark> in <mark>$25 \text{ s}$</mark>. What is its <mark>$\text{velocity}$</mark>?
+A bird flies $\overset{\Delta x}{\underline{500\ \mathrm{m}}}\,\mathrm{east}$ in $\overset{t}{\underline{25\ \mathrm{s}}}$. What is its $\overset{v}{\underline{\text{velocity}}}$?
 
 <v-click>
 
-$v = \frac{\Delta x}{t} = \frac{500 \text{ m}}{25 \text{ s}} = 20 \frac{\text{m}}{\text{s}} \text{ east}$
+$v = \frac{\Delta x}{t} = \frac{500\ \mathrm{m}}{25\ \mathrm{s}} = \boxed{20\ \mathrm{\frac{m}{s}}\,\mathrm{east}}$
 
 </v-click>
 
 <v-click>
 
-$v$: $\frac{\text{m}}{\text{s}}$, east
+$v$: $\mathrm{\frac{m}{s}}$, east
 
 </v-click>
