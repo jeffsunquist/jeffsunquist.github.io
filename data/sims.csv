@@ -3,3 +3,4 @@ x-t-graph,Position–Time Graph,both,Adjust velocity and watch the live position
 v-t-graph,Velocity–Time Graph,both,Adjust acceleration and watch the live velocity vs. time trace; the slope is acceleration and the shaded area is displacement.
 friction-box,Static vs. Kinetic Friction,both,Push a box on a rough floor and watch static friction give way to kinetic friction.
 suspended-box,Suspended Box,both,Hang a box from one to three ropes and compare the forces at rest and accelerating.
+universal-gravitation,Newton's Law of Universal Gravitation,G7,Scale the masses and separation in four scenarios to see how the gravitational force changes.

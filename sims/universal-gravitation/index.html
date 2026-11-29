@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Newton's Law of Universal Gravitation — Physics Sims</title>
+<link rel="stylesheet" href="../sim.css" />
+<link rel="stylesheet" href="../vendor/katex/katex.min.css" />
+<style>
+  /* Tron theme for this sim only. */
+  html,
+  body {
+    background: #000;
+    color: #e1fcff;
+  }
+  body { background: #000; }
+  .sim-head {
+    background: #000;
+    border-bottom: 1px solid rgba(0, 229, 255, 0.28);
+  }
+  .sim-head h1 {
+    color: #e1fcff;
+    text-shadow: 0 0 14px rgba(0, 229, 255, 0.65);
+  }
+  .sim-head .sub,
+  .sim-head a { color: #00e5ff; }
+  #stage {
+    background: #000;
+    min-height: 580px;
+  }
+  @media (max-width: 760px) { #stage { min-height: 600px; } }
+  #controls {
+    background: #02090d;
+    border-top: 1px solid rgba(0, 229, 255, 0.28);
+    color: #b9eaf5;
+  }
+  #controls label,
+  #controls .readout,
+  #controls .cluster > span { color: #9fd8e5; }
+  #controls.big button,
+  #controls button {
+    color: #dffbff;
+    background: #03121c;
+    border: 1px solid rgba(0, 229, 255, 0.45);
+  }
+  #controls.big button:hover,
+  #controls button:hover {
+    background: #062030;
+    border-color: #00e5ff;
+    box-shadow: 0 0 12px rgba(0, 229, 255, 0.45);
+  }
+  #controls.big button.active,
+  #controls button.active {
+    color: #001018;
+    background: #00e5ff;
+    border-color: #00e5ff;
+    box-shadow: 0 0 18px rgba(0, 229, 255, 0.65);
+  }
+
+  /* Smartboard-scale page chrome. */
+  .sim-head h1 { font-size: calc(1.05rem * var(--sim-scale, 1)); }
+  .sim-head .sub,
+  .sim-head a { font-size: calc(0.8rem * var(--sim-scale, 1)); }
+
+  #controls.big label,
+  #controls.big .readout,
+  #controls.big .cluster {
+    font-size: calc(1.5rem * var(--sim-scale, 1) * 0.8);
+  }
+  #controls.big button {
+    font-size: calc(1.5rem * var(--sim-scale, 1) * 0.8);
+    padding: 0.45em 0.9em;
+  }
+
+  /* Centered KaTeX equation above the objects. */
+  .equation-panel {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(96%, 1700px);
+    z-index: 3;
+    pointer-events: none;
+    text-align: center;
+    background: rgba(2, 14, 22, 0.94);
+    border: 1px solid rgba(0, 229, 255, 0.55);
+    border-radius: calc(12px * var(--sim-scale, 1));
+    box-shadow: 0 0 26px rgba(0, 229, 255, 0.24),
+      0 4px 18px rgba(0, 0, 0, 0.55);
+    padding: calc(6px * var(--sim-scale, 1))
+      calc(14px * var(--sim-scale, 1))
+      calc(8px * var(--sim-scale, 1));
+    font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
+      Helvetica, Arial, sans-serif;
+  }
+  .equation-panel .eq-math {
+    font-size: clamp(16px, 1.5vw, 30px);
+    color: #e1fcff;
+    overflow: hidden;
+  }
+  .equation-panel .katex,
+  .equation-panel .katex-display {
+    color: #e1fcff;
+    text-shadow: 0 0 8px rgba(0, 229, 255, 0.32);
+  }
+  .equation-panel .katex .fbox {
+    border-color: #00e5ff;
+  }
+  .equation-panel .katex-display {
+    margin: 0.15em 0;
+  }
+
+  /* Controls anchored under each object and under the gap. */
+  .overlay-controls {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .body-control {
+    position: absolute;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    width: calc(34px * var(--control-scale, 1));
+    height: var(--control-h, 120px);
+    gap: calc(2px * var(--control-scale, 1));
+    padding: calc(5px * var(--control-scale, 1))
+      calc(4px * var(--control-scale, 1))
+      calc(6px * var(--control-scale, 1));
+    background: rgba(3, 16, 26, 0.94);
+    border: 1px solid rgba(0, 229, 255, 0.45);
+    border-radius: calc(10px * var(--control-scale, 1));
+    box-shadow: 0 0 14px rgba(0, 229, 255, 0.25);
+    font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
+      Helvetica, Arial, sans-serif;
+    pointer-events: auto;
+    user-select: none;
+  }
+  .body-control .bc-name {
+    font-size: calc(11px * var(--control-scale, 1));
+    font-weight: 600;
+    line-height: 1;
+    color: #9fd8e5;
+  }
+  .body-control .bc-btn {
+    width: calc(26px * var(--control-scale, 1));
+    height: calc(22px * var(--control-scale, 1));
+    padding: 0;
+    font-size: calc(16px * var(--control-scale, 1));
+    line-height: 1;
+    color: #dffbff;
+    background: #03121c;
+    border: 1px solid rgba(0, 229, 255, 0.45);
+    border-radius: calc(6px * var(--control-scale, 1));
+    cursor: pointer;
+    touch-action: none;
+  }
+  .body-control .bc-btn:hover:not(:disabled) {
+    background: #062030;
+    border-color: #00e5ff;
+    box-shadow: 0 0 12px rgba(0, 229, 255, 0.5);
+  }
+  .body-control .bc-btn:active:not(:disabled) {
+    background: #00e5ff;
+    color: #001018;
+  }
+  .body-control .bc-btn:disabled { opacity: 0.3; cursor: default; }
+  .body-control .bc-btn:focus-visible {
+    outline: 2px solid #00e5ff;
+    outline-offset: 1px;
+  }
+  .body-control .bc-val {
+    min-width: calc(26px * var(--control-scale, 1));
+    font-size: calc(12px * var(--control-scale, 1));
+    line-height: 1.2;
+    text-align: center;
+    color: #e1fcff;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 760px) {
+    .body-control {
+      width: calc(30px * var(--control-scale, 1));
+      gap: calc(1px * var(--control-scale, 1));
+      padding: calc(3px * var(--control-scale, 1));
+      border-radius: calc(8px * var(--control-scale, 1));
+    }
+    .body-control .bc-name {
+      font-size: calc(9px * var(--control-scale, 1));
+    }
+    .body-control .bc-btn {
+      width: calc(22px * var(--control-scale, 1));
+      height: calc(20px * var(--control-scale, 1));
+      font-size: calc(13px * var(--control-scale, 1));
+      border-radius: calc(5px * var(--control-scale, 1));
+    }
+    .body-control .bc-val {
+      min-width: calc(24px * var(--control-scale, 1));
+      font-size: calc(10px * var(--control-scale, 1));
+    }
+  }
+</style>
+</head>
+<body>
+  <header class="sim-head">
+    <h1>Newton's Law of Universal Gravitation</h1>
+    <a href="/">← Home</a>
+  </header>
+  <div id="stage"></div>
+  <div id="controls" class="sim-controls"></div>
+  <script src="../vendor/p5.min.js"></script>
+  <script src="../vendor/katex/katex.min.js"></script>
+  <script type="module">
+    import sketch from './sketch.js'
+    new p5(sketch, document.getElementById('stage'))
+  </script>
+</body>
+</html>

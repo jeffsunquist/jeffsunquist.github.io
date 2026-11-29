@@ -150,16 +150,16 @@ $$T = |F_g| = mg \qquad F_N = |F_g| = mg$$
 
 - Tension and normal force have **no formula of their own**; these equations come from $F_{\text{net}}=0$.
 
-## Moments
-
-- $\tau = F \times d$ — $\tau$ = moment/torque $(\mathrm{N\cdot m})$, $F$ = force $(\mathrm{N})$, $d$ = **perpendicular** distance from the pivot $(\mathrm{m})$.
-- **Principle of moments:** a beam balances when $F_1 \times d_1 = F_2 \times d_2$ ($\sum \tau_{\text{clockwise}} = \sum \tau_{\text{anticlockwise}}$).
-
 ## Universal Gravitation
 
 $$|F_G| = G\,\frac{m_{1}m_{2}}{r^{2}}$$
 
 - $G = 6.67\times10^{-11}\ \mathrm{N\cdot m^2/kg^2}$. Force magnitude grows with the masses, shrinks with the square of the distance.
+
+## Moments
+
+- $\tau = F \times d$ — $\tau$ = moment/torque $(\mathrm{N\cdot m})$, $F$ = force $(\mathrm{N})$, $d$ = **perpendicular** distance from the pivot $(\mathrm{m})$.
+- **Principle of moments:** a beam balances when $F_1 \times d_1 = F_2 \times d_2$ ($\sum \tau_{\text{clockwise}} = \sum \tau_{\text{anticlockwise}}$).
 
 ## Energy, Work & Power
 
