@@ -48,7 +48,7 @@ $v=\lambda f$
 
 $g=9.8\ \mathrm{m/s^2}$
 
-$G=6.67\times10^{-11}\ \mathrm{N\cdot m^2/kg^2}$
+$G=6.67\times10^{-11}\ \mathrm{N}\cdot\frac{\mathrm{m^2}}{\mathrm{kg^2}}$
 
 $k=9.0\times10^9\ \mathrm{N\cdot m^2/C^2}$
 

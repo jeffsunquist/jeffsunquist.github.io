@@ -10,7 +10,7 @@ zoom: 0.85
 
 - $F_f = \mu F_N$
 
-- $|F_G| = G\,\frac{m_1 m_2}{r^2} \qquad \qquad G = 6.67 \times 10^{-11}\ \mathrm{N\cdot m^2/kg^2}$
+- $|F_G| = G\,\frac{m_1 m_2}{r^2} \qquad \qquad G = 6.67 \times 10^{-11}\ \mathrm{N}\cdot\frac{\mathrm{m^2}}{\mathrm{kg^2}}$
 
 - $\tau = F \times d$
 

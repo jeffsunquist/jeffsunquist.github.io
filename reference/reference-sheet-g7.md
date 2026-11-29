@@ -78,7 +78,7 @@ Common: $1\ \mathrm{km}=1000\ \mathrm{m}$ · $1\ \mathrm{h}=3600\ \mathrm{s}$ ·
 | coeff. of friction | $\mu,\ \mu_s,\ \mu_k$ | — | S |
 | moment | $M$ | $\mathrm{N\cdot m}$ | V |
 | gravity | $g$ | $9.8\ \mathrm{m/s^2}$ | V |
-| grav. constant | $G$ | $6.67\times10^{-11}\ \mathrm{N\cdot m^2/kg^2}$ | S |
+| grav. constant | $G$ | $6.67\times10^{-11}\ \mathrm{N}\cdot\frac{\mathrm{m^2}}{\mathrm{kg^2}}$ | S |
 
 S = scalar, V = vector.
 
@@ -154,7 +154,7 @@ $$T = |F_g| = mg \qquad F_N = |F_g| = mg$$
 
 $$|F_G| = G\,\frac{m_{1}m_{2}}{r^{2}}$$
 
-- $G = 6.67\times10^{-11}\ \mathrm{N\cdot m^2/kg^2}$. Force magnitude grows with the masses, shrinks with the square of the distance.
+- $G = 6.67\times10^{-11}\ \mathrm{N}\cdot\frac{\mathrm{m^2}}{\mathrm{kg^2}}$. Force magnitude grows with the masses, shrinks with the square of the distance.
 
 ## Moments
 
@@ -189,7 +189,7 @@ $$|F_G| = G\,\frac{m_{1}m_{2}}{r^{2}}$$
 ## Constants
 
 - $g = 9.8\ \mathrm{m/s^2}$
-- $G = 6.67\times10^{-11}\ \mathrm{N\cdot m^2/kg^2}$
+- $G = 6.67\times10^{-11}\ \mathrm{N}\cdot\frac{\mathrm{m^2}}{\mathrm{kg^2}}$
 - $k = 9.0\times10^9\ \mathrm{N\cdot m^2/C^2}$
 - $e = 1.6\times10^{-19}\ \mathrm{C}$
 

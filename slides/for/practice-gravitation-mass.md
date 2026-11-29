@@ -9,6 +9,8 @@ One mass is doubled and the distance stays the same.
 
 <v-click>
 
-**Answer:** the force doubles.
+**Answer:** $\dfrac{(2m_1)m_2}{r^2} = 2\cdot\dfrac{m_1 m_2}{r^2}$
+
+The force doubles.
 
 </v-click>
