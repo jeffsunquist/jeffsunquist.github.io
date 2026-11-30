@@ -5,7 +5,7 @@ LO:
 
 ## Practice — Name the Machine
 
-A knife blade cutting through a box.
+A knife cutting through a box.
 
 <v-click>
 

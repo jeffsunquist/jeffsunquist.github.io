@@ -71,6 +71,10 @@
     font-size: calc(1.5rem * var(--sim-scale, 1) * 0.8);
     padding: 0.45em 0.9em;
   }
+  #controls.big .scenario-btn {
+    font-size: calc(1.5rem * var(--sim-scale, 1) * 0.72);
+    padding: 0.4em 0.7em;
+  }
 
   /* Centered KaTeX equation above the objects. */
   .equation-panel {
@@ -108,6 +112,25 @@
   }
   .equation-panel .katex-display {
     margin: 0.15em 0;
+  }
+
+  .multiplier-panel {
+    left: auto;
+    right: calc(16px * var(--sim-scale, 1));
+    transform: none;
+    width: min(30%, 420px);
+    top: 0;
+  }
+  .multiplier-panel .mult-head {
+    margin-bottom: calc(2px * var(--sim-scale, 1));
+    text-align: center;
+    font-size: calc(0.62rem * var(--sim-scale, 1));
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: #00e5ff;
+  }
+  .multiplier-panel .eq-math {
+    font-size: clamp(12px, 1vw, 20px);
   }
 
   /* Controls anchored under each object and under the gap. */
@@ -182,6 +205,10 @@
   }
 
   @media (max-width: 760px) {
+    .multiplier-panel {
+      right: 4%;
+      width: min(92%, 420px);
+    }
     .body-control {
       width: calc(30px * var(--control-scale, 1));
       gap: calc(1px * var(--control-scale, 1));

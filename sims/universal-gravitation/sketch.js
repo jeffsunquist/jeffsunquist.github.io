@@ -50,6 +50,14 @@ export default function sketch(p) {
 
   const SCENARIOS = [
     {
+      id: 'default-1kg',
+      name: '1 kg masses, 1 m',
+      button: '1 kg masses, 1 m',
+      a: { name: 'Mass 1', mass: 1, style: 'mass', radius: 0.05 },
+      b: { name: 'Mass 2', mass: 1, style: 'mass', radius: 0.05 },
+      r: 1
+    },
+    {
       id: 'earth-moon',
       name: 'Earth–Moon',
       button: 'Earth–Moon',
@@ -92,7 +100,8 @@ export default function sketch(p) {
       },
       b: { name: 'Man', mass: 80, style: 'person', radius: 0.3 },
       // Surface distance: Earth's radius plus the man's own radius.
-      r: 6.371e6 + 0.3
+      r: 6.371e6 + 0.3,
+      overflow: 2
     },
     {
       id: 'blackhole-tars',
@@ -106,7 +115,8 @@ export default function sketch(p) {
       },
       b: { name: 'TARS', mass: 90, style: 'tars', radius: 0.5 },
       // TARS starts on the event horizon; increasing r moves it away.
-      r: 2.953e11 + 0.5
+      r: 2.953e11 + 0.5,
+      overflow: 2
     }
   ]
 
@@ -135,6 +145,8 @@ export default function sketch(p) {
 
   let equationPanel
   let equationMath
+  let multiplierPanel
+  let multiplierMath
   let equationTopReserve = 220
 
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v))
@@ -283,7 +295,7 @@ export default function sketch(p) {
       }
     }
 
-    const controlTop = p.height - 52 * uiScale - controlH
+    const controlTop = p.height - 48 * uiScale - controlH
     const scaleY = Math.max(
       equationTopReserve + 8 * G,
       controlTop - scaleH - 12 * G
@@ -299,8 +311,8 @@ export default function sketch(p) {
     const layout = layoutCards(W, compact)
     const cur = current()
     const pad = 18 * geomScale
-    const bottomReserve = 52 * uiScale + controlH + 10 * uiScale
-    const labelSpace = 64 * uiScale
+    const bottomReserve = 48 * uiScale + controlH + 8 * uiScale
+    const labelSpace = 54 * uiScale
 
     let baseScale
     if (cur.s.b.style === 'person') {
@@ -321,10 +333,20 @@ export default function sketch(p) {
 
     // Never let a true-scale body overrun the frame.
     const fitH = (W - 2 * pad) / (cur.r + cur.s.a.radius + cur.s.b.radius)
+    const availableH = Math.max(
+      20,
+      H - layout.topReserve - bottomReserve - labelSpace
+    )
     const fitV =
-      (H - layout.topReserve - bottomReserve - labelSpace) /
-      (2 * Math.max(cur.s.a.radius, cur.s.b.radius))
+      availableH / (2 * Math.max(cur.s.a.radius, cur.s.b.radius))
     scale = Math.min(scale, fitH, fitV)
+
+    // A few scenarios deliberately zoom past the fit so the small body at the
+    // edge of the large one is readable. The overflow applies to scale and the
+    // reference scale, so the zoom badge and vector lengths stay consistent.
+    const overflow = cur.s.overflow || 1
+    scale *= overflow
+    baseScale *= overflow
 
     return { scale, baseScale }
   }
@@ -347,9 +369,8 @@ export default function sketch(p) {
     syncControlSize()
 
     const scenarioGroup = el('div', 'cluster')
-    scenarioGroup.appendChild(el('span', null, 'Scenario'))
     SCENARIOS.forEach((s, i) => {
-      const b = el('button', null, s.button)
+      const b = el('button', 'scenario-btn', s.button)
       b.type = 'button'
       b.title = `${s.name}: ${fmtVal(s.a.mass, 'kg')} and ${fmtVal(
         s.b.mass,
@@ -367,6 +388,31 @@ export default function sketch(p) {
     resetBtn.title = 'Return to the original masses and distance'
     resetBtn.addEventListener('click', () => setScenario(scenarioIndex))
     controls.appendChild(resetBtn)
+
+    controls.appendChild(el('span', 'spacer'))
+
+    const fullscreenBtn = el('button', null, 'Full screen')
+    fullscreenBtn.type = 'button'
+    fullscreenBtn.setAttribute('aria-pressed', 'false')
+    fullscreenBtn.addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        const root = document.documentElement
+        if (root.requestFullscreen) {
+          root.requestFullscreen().catch(() => {})
+        }
+      } else if (document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {})
+      }
+    })
+    controls.appendChild(fullscreenBtn)
+
+    const syncFullscreen = () => {
+      const on = Boolean(document.fullscreenElement)
+      fullscreenBtn.textContent = on ? 'Exit full screen' : 'Full screen'
+      fullscreenBtn.setAttribute('aria-pressed', on ? 'true' : 'false')
+    }
+    document.addEventListener('fullscreenchange', syncFullscreen)
+    syncFullscreen()
 
     buildOverlayControls()
     syncUI()
@@ -503,6 +549,53 @@ export default function sketch(p) {
     updateEquation()
   }
 
+  function buildMultiplierPanel() {
+    multiplierPanel = el('div', 'equation-panel multiplier-panel')
+    multiplierPanel.appendChild(el('div', 'mult-head', 'MULTIPLIERS'))
+    multiplierMath = el('div', 'eq-math mult-math')
+    multiplierPanel.appendChild(multiplierMath)
+    stage.appendChild(multiplierPanel)
+    updateEquation()
+  }
+
+  function renderMultiplierPanel() {
+    if (!multiplierMath) return
+    const cur = current()
+    const a = mult(step1).toFixed(1)
+    const b = mult(step2).toFixed(1)
+    const c = mult(stepR).toFixed(1)
+    const ratioTex =
+      cur.ratio >= 0.01 && cur.ratio < 1000
+        ? cur.ratio.toFixed(2)
+        : texNum(cur.ratio, 2)
+
+    const tex = String.raw`\frac{F_G}{F_{G0}} = \frac{${a}\times ${b}}{(${c})^2} = ${ratioTex}`
+
+    if (window.katex) {
+      try {
+        window.katex.render(tex, multiplierMath, {
+          displayMode: true,
+          throwOnError: false
+        })
+      } catch (err) {
+        multiplierMath.textContent = 'Multiplier unavailable'
+      }
+    } else {
+      multiplierMath.textContent = 'Multiplier unavailable'
+    }
+
+    const display = multiplierMath.querySelector('.katex-display')
+    if (display) {
+      display.style.transform = ''
+      const width = Math.max(display.scrollWidth, multiplierMath.scrollWidth)
+      const avail = multiplierMath.clientWidth - 6
+      if (width > avail && avail > 0) {
+        display.style.transformOrigin = 'top center'
+        display.style.transform = `scale(${avail / width})`
+      }
+    }
+  }
+
   function updateEquation() {
     if (!equationMath) return
     const cur = current()
@@ -528,22 +621,39 @@ export default function sketch(p) {
       equationMath.textContent = 'F_G equation unavailable'
     }
 
+    renderMultiplierPanel()
+
+    if (multiplierPanel) {
+      const controlTop = p.height - 48 * uiScale - controlH
+      const eqBottom = equationPanel.offsetTop + equationPanel.offsetHeight
+      const top = Math.max(
+        eqBottom + 8 * geomScale,
+        controlTop - multiplierPanel.offsetHeight - 12 * geomScale
+      )
+      multiplierPanel.style.top = `${top}px`
+    }
+
     const display = equationMath.querySelector('.katex-display')
     if (display) {
       display.style.transform = ''
-      const width = display.scrollWidth || display.offsetWidth
-      if (width > equationMath.clientWidth && equationMath.clientWidth > 0) {
+      const width = Math.max(
+        display.scrollWidth,
+        equationMath.scrollWidth,
+        display.offsetWidth
+      )
+      const avail = equationMath.clientWidth - 10
+      if (width > avail && avail > 0) {
         display.style.transformOrigin = 'top center'
-        display.style.transform = `scale(${equationMath.clientWidth / width})`
+        display.style.transform = `scale(${avail / width})`
       }
     }
 
-    const panelH = equationPanel.offsetHeight
-    if (panelH > 0) {
+    const eqBottom = equationPanel.offsetTop + equationPanel.offsetHeight
+    if (eqBottom > 0) {
       equationTopReserve = clamp(
-        panelH + 12 + 16 * geomScale,
+        eqBottom + 16 * geomScale,
         180,
-        Math.max(180, p.height * 0.45)
+        Math.max(180, p.height * 0.55)
       )
     }
   }
@@ -576,13 +686,15 @@ export default function sketch(p) {
     const compact = W < 760
     const layout = layoutCards(W, compact)
     const isMan = cur.s.b.style === 'person'
+    const bodyTop = layout.topReserve + 54 * uiScale
+    const bodyBottom = H - (48 * uiScale + controlH + 8 * uiScale)
     const cy = isMan
-      ? layout.topReserve + 64 * uiScale + cur.s.a.radius * camScale
-      : H < 460
-        ? Math.max(H * 0.55, 220)
-        : compact
-          ? Math.max(H * 0.64, 260)
-          : H * 0.47
+      ? layout.topReserve + 54 * uiScale + cur.s.a.radius * camScale
+      : clamp(
+          (bodyTop + bodyBottom) / 2,
+          bodyTop,
+          Math.max(bodyTop, bodyBottom)
+        )
 
     const gap = Math.max(1, camScale * viewR)
     const bboxCenter = (cur.s.b.radius - cur.s.a.radius) / 2
@@ -612,7 +724,7 @@ export default function sketch(p) {
     drawBody(x2, cy, r2, cur.s.b.style)
 
     // Fixed control band: this top does not depend on the camera or body size.
-    const controlRowY = H - 52 * uiScale - controlH
+    const controlRowY = H - 48 * uiScale - controlH
     const cw = (compact ? CONTROL_W.compact : CONTROL_W.wide) * controlScale
     const half = cw / 2 + 6 * geomScale
     const tight = Math.abs(x2 - x1) < 2 * cw + 4 * geomScale
@@ -645,7 +757,11 @@ export default function sketch(p) {
       cur.m2,
       layout.topReserve + 8 * geomScale,
       compact,
-      isMan || cur.s.b.style === 'tars' ? 'right' : 'center'
+      isMan
+        ? 'right'
+        : cur.s.b.style === 'tars'
+          ? 'farright'
+          : 'center'
     )
     drawRuler(x1, x2, H - 30 * uiScale, cur.r)
     drawScaleCard(layout.scale, compact, camScale, zoom)
@@ -725,7 +841,8 @@ export default function sketch(p) {
     sun: TRON.sunInner,
     person: TRON.person,
     tars: [225, 235, 245],
-    blackhole: [255, 150, 50]
+    blackhole: [255, 150, 50],
+    mass: [175, 235, 250]
   }
 
   function drawBody(x, y, r, style) {
@@ -883,10 +1000,15 @@ export default function sketch(p) {
     const bodyTop = r > 1.6 ? y - r : y
     const labelGap = (r > 1.6 ? 20 : 36) * G
     const top = Math.max(bodyTop - labelGap - h, minTop)
-    const desiredX = align === 'right' ? x + 16 * G : x - w / 2
+    const desiredX =
+      align === 'farright'
+        ? x + 80 * G
+        : align === 'right'
+          ? x + 16 * G
+          : x - w / 2
     const pillX = clamp(desiredX, 6 * G, p.width - w - 6 * G)
     const anchorX =
-      align === 'right'
+      align === 'right' || align === 'farright'
         ? pillX + 14 * G
         : clamp(x, pillX + 10 * G, pillX + w - 10 * G)
 
@@ -940,8 +1062,8 @@ export default function sketch(p) {
   function drawVArrow(x, y, dir, len, weight) {
     const G = geomScale
     const tip = x + dir * len
-    const head = Math.min(14 * G, Math.max(4 * G, len * 0.7))
-    const spread = Math.min(8 * G, Math.max(3 * G, len * 0.4))
+    const head = Math.min(12 * G, Math.max(3.5 * G, len * 0.7))
+    const spread = Math.min(7 * G, Math.max(2.5 * G, len * 0.4))
     p.push()
     p.drawingContext.save()
     p.drawingContext.shadowColor = 'rgba(255,80,45,0.8)'
@@ -983,7 +1105,7 @@ export default function sketch(p) {
 
   function drawForceArrows(x1, x2, y, cur, compact, baseScale, camScale) {
     const G = geomScale
-    const weight = (compact ? 3 : 4) * G
+    const weight = (compact ? 2.5 : 3.5) * G
 
     // Half a grid square at the ×1 view, proportional to force, then divided
     // by the zoom so zooming in shortens the vector and zooming out lengthens it.
@@ -1115,6 +1237,7 @@ export default function sketch(p) {
     p.createCanvas(stage.clientWidth, stage.clientHeight)
     updateScales()
     buildEquationPanel()
+    buildMultiplierPanel()
     buildControls()
     if (window.ResizeObserver) new ResizeObserver(resize).observe(stage)
   }

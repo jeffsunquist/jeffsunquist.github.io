@@ -5,7 +5,7 @@ LO:
 
 ## Practice — Name the Machine
 
-A flag hoisted by a rope over a wheel.
+A flag lifted by a rope over a wheel.
 
 <v-click>
 
