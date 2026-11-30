@@ -1,11 +1,16 @@
 ---
+zoom: 0.9
 LO:
   - ENE-28
 ---
 
 ## The Six Simple Machines
 
-((six_simple_machines: one small labeled drawing for each of the six machines))
+<center>
+
+<img src="/simple_machines.excalidraw.svg" width="800">
+
+</center>
 
 | Machine | Description |
 | --- | --- |

@@ -153,7 +153,8 @@ redirect_old "FOR-L06_Friction_and_the_Friction_Equation_G7" "FOR-L05_Types_of_F
 redirect_old "FOR-L07_Newtons_Third_Law_G6" "FOR-L06_Newtons_Third_Law_G6"
 redirect_old "FOR-L07_Newtons_Third_Law_G7" "FOR-L06_Newtons_Third_Law_G7"
 redirect_old "FOR-L08_Simple_Machines_G6" "FOR-L07_Simple_Machines_G6"
-redirect_old "FOR-L07_Moments_G7" "FOR-L08_Moments_G7"
+redirect_old "FOR-L07_Moments_G7" "FOR-L09_Moments_G7"
+redirect_old "FOR-L08_Moments_G7" "FOR-L09_Moments_G7"
 redirect_old "FOR-L08_Universal_Gravitation_G7" "FOR-L07_Universal_Gravitation_G7"
 redirect_old "FOR-L09_Simple_Machines_in_Action_G6" "FOR-L08_Simple_Machines_in_Action_G6"
 redirect_old "FOR-L09_Universal_Gravitation_G7" "FOR-L07_Universal_Gravitation_G7"
@@ -164,7 +165,7 @@ redirect_old "FOR-06_Friction_and_the_Friction_Equation_G7" "FOR-L05_Types_of_Fo
 redirect_old "FOR-07_Newtons_Third_Law_G6" "FOR-L06_Newtons_Third_Law_G6"
 redirect_old "FOR-07_Newtons_Third_Law_G7" "FOR-L06_Newtons_Third_Law_G7"
 redirect_old "FOR-08_Simple_Machines_G6" "FOR-L07_Simple_Machines_G6"
-redirect_old "FOR-08_Moments_G7" "FOR-L08_Moments_G7"
+redirect_old "FOR-08_Moments_G7" "FOR-L09_Moments_G7"
 redirect_old "FOR-09_Simple_Machines_in_Action_G6" "FOR-L08_Simple_Machines_in_Action_G6"
 redirect_old "FOR-09_Universal_Gravitation_G7" "FOR-L07_Universal_Gravitation_G7"
 

@@ -3,7 +3,7 @@ theme: default
 colorSchema: light
 title: Forces — Universal Gravitation
 info: |
-  Grade 7 Physics · FOR · Lesson 7 of 8
+  Grade 7 Physics · FOR · Lesson 7 of 9
 fonts:
   sans: Patrick Hand
   local:
@@ -13,7 +13,7 @@ fonts:
 
 # Universal Gravitation
 
-Forces — Lesson 7 of 8
+Forces — Lesson 7 of 9
 
 State and apply Newton's law of universal gravitation to calculate the gravitational force, a mass, or the separation of two objects.
 

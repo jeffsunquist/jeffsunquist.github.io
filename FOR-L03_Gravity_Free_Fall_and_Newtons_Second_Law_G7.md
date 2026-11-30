@@ -3,7 +3,7 @@ theme: default
 colorSchema: light
 title: Forces — Gravity, Free-Fall, and Newton's Second Law
 info: |
-  Grade 7 Physics · FOR · Lesson 3 of 8
+  Grade 7 Physics · FOR · Lesson 3 of 9
 fonts:
   sans: Patrick Hand
   local:
@@ -13,7 +13,7 @@ fonts:
 
 # Gravity, Free-Fall, and Newton's Second Law
 
-Forces — Lesson 3 of 8
+Forces — Lesson 3 of 9
 
 Distinguish mass from weight, use $F_g = mg$ on Earth and other worlds, separate free fall from motion with drag, and apply Newton's second law to find an acceleration.
 

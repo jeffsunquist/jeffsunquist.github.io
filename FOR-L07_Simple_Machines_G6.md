@@ -30,7 +30,11 @@ src: ./slides/for/six-simple-machines.md
 ---
 
 ---
-src: ./slides/for/practice-machines-ramp.md
+src: ./slides/for/practice-machines-seesaw.md
+---
+
+---
+src: ./slides/for/practice-machines-doorknob.md
 ---
 
 ---
@@ -38,11 +42,15 @@ src: ./slides/for/practice-machines-pulley.md
 ---
 
 ---
-src: ./slides/for/practice-machines-seesaw.md
+src: ./slides/for/practice-machines-knife.md
 ---
 
 ---
-src: ./slides/for/practice-machines-knife.md
+src: ./slides/for/practice-machines-screw.md
+---
+
+---
+src: ./slides/for/practice-machines-ramp.md
 ---
 
 ---
