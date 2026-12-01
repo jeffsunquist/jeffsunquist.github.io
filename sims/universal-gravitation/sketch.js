@@ -285,23 +285,20 @@ export default function sketch(p) {
     const scaleW = compact ? 212 * G : 250 * G
     const scaleH = compact ? 86 * G : 94 * G
 
-    if (compact) {
-      // Narrow screens have no free bottom-left space; keep the scale card
-      // below the centered equation and push the objects below both.
-      const y = equationTopReserve + 8 * G
-      return {
-        scale: { x: m, y, w: scaleW, h: scaleH },
-        topReserve: y + scaleH + 8 * G
-      }
-    }
+    const eqBottom = equationPanel
+      ? equationPanel.offsetTop + equationPanel.offsetHeight
+      : m
+    const gap = 12 * G
+    const boxTop = eqBottom + gap
+    const scaleY =
+      compact && multiplierPanel && multiplierPanel.offsetHeight > 0
+        ? boxTop + multiplierPanel.offsetHeight + gap
+        : boxTop
 
-    const controlTop = p.height - 48 * uiScale - controlH
-    const scaleY = Math.max(
-      equationTopReserve + 8 * G,
-      controlTop - scaleH - 12 * G
-    )
-    const scale = { x: m, y: scaleY, w: scaleW, h: scaleH }
-    return { scale, topReserve: equationTopReserve }
+    return {
+      scale: { x: m, y: scaleY, w: scaleW, h: scaleH },
+      topReserve: equationTopReserve
+    }
   }
 
   function computeCamera() {
@@ -623,15 +620,11 @@ export default function sketch(p) {
 
     renderMultiplierPanel()
 
-    if (multiplierPanel) {
-      const controlTop = p.height - 48 * uiScale - controlH
-      const eqBottom = equationPanel.offsetTop + equationPanel.offsetHeight
-      const top = Math.max(
-        eqBottom + 8 * geomScale,
-        controlTop - multiplierPanel.offsetHeight - 12 * geomScale
-      )
-      multiplierPanel.style.top = `${top}px`
-    }
+    const compact = p.width < 760
+    const gap = 12 * geomScale
+    const eqBottom = equationPanel.offsetTop + equationPanel.offsetHeight
+    const boxTop = eqBottom + gap
+    if (multiplierPanel) multiplierPanel.style.top = `${boxTop}px`
 
     const display = equationMath.querySelector('.katex-display')
     if (display) {
@@ -648,12 +641,17 @@ export default function sketch(p) {
       }
     }
 
-    const eqBottom = equationPanel.offsetTop + equationPanel.offsetHeight
+    const multH = multiplierPanel ? multiplierPanel.offsetHeight : 0
+    const scaleH = compact ? 86 * geomScale : 94 * geomScale
+    const scaleY = compact ? boxTop + multH + gap : boxTop
+    const boxBottom = compact
+      ? scaleY + scaleH
+      : Math.max(boxTop + scaleH, boxTop + multH)
     if (eqBottom > 0) {
       equationTopReserve = clamp(
-        eqBottom + 16 * geomScale,
+        Math.max(eqBottom, boxBottom) + 16 * geomScale,
         180,
-        Math.max(180, p.height * 0.55)
+        Math.max(180, p.height * 0.7)
       )
     }
   }
