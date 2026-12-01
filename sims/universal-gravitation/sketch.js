@@ -101,7 +101,8 @@ export default function sketch(p) {
       b: { name: 'Man', mass: 80, style: 'person', radius: 0.3 },
       // Surface distance: Earth's radius plus the man's own radius.
       r: 6.371e6 + 0.3,
-      overflow: 2
+      scaleBoost: 4,
+      zoomCap: 1.0
     },
     {
       id: 'blackhole-tars',
@@ -116,7 +117,8 @@ export default function sketch(p) {
       b: { name: 'TARS', mass: 90, style: 'tars', radius: 0.5 },
       // TARS starts on the event horizon; increasing r moves it away.
       r: 2.953e11 + 0.5,
-      overflow: 2
+      scaleBoost: 4,
+      zoomCap: 0.1
     }
   ]
 
@@ -339,11 +341,15 @@ export default function sketch(p) {
     scale = Math.min(scale, fitH, fitV)
 
     // A few scenarios deliberately zoom past the fit so the small body at the
-    // edge of the large one is readable. The overflow applies to scale and the
-    // reference scale, so the zoom badge and vector lengths stay consistent.
-    const overflow = cur.s.overflow || 1
-    scale *= overflow
-    baseScale *= overflow
+    // edge of the large one is readable. scaleBoost sets the visible size.
+    scale *= cur.s.scaleBoost || 1
+
+    // At r = 1 the closest zoom is capped: Earth ×1.00, black hole ×0.10.
+    // As r grows the badge zooms out proportionally.
+    if (cur.s.zoomCap) {
+      const targetZoom = cur.s.zoomCap * (cur.s.r / cur.r)
+      baseScale = scale / targetZoom
+    }
 
     return { scale, baseScale }
   }
@@ -722,7 +728,7 @@ export default function sketch(p) {
     drawBody(x2, cy, r2, cur.s.b.style)
 
     // Fixed control band: this top does not depend on the camera or body size.
-    const controlRowY = H - 48 * uiScale - controlH
+    const controlRowY = H - 8 * uiScale - controlH
     const cw = (compact ? CONTROL_W.compact : CONTROL_W.wide) * controlScale
     const half = cw / 2 + 6 * geomScale
     const tight = Math.abs(x2 - x1) < 2 * cw + 4 * geomScale
@@ -736,7 +742,7 @@ export default function sketch(p) {
     const crx = clamp(mid, half, W - half)
     drawControlLeaders(x1, x2, cy, r1, r2, c1x, c2x, crx, controlRowY)
     updateOverlayPositions(controlRowY, c1x, c2x, crx)
-    drawForceArrows(x1, x2, cy, cur, compact, cam.baseScale, camScale)
+    drawForceArrows(x1, x2, cy, cur, compact, cam.baseScale, camScale, controlRowY)
 
     drawBodyLabel(
       x1,
@@ -761,7 +767,54 @@ export default function sketch(p) {
           ? 'farright'
           : 'center'
     )
-    drawRuler(x1, x2, H - 30 * uiScale, cur.r)
+    const labelMinTop = layout.topReserve + 8 * geomScale
+    const alignB = isMan
+      ? 'right'
+      : cur.s.b.style === 'tars'
+        ? 'farright'
+        : 'center'
+    const rectA = bodyLabelRect(
+      x1,
+      cy,
+      r1,
+      cur.s.a.name,
+      cur.m1,
+      labelMinTop,
+      compact,
+      'center'
+    )
+    const rectB = bodyLabelRect(
+      x2,
+      cy,
+      r2,
+      cur.s.b.name,
+      cur.m2,
+      labelMinTop,
+      compact,
+      alignB
+    )
+    const midX = (x1 + x2) / 2
+    let radiusTop = labelMinTop
+    const radiusRect = radiusLabelRect(
+      midX,
+      radiusTop,
+      cur.r,
+      compact
+    )
+    const overlaps = (a, b) =>
+      a.x < b.x + b.w &&
+      a.x + a.w > b.x &&
+      a.y < b.y + b.h &&
+      a.y + a.h > b.y
+    if (overlaps(radiusRect, rectA) || overlaps(radiusRect, rectB)) {
+      const bandTop = equationPanel
+        ? equationPanel.offsetTop + equationPanel.offsetHeight + 12 * geomScale
+        : labelMinTop
+      const above =
+        Math.min(rectA.y, rectB.y) - radiusRect.h - 8 * geomScale
+      radiusTop = Math.max(above, bandTop)
+    }
+    drawRadiusLabel(midX, radiusTop, cur.r, compact)
     drawScaleCard(layout.scale, compact, camScale, zoom)
   }
 
@@ -977,7 +1030,7 @@ export default function sketch(p) {
     p.pop()
   }
 
-  function drawBodyLabel(x, y, r, name, mass, minTop, compact, align) {
+  function bodyLabelRect(x, y, r, name, mass, minTop, compact, align) {
     const G = geomScale
     const nameSize = fs(compact ? 12 : 14)
     const massSize = fs(compact ? 10 : 12)
@@ -1009,6 +1062,26 @@ export default function sketch(p) {
       align === 'right' || align === 'farright'
         ? pillX + 14 * G
         : clamp(x, pillX + 10 * G, pillX + w - 10 * G)
+
+    return {
+      x: pillX,
+      y: top,
+      w,
+      h,
+      nameSize,
+      massSize,
+      massText,
+      bodyTop,
+      anchorX
+    }
+  }
+
+  function drawBodyLabel(x, y, r, name, mass, minTop, compact, align) {
+    const G = geomScale
+    const rect = bodyLabelRect(x, y, r, name, mass, minTop, compact, align)
+    const { x: pillX, y: top, w, h, nameSize, massSize, massText, bodyTop } =
+      rect
+    const anchorX = rect.anchorX
 
     // Small stem and filled triangle head; the head always lands on the body.
     p.push()
@@ -1101,13 +1174,13 @@ export default function sketch(p) {
     p.pop()
   }
 
-  function drawForceArrows(x1, x2, y, cur, compact, baseScale, camScale) {
+  function drawForceArrows(x1, x2, y, cur, compact, baseScale, camScale, controlTopY) {
     const G = geomScale
     const weight = (compact ? 2.5 : 3.5) * G
 
-    // Half a grid square at the ×1 view, proportional to force, then divided
-    // by the zoom so zooming in shortens the vector and zooming out lengthens it.
-    const squarePx = niceUnit((46 * G) / baseScale) * baseScale
+    // Continuous reference length (no 1-2-5 snapping) so the vector changes
+    // smoothly as r and the camera scale change.
+    const squarePx = 80 * G
     const zoom = camScale / baseScale
     const len = (0.5 * squarePx * (cur.F / cur.F0)) / zoom
 
@@ -1135,28 +1208,68 @@ export default function sketch(p) {
       rx += push
     }
 
-    let ry = y + 12 * G
+    let ly = y + 12 * G
+    let ry = ly
     if (rx - lx < minSep) ry += labelSize + 8 * G
 
-    // Both labels sit below their vectors.
-    drawForceLabel(lx, y + 12 * G, compact)
+    // If the labels would sit in the control band, lift both above the vector
+    // so they never collide with the +/- boxes.
+    if (Math.max(ly, ry) + labelSize * 0.95 > controlTopY - 4 * G) {
+      const above = y - labelSize - 10 * G
+      ly = above
+      ry = above
+    }
+
+    // Labels normally sit below their vectors; lifted above only when needed.
+    drawForceLabel(lx, ly, compact)
     drawForceLabel(rx, ry, compact)
   }
 
-  function drawRuler(x1, x2, y, r) {
+  function radiusLabelRect(cx, top, r, compact) {
     const G = geomScale
-    p.push()
-    p.stroke(TRON.connector[0], TRON.connector[1], TRON.connector[2], 180)
-    p.strokeWeight(1.5 * G)
-    p.line(x1, y, x2, y)
-    p.line(x1, y - 7 * G, x1, y + 7 * G)
-    p.line(x2, y - 7 * G, x2, y + 7 * G)
+    const size = fs(compact ? 12 : 14)
+    const text = `r = ${fmtDistance(r)}`
 
+    p.push()
+    p.textStyle(p.BOLD)
+    p.textSize(size)
+    const tw = p.textWidth(text)
+    p.pop()
+
+    const pad = 8 * G
+    const w = tw + pad * 2
+    const h = size + pad * 2
+    const x = clamp(cx - w / 2, 6 * G, p.width - w - 6 * G)
+    return { x, y: top, w, h, size, text }
+  }
+
+  function drawRadiusLabel(cx, top, r, compact) {
+    const G = geomScale
+    const { x, y, w, h, size, text } = radiusLabelRect(
+      cx,
+      top,
+      r,
+      compact
+    )
+
+    p.push()
+    p.drawingContext.save()
+    p.drawingContext.shadowColor = 'rgba(0,229,255,0.30)'
+    p.drawingContext.shadowBlur = 8 * G
+    p.fill(TRON.card[0], TRON.card[1], TRON.card[2], 240)
     p.noStroke()
-    p.fill(TRON.muted[0], TRON.muted[1], TRON.muted[2])
-    p.textAlign(p.CENTER, p.BOTTOM)
-    p.textSize(fs(p.width < 760 ? 13 : 14))
-    p.text(`r = ${fmtDistance(r)}`, (x1 + x2) / 2, y - 8 * G)
+    p.rect(x, y, w, h, 7 * G)
+    p.drawingContext.restore()
+    p.noFill()
+    p.stroke(TRON.border[0], TRON.border[1], TRON.border[2], 220)
+    p.strokeWeight(1)
+    p.rect(x, y, w, h, 7 * G)
+    p.noStroke()
+    p.fill(TRON.text[0], TRON.text[1], TRON.text[2])
+    p.textAlign(p.CENTER, p.CENTER)
+    p.textSize(size)
+    p.textStyle(p.BOLD)
+    p.text(text, x + w / 2, y + h / 2)
     p.pop()
   }
 
