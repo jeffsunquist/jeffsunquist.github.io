@@ -5,11 +5,10 @@ LO:
 
 ## The Principle of Moments
 
+<img src="/moments/beam-principle.svg" alt="A balanced beam on a pivot; forces act downward on both sides. The left moment is counterclockwise and the right moment is clockwise." style="display:block; width:100%; max-width:320px; margin:0.2rem auto 0.5rem;" />
+
 > [!IMPORTANT]
-> A beam balances when the total clockwise moment equals the total anticlockwise moment:
-> $\sum M_{clockwise} = \sum M_{anticlockwise}$
+> A beam balances when the total clockwise moment equals the total counterclockwise moment:
+> $\sum \tau_{\text{clockwise}} = \sum \tau_{\text{counterclockwise}}$
 
-((seesaw_balance: a seesaw with a heavier child close to the pivot and a lighter child far from it, moments labelled))
-
-- Use the **perpendicular** distance from the pivot for each force.
-- The two moments must be equal in size and opposite in direction of turning.
+- If the totals are unequal, the beam turns toward the **larger** moment.

@@ -15,7 +15,7 @@ fonts:
 
 Forces — Lesson 9 of 9
 
-Describe the moment of a force, calculate it as force × perpendicular distance from the pivot, and apply the principle of moments.
+Describe the moment of a force, calculate it from force and perpendicular distance, state whether it is clockwise or counterclockwise, and apply the principle of moments.
 
 ---
 src: ./slides/for/recap-universal-gravitation-problems.md

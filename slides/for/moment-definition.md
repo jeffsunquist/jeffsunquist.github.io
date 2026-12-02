@@ -5,10 +5,7 @@ LO:
 
 ## Moments
 
-> [!NOTE]
-> The **moment (turning effect)** of a force is its turning effect about a **pivot**.
+> [!TIP] Moment/Torque
+> The **moment** (turning effect) of a force about a **pivot** is $\tau = Fd$, where $d$ is the perpendicular distance from the pivot. Unit: $\mathrm{N\cdot m}$.
 
-((moment_lever_arm: a spanner turning a bolt, with the force arrow, the pivot, and the perpendicular distance d marked))
-
-- A larger force, or a larger distance from the pivot, gives a larger moment.
-- A moment is measured in **newton-metres (N·m)**.
+<img src="/moments/beam-definition.svg" alt="A horizontal beam on a pivot with a downward force on the right at perpendicular distance d, producing a clockwise moment." style="display:block; width:100%; max-width:420px; margin:0.7rem auto 0;" />

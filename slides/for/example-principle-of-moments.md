@@ -1,25 +1,23 @@
 ---
-zoom: 0.9
+zoom: 0.82
 LO:
   - FOR-46
 ---
 
 ## Example: Balancing a Seesaw
 
-A $\overset{m_1}{\underline{40\ \mathrm{kg}}}$ child sits $\overset{d_1}{\underline{1.5\ \mathrm{m}}}$ from the pivot. At what $\overset{d_2}{\underline{\text{distance}}}$ from the pivot must a $\overset{m_2}{\underline{20\ \mathrm{kg}}}$ child sit to balance the beam?
+The beam shown is balanced. $F_1 = 400\ \mathrm{N}$ and $F_2 = 200\ \mathrm{N}$. Find $d_2$.
+
+<img src="/moments/beam-seesaw.svg" alt="A balanced beam with force F1 acting downward 1.5 m to the left of the pivot and force F2 acting downward d2 to the right, giving a counterclockwise moment on the left and a clockwise moment on the right." style="display:block; width:100%; max-width:360px; margin:0.2rem auto 0.6rem;" />
 
 <v-clicks>
 
 **Solution**
 
-The children's weights provide the moments. Since $F_g = mg$ and $g$ is the same on both sides, it cancels:
+$F_1 d_1 = F_2 d_2$
 
-$F_{g1} d_1 = F_{g2} d_2 \;\Rightarrow\; m_1 d_1 = m_2 d_2$
+$(400\ \mathrm{N})(1.5\ \mathrm{m}) = (200\ \mathrm{N})(d_2)$
 
-$(40\ \mathrm{kg})(1.5\ \mathrm{m}) = (20\ \mathrm{kg})(d_2)$
-
-$d_2 = \dfrac{(40\ \mathrm{kg})(1.5\ \mathrm{m})}{20\ \mathrm{kg}} = \boxed{3\ \mathrm{m}}$
-
-$d_2$: $\mathrm{m}$ from the pivot on the other side.
+$d_2 = \boxed{3.0\ \mathrm{m}}$
 
 </v-clicks>

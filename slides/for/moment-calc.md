@@ -1,18 +1,19 @@
 ---
+zoom: 0.85
 LO:
   - FOR-45
 ---
 
 ## Example: A Moment
 
-A $\overset{F}{\underline{20\ \mathrm{N}}}$ force is applied $\overset{d}{\underline{0.5\ \mathrm{m}}}$ from the pivot of a spanner. Find the $\overset{M}{\underline{\text{moment}}}$.
+A $20\ \mathrm{N}$ force acts at the point shown, $0.50\ \mathrm{m}$ from the pivot. Find the moment (magnitude and direction).
+
+<img src="/moments/beam-calc.svg" alt="A 20 N force acting downward 0.50 m to the right of the pivot." style="display:block; width:100%; max-width:390px; margin:0.5rem auto;" />
 
 <v-clicks>
 
 **Solution**
 
-$M = Fd = (20\ \mathrm{N})(0.5\ \mathrm{m}) = \boxed{10\ \mathrm{N\cdot m}}$
-
-$M$: $\mathrm{N\cdot m}$; state clockwise or anticlockwise.
+$\tau = Fd = (20\ \mathrm{N})(0.50\ \mathrm{m}) = \boxed{10\ \mathrm{N\cdot m}}$ **clockwise**
 
 </v-clicks>

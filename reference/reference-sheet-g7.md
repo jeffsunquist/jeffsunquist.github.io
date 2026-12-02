@@ -76,7 +76,7 @@ Common: $1\ \mathrm{km}=1000\ \mathrm{m}$ · $1\ \mathrm{h}=3600\ \mathrm{s}$ ·
 | normal force | $F_N$ | $\mathrm{N}$ | V |
 | tension | $T$ | $\mathrm{N}$ | V |
 | coeff. of friction | $\mu,\ \mu_s,\ \mu_k$ | — | S |
-| moment | $M$ | $\mathrm{N\cdot m}$ | V |
+| moment | $\tau$ | $\mathrm{N\cdot m}$ | V |
 | gravity | $g$ | $9.8\ \mathrm{m/s^2}$ | V |
 | grav. constant | $G$ | $6.67\times10^{-11}\ \mathrm{N}\cdot\frac{\mathrm{m^2}}{\mathrm{kg^2}}$ | S |
 
@@ -159,7 +159,7 @@ $$|F_G| = G\,\frac{m_{1}m_{2}}{r^{2}}$$
 ## Moments
 
 - $\tau = F \times d$ — $\tau$ = moment/torque $(\mathrm{N\cdot m})$, $F$ = force $(\mathrm{N})$, $d$ = **perpendicular** distance from the pivot $(\mathrm{m})$.
-- **Principle of moments:** a beam balances when $F_1 \times d_1 = F_2 \times d_2$ ($\sum \tau_{\text{clockwise}} = \sum \tau_{\text{anticlockwise}}$).
+- **Principle of moments:** a beam balances when $F_1 \times d_1 = F_2 \times d_2$ ($\sum \tau_{\text{clockwise}} = \sum \tau_{\text{counterclockwise}}$).
 
 ## Energy, Work & Power
 

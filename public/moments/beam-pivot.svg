@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 215" role="img" aria-labelledby="title">
+  <title id="title">A horizontal beam on a pivot with a 50 N force acting upward directly at the pivot.</title>
+  <style>
+    .num { font: 19.5px 'Trebuchet MS', Verdana, sans-serif; fill: #1f2937; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#1f2937"/>
+    </marker>
+  </defs>
+
+  <rect x="30" y="84" width="400" height="14" rx="4" fill="#f0e7d8" stroke="#8f7050" stroke-width="1.6"/>
+  <polygon points="230,98 202,138 258,138" fill="#e2e8f0" stroke="#64748b" stroke-width="1.8"/>
+
+  <line x1="230" y1="84" x2="230" y2="26" stroke="#1f2937" stroke-width="2.6" marker-end="url(#arrow)"/>
+  <text x="242" y="36" class="num">50 N</text>
+  <text x="230" y="199" text-anchor="middle" class="num"><tspan font-style="italic" font-family="Georgia">d</tspan> = 0</text>
+</svg>
