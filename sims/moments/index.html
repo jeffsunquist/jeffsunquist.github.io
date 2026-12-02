@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Moments on a Beam — Physics Sims</title>
+<link rel="stylesheet" href="../sim.css" />
+<style>
+  /* Only this sim's force-editor layout; colours and widgets come from sim.css. */
+  #stage canvas { touch-action: none; }
+  #stage {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  #controls {
+    gap: 0.55rem 0.9rem;
+    max-height: 58vh;
+    overflow-y: auto;
+  }
+
+  .mom-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.7rem 1rem;
+    width: 100%;
+  }
+
+  .mom-bar .spacer { flex: 1 1 auto; }
+
+  .mom-bar .readout {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mom-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.65rem;
+    width: 100%;
+  }
+
+  @media (max-width: 700px) {
+    .mom-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 520px) {
+    .mom-grid { grid-template-columns: 1fr; }
+  }
+
+  .mom-card {
+    --c: #0b57d0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    min-width: 0;
+    padding: 0.4rem 0.55rem 0.5rem;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--c);
+    border-radius: 0.55rem;
+  }
+
+  .mom-card.off { opacity: 0.38; }
+
+  .mom-card.snap {
+    box-shadow: 0 0 0 2px rgba(21, 128, 61, 0.55);
+  }
+
+  .mom-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .mom-name {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--c);
+  }
+
+  .mom-moment {
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mom-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    min-width: 0;
+  }
+
+  .mom-line > .k {
+    flex: none;
+    width: 1.1rem;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .mom-line input[type='range'] {
+    flex: 1 1 50px;
+    width: auto;
+    min-width: 0;
+    accent-color: var(--c);
+  }
+
+  .mom-line input[type='number'] { width: 5.6rem; }
+
+  .mom-units {
+    flex: none;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .mom-seg {
+    display: flex;
+    flex: none;
+  }
+
+  .mom-seg button {
+    padding: 0.25rem 0.55rem;
+    font-size: 0.9rem;
+    border-radius: 0;
+  }
+
+  .mom-seg button:first-child { border-radius: 0.45rem 0 0 0.45rem; }
+  .mom-seg button:last-child { border-radius: 0 0.45rem 0.45rem 0; }
+  .mom-seg button + button { border-left: 0; }
+</style>
+</head>
+<body>
+  <header class="sim-head">
+    <h1>Moments on a Beam</h1>
+    <span class="sub">M = F × d · dot=d, arrow=F, end tabs=tilt</span>
+    <a href="/">← Home</a>
+  </header>
+  <div id="stage" title="Drag the end tabs to tilt or level the beam. Drag the dot along the beam (0.01 m steps) or the arrow up/down (0.1 N steps). Near balance, values snap to rotational equilibrium."></div>
+  <div id="controls" class="sim-controls"></div>
+  <script src="../vendor/p5.min.js"></script>
+  <script type="module">
+    import sketch from './sketch.js'
+    new p5(sketch, document.getElementById('stage'))
+  </script>
+</body>
+</html>
