@@ -231,8 +231,8 @@ export default function sketch(p) {
     nutHigh: 262,
     crateW: 124,
     crateH: 58,
-    pitch: 68,
-    turns: 3,
+    pitch: 34,
+    turns: 6,
     fG: 56
   }
 
@@ -1111,11 +1111,21 @@ export default function sketch(p) {
     p.strokeWeight(2)
     p.rect(SCREW.x - SCREW.shaftW / 2, SCREW.shaftTop, SCREW.shaftW, SCREW.baseTop - SCREW.shaftTop, 5)
 
-    const phase = (t * SCREW.turns * SCREW.pitch) % SCREW.pitch
+    // The screw spins in place, so its thread silhouette does not move. A
+    // light stripe on the post sweeps across the front to show the rotation.
+    const spinA = screwAngle(t) + Math.PI / 2
+    const spinDepth = Math.sin(spinA)
+    if (spinDepth > 0.01) {
+      const spinX = SCREW.x + (SCREW.shaftW / 2 - 3) * Math.cos(spinA)
+      p.stroke(226, 232, 240, 70 + 150 * spinDepth)
+      p.strokeWeight(1.5 + 2.2 * spinDepth)
+      p.line(spinX, SCREW.shaftTop + 3, spinX, SCREW.baseTop - 4)
+    }
+
     p.stroke(...C.steelDark)
     p.strokeWeight(1.8)
     const ridgeStart = SCREW.shaftTop + 18
-    for (let yy = ridgeStart + phase - SCREW.pitch; yy < SCREW.baseTop - 10; yy += SCREW.pitch) {
+    for (let yy = ridgeStart - SCREW.pitch; yy < SCREW.baseTop - 10; yy += SCREW.pitch) {
       if (yy < SCREW.shaftTop + 6) continue
       roughLine(
         SCREW.x - SCREW.shaftW / 2 + 1,
@@ -1204,9 +1214,10 @@ export default function sketch(p) {
     const s = dir >= 0 ? 1 : -1
     const ma = (Math.PI * 2 * SCREW.orbitRx) / SCREW.pitch
     // Ideal screw: one turn moves the load one pitch while the crank travels
-    // 2 pi R, so F_app = F_push / (2 pi R / pitch).
+    // 2 pi R, so F_app = F_push / (2 pi R / pitch). F_app is drawn at 2x for
+    // visibility.
     const fPush = SCREW.fG * clamp(1 + (s * motion.acc) / G_PX, 0, FORCE_FACTOR_MAX)
-    const fApp = fPush / ma
+    const fApp = (fPush / ma) * 2
     const pushX = SCREW.x - SCREW.crateW / 2 - 14
     const pushBase = crateTop + SCREW.crateH
     const pushTail = s >= 0 ? pushBase : pushBase - fPush
