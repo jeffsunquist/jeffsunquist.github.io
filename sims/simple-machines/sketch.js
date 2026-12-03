@@ -6,6 +6,10 @@
 // mechanical advantage, or work values appear. That keeps the sim inside the
 // G6 simple-machines scope (ENE-27, ENE-28, ENE-29).
 //
+// Applied and push arrows follow each machine's equilibrium and the load's
+// smoothed acceleration (dynamic equilibrium). Floor-contact and stopped
+// states zero the forces that the surface or lack of motion no longer needs.
+//
 //   ramp   — drag the crate up, release to let it slide back; F_app is short
 //   pulley — drag the rope down; F_app and F_T are equal, direction flips
 //   lever  — push the handle down to pry the rock up off the ground
@@ -31,6 +35,7 @@ export default function sketch(p) {
     card: [255, 255, 255],
     app: [11, 87, 208],
     push: [124, 58, 237],
+    fric: [194, 65, 12],
     ten: [13, 148, 136],
     grav: [220, 38, 38],
     norm: [22, 163, 74],
@@ -123,15 +128,53 @@ export default function sketch(p) {
   }
   let settle = null
 
+  // Dynamic force model. Each scene tracks the load's position; the smoothed
+  // acceleration adds an ma term to the equilibrium force. One visual gravity
+  // scale keeps the six scenes consistent.
+  const G_PX = 3200
+  const A_TAU = 0.14
+  const FORCE_FACTOR_MAX = 2
+  const motion = { id: null, pos: 0, vel: 0, acc: 0, ready: false }
+
   // ------------------------------------------------------------- geometry
   const RAMP = { bx: 238, by: GROUND, tx: 662, ty: 428 }
-  const RAMP_START = 0.075
   const RAMP_D = { x: RAMP.tx - RAMP.bx, y: RAMP.ty - RAMP.by }
   const RAMP_LEN = Math.hypot(RAMP_D.x, RAMP_D.y)
   const RAMP_N = { x: RAMP_D.y / RAMP_LEN, y: -RAMP_D.x / RAMP_LEN }
-  const RAMP_DIR = { x: RAMP_D.x / RAMP_LEN, y: RAMP_D.y / RAMP_LEN }
   const CRATE_W = 58
   const CRATE_H = 46
+
+  // The crate travels across three surfaces: the floor, the ramp, and the
+  // truck bed. The path is the crate-centre line, so drag projection and
+  // Play/settle use the same coordinate.
+  const RAMP_OFF = CRATE_H / 2 + 3
+  const RAMP_ANGLE = Math.atan2(RAMP_D.y, RAMP_D.x)
+  const RAMP_BASE_C = {
+    x: RAMP.bx + RAMP_N.x * RAMP_OFF,
+    y: RAMP.by + RAMP_N.y * RAMP_OFF
+  }
+  const RAMP_TOP_C = {
+    x: RAMP.tx + RAMP_N.x * RAMP_OFF,
+    y: RAMP.ty + RAMP_N.y * RAMP_OFF
+  }
+  const RAMP_SEGMENTS = [
+    {
+      a: { x: 140, y: RAMP_BASE_C.y },
+      b: { x: RAMP_BASE_C.x, y: RAMP_BASE_C.y }
+    },
+    { a: RAMP_BASE_C, b: RAMP_TOP_C },
+    {
+      a: RAMP_TOP_C,
+      b: { x: 758, y: RAMP_TOP_C.y }
+    }
+  ]
+  let rampAcc = 0
+  for (const seg of RAMP_SEGMENTS) {
+    seg.len = Math.hypot(seg.b.x - seg.a.x, seg.b.y - seg.a.y)
+    seg.d0 = rampAcc
+    rampAcc += seg.len
+  }
+  const RAMP_PATH_LEN = rampAcc
 
   const CEIL_Y = 96
 
@@ -190,9 +233,7 @@ export default function sketch(p) {
     crateH: 58,
     pitch: 68,
     turns: 3,
-    fPush: 56,
-    fG: 56,
-    fApp: 32
+    fG: 56
   }
 
   // A wheel and axle seen side-on. The wheel stays fixed in the frame; the
@@ -205,13 +246,60 @@ export default function sketch(p) {
     axleR: 30,
     crankR: 76,
     knobR: 12,
-    fApp: 40,
     fPush: 40
   }
 
   // --------------------------------------------------------------- helper
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v))
   const lerp = (a, b, t) => a + (b - a) * t
+  const ease01 = (u) => {
+    const t = clamp(u, 0, 1)
+    return t * t * (3 - 2 * t)
+  }
+
+  // Load position in screen pixels, positive along the machine's output
+  // direction. Tracking the load (not the cursor) keeps the applied force in
+  // dynamic equilibrium when the machine trades distance for force.
+  function loadPosition(id) {
+    if (id === 'ramp') return state.ramp.t * RAMP_PATH_LEN
+    if (id === 'pulley') return -pulleyLoadTop(state.pulley.t)
+    if (id === 'lever') return -leverRock(state.lever.th).y
+    if (id === 'wedge') return wedgeGap(state.wedge.t) / 2
+    if (id === 'screw') return -screwNutY(state.screw.t)
+    return wheelScroll()
+  }
+
+  function resetMotion() {
+    const id = scenes[sceneIndex].id
+    motion.id = id
+    motion.pos = loadPosition(id)
+    motion.vel = 0
+    motion.acc = 0
+    motion.ready = true
+  }
+
+  function updateMotion(dt) {
+    const id = scenes[sceneIndex].id
+    if (!motion.ready || motion.id !== id) {
+      resetMotion()
+      return
+    }
+    if (dt <= 0) return
+    const pos = loadPosition(id)
+    const vRaw = clamp((pos - motion.pos) / dt, -6000, 6000)
+    const k = 1 - Math.exp(-dt / A_TAU)
+    const prevVel = motion.vel
+    motion.vel = lerp(motion.vel, vRaw, k)
+    const aRaw = clamp((motion.vel - prevVel) / dt, -4 * G_PX, 4 * G_PX)
+    motion.acc = lerp(motion.acc, aRaw, k)
+    motion.pos = pos
+  }
+
+  // F = F_eq (1 + a/g). Clamped at zero so a falling load never produces a
+  // pulling force, and capped so a fast flick stays on screen.
+  function forceFactor() {
+    return clamp(1 + motion.acc / G_PX, 0, FORCE_FACTOR_MAX)
+  }
 
   function distToSegment(q, a, b) {
     const dx = b.x - a.x
@@ -234,9 +322,21 @@ export default function sketch(p) {
     if (id === 'lever') {
       if (Math.abs(state.lever.th - LEVER.thRest) < 1e-3) return
       settle = { id, from: state.lever.th, to: LEVER.thRest, elapsed: 0, dur: 0.6 }
-    } else if (id === 'ramp' || id === 'pulley') {
-      if (state[id].t < 1e-3) return
-      settle = { id, from: state[id].t, to: 0, elapsed: 0, dur: 0.9 }
+    } else if (id === 'ramp') {
+      const pose = rampPose(state.ramp.t)
+      if (Math.abs(pose.angle) < 0.02) return
+      const to = Math.max(0, RAMP_SEGMENTS[0].len - 30) / RAMP_PATH_LEN
+      if (state.ramp.t <= to + 1e-3) return
+      settle = {
+        id,
+        from: state.ramp.t,
+        to,
+        elapsed: 0,
+        dur: 0.45 + 1.2 * (state.ramp.t - to)
+      }
+    } else if (id === 'pulley') {
+      if (state.pulley.t < 1e-3) return
+      settle = { id, from: state.pulley.t, to: 0, elapsed: 0, dur: 0.9 }
     }
   }
 
@@ -369,11 +469,13 @@ export default function sketch(p) {
   }
 
   function arrow(x1, y1, x2, y2, color, seed = 0) {
+    const len = Math.hypot(x2 - x1, y2 - y1)
+    if (len < 1) return
     p.stroke(...color)
     p.strokeWeight(2.6)
     roughLine(x1, y1, x2, y2, seed, 0.55)
     const a = Math.atan2(y2 - y1, x2 - x1)
-    const hl = 13
+    const hl = clamp(len * 0.42, 5, 13)
     p.strokeWeight(2.3)
     roughLine(x2, y2, x2 - Math.cos(a - 0.42) * hl, y2 - Math.sin(a - 0.42) * hl, seed + 5.1, 0.3)
     roughLine(x2, y2, x2 - Math.cos(a + 0.42) * hl, y2 - Math.sin(a + 0.42) * hl, seed + 9.3, 0.3)
@@ -463,6 +565,7 @@ export default function sketch(p) {
   function drawLegend() {
     const items = [
       ['app', C.app],
+      ['f', C.fric],
       ['push', C.push],
       ['T', C.ten],
       ['g', C.grav],
@@ -506,16 +609,52 @@ export default function sketch(p) {
   }
 
   // ----------------------------------------------------------------- ramp
-  function rampCrate(t) {
-    const tt = RAMP_START + (1 - RAMP_START) * t
-    const px = RAMP.bx + RAMP_D.x * tt
-    const py = RAMP.by + RAMP_D.y * tt
-    const off = CRATE_H / 2 + 3
-    return {
-      x: px + RAMP_N.x * off,
-      y: py + RAMP_N.y * off,
-      angle: Math.atan2(RAMP_D.y, RAMP_D.x)
+  function rampAngleAt(d) {
+    const c0 = RAMP_SEGMENTS[0].len
+    const c1 = c0 + RAMP_SEGMENTS[1].len
+    const w = 12
+    if (d <= c0 - w) return 0
+    if (d < c0 + w) return RAMP_ANGLE * ease01((d - (c0 - w)) / (2 * w))
+    if (d <= c1 - w) return RAMP_ANGLE
+    if (d < c1 + w) return RAMP_ANGLE * (1 - ease01((d - (c1 - w)) / (2 * w)))
+    return 0
+  }
+
+  function rampPose(t) {
+    const d = clamp(t, 0, 1) * RAMP_PATH_LEN
+    let seg = RAMP_SEGMENTS[RAMP_SEGMENTS.length - 1]
+    for (const s of RAMP_SEGMENTS) {
+      if (d <= s.d0 + s.len) {
+        seg = s
+        break
+      }
     }
+    const u = seg.len > 0 ? clamp((d - seg.d0) / seg.len, 0, 1) : 0
+    const angle = rampAngleAt(d)
+    return {
+      x: lerp(seg.a.x, seg.b.x, u),
+      y: lerp(seg.a.y, seg.b.y, u),
+      angle,
+      tangent: { x: Math.cos(angle), y: Math.sin(angle) },
+      normal: { x: Math.sin(angle), y: -Math.cos(angle) }
+    }
+  }
+
+  function rampProject(w) {
+    let best = null
+    for (const seg of RAMP_SEGMENTS) {
+      const dx = seg.b.x - seg.a.x
+      const dy = seg.b.y - seg.a.y
+      const len2 = dx * dx + dy * dy || 1
+      const u = clamp(((w.x - seg.a.x) * dx + (w.y - seg.a.y) * dy) / len2, 0, 1)
+      const px = seg.a.x + dx * u
+      const py = seg.a.y + dy * u
+      const dist = Math.hypot(w.x - px, w.y - py)
+      if (!best || dist < best.dist) {
+        best = { dist, d: seg.d0 + seg.len * u }
+      }
+    }
+    return best
   }
 
   function drawTruck() {
@@ -598,30 +737,96 @@ export default function sketch(p) {
     p.pop()
   }
 
+  // Centre of one crate edge in world space, so force arrows start on the
+  // box boundary instead of cutting through the middle.
+  function crateEdge(c, side) {
+    const hw = CRATE_W / 2
+    const hh = CRATE_H / 2
+    const ca = Math.cos(c.angle || 0)
+    const sa = Math.sin(c.angle || 0)
+    let lx = 0
+    let ly = 0
+    if (side === 'top') ly = -hh
+    else if (side === 'bottom') ly = hh
+    else if (side === 'right') lx = hw
+    else if (side === 'left') lx = -hw
+    return {
+      x: c.x + lx * ca - ly * sa,
+      y: c.y + lx * sa + ly * ca
+    }
+  }
+
   function drawRampScene() {
     drawTruck()
     drawRampStructure()
 
-    const c = rampCrate(state.ramp.t)
+    const c = rampPose(state.ramp.t)
     drawCrate(c)
 
     const fG = 68
-    const fN = 58
-    const fApp = 46
+    const level = Math.abs(c.angle) < 0.02
+    const fN = fG * Math.cos(c.angle)
+    const top = crateEdge(c, 'top')
+    const bottom = crateEdge(c, 'bottom')
 
-    arrow(c.x, c.y, c.x, c.y + fG, C.grav, 101)
-    arrow(c.x, c.y, c.x + RAMP_N.x * fN, c.y + RAMP_N.y * fN, C.norm, 102)
-    arrow(c.x, c.y, c.x + RAMP_DIR.x * fApp, c.y + RAMP_DIR.y * fApp, C.app, 103)
+    if (level) {
+      // Level surface: the normal and weight are an equal, opposite pair on
+      // the crate's top and bottom edges.
+      arrow(top.x, top.y, top.x, top.y - fN, C.norm, 102)
+      forceLabel(top.x, top.y - fN - 12, 'N', C.norm, 'CENTER')
+      arrow(bottom.x, bottom.y, bottom.x, bottom.y + fG, C.grav, 101)
+      forceLabel(bottom.x + 10, bottom.y + fG * 0.55, 'g', C.grav, 'LEFT')
 
-    forceLabel(c.x + 9, c.y + fG * 0.55, 'g', C.grav, 'LEFT')
-    forceLabel(c.x + RAMP_N.x * fN - 8, c.y + RAMP_N.y * fN - 6, 'N', C.norm, 'RIGHT')
+      // Speeding up shows the applied force; slowing down shows friction.
+      const slowing = motion.vel * motion.acc < 0 && Math.abs(motion.vel) > 1
+      let dir = 0
+      if (slowing) dir = motion.vel > 0 ? -1 : 1
+      else if (motion.acc > 2) dir = 1
+      else if (motion.acc < -2) dir = -1
+      if (dir !== 0) {
+        const mag = clamp((fG / G_PX) * Math.abs(motion.acc), 0, fG * FORCE_FACTOR_MAX)
+        if (mag > 1) {
+          const edge = crateEdge(c, dir > 0 ? 'right' : 'left')
+          const tipX = edge.x + dir * mag
+          const color = slowing ? C.fric : C.app
+          const sub = slowing ? 'f' : 'app'
+          arrow(edge.x, edge.y, tipX, edge.y, color, slowing ? 104 : 103)
+          forceLabel(tipX + dir * 12, edge.y - 2, sub, color, dir > 0 ? 'LEFT' : 'RIGHT')
+        }
+      }
+      return
+    }
+
+    // On the ramp, anchor each force on the box edge facing that force.
+    const fApp = Math.max(0, -fG * c.tangent.y + (fG / G_PX) * motion.acc)
+    const right = crateEdge(c, 'right')
+    arrow(top.x, top.y, top.x + c.normal.x * fN, top.y + c.normal.y * fN, C.norm, 102)
     forceLabel(
-      c.x + RAMP_DIR.x * fApp + RAMP_N.x * 20,
-      c.y + RAMP_DIR.y * fApp + RAMP_N.y * 20,
-      'app',
-      C.app,
+      top.x + c.normal.x * (fN + 12),
+      top.y + c.normal.y * (fN + 12),
+      'N',
+      C.norm,
       'CENTER'
     )
+    arrow(bottom.x, bottom.y, bottom.x, bottom.y + fG, C.grav, 101)
+    forceLabel(bottom.x + 10, bottom.y + fG * 0.55, 'g', C.grav, 'LEFT')
+    if (fApp > 1) {
+      arrow(
+        right.x,
+        right.y,
+        right.x + c.tangent.x * fApp,
+        right.y + c.tangent.y * fApp,
+        C.app,
+        103
+      )
+      forceLabel(
+        right.x + c.tangent.x * (fApp + 12),
+        right.y + c.tangent.y * (fApp + 12) - 2,
+        'app',
+        C.app,
+        c.tangent.x >= 0 ? 'LEFT' : 'RIGHT'
+      )
+    }
   }
 
   // --------------------------------------------------------------- pulley
@@ -702,14 +907,30 @@ export default function sketch(p) {
     p.noStroke()
     p.circle(PULLEY.right, loadTop, 6)
 
-    const f = 58
-    arrow(PULLEY.left, handY - 8 - f, PULLEY.left, handY - 8, C.app, 201)
-    arrow(PULLEY.right + 16, loadTop - 6, PULLEY.right + 16, loadTop - 6 - f, C.ten, 202)
-    arrow(PULLEY.right, loadCY, PULLEY.right, loadCY + f, C.grav, 203)
+    // Fixed pulley: the tension equals the load force, and the hand pulls with
+    // the same force, just in the opposite direction.
+    const contact = clamp(1 - state.pulley.t / 0.02, 0, 1)
+    const pulling = (drag && drag.kind === 'pulley') || playing
+    const fG = 58
+    const fN = fG * contact
+    const fT = pulling ? fG * forceFactor() * (1 - contact) : 0
 
-    forceLabel(PULLEY.left - 14, handY - 8 - f / 2, 'app', C.app, 'RIGHT')
-    forceLabel(PULLEY.right + 28, loadTop - 34, 'T', C.ten, 'LEFT')
-    forceLabel(PULLEY.right + 12, loadCY + f - 4, 'g', C.grav, 'LEFT')
+    if (fN > 1) {
+      const nx = PULLEY.right - 16
+      const ny = loadTop
+      arrow(nx, ny, nx, ny - fN, C.norm, 204)
+      forceLabel(nx - 8, ny - fN / 2, 'N', C.norm, 'RIGHT')
+    }
+    if (fT > 1) {
+      arrow(PULLEY.left, handY + 8, PULLEY.left, handY + 8 + fT, C.app, 201)
+      arrow(PULLEY.right + 16, loadTop - 6, PULLEY.right + 16, loadTop - 6 - fT, C.ten, 202)
+      forceLabel(PULLEY.left - 14, handY + 8 + fT / 2, 'app', C.app, 'RIGHT')
+      forceLabel(PULLEY.right + 28, loadTop - 6 - fT / 2, 'T', C.ten, 'LEFT')
+    }
+    const gx = PULLEY.right
+    const gy = loadTop + PULLEY.loadH
+    arrow(gx, gy, gx, gy + fG, C.grav, 203)
+    forceLabel(gx + 10, gy + fG * 0.55, 'g', C.grav, 'LEFT')
   }
 
   // ---------------------------------------------------------------- lever
@@ -786,17 +1007,28 @@ export default function sketch(p) {
     p.fill(255, 255, 255, 60)
     p.ellipse(rock.x - 7, rock.y - 8, 18, 12)
 
+    // Beam moments: F_app times the effort arm equals F_push times the rock
+    // arm. While the rock rests on the floor, F_N carries its weight instead.
+    const contact = clamp(1 - (th - LEVER.thRest) / 0.05, 0, 1)
     const fG = 72
-    const fPush = 72
-    const fApp = clamp((fG * LEVER.rockD) / LEVER.right, 30, 42)
+    const fN = fG * contact
+    const fPush = fG * forceFactor() * (1 - contact)
+    const fApp = fPush * (LEVER.rockD / LEVER.right)
 
     arrow(rock.x, rock.y, rock.x, rock.y + fG, C.grav, 531)
-    arrow(rock.x, rock.y, rock.x, rock.y - fPush, C.push, 532)
-    arrow(grip.x, grip.y - fApp, grip.x, grip.y - 6, C.app, 533)
-
     forceLabel(rock.x + LEVER.rockR + 6, rock.y + fG - 10, 'g', C.grav, 'LEFT')
-    forceLabel(rock.x + LEVER.rockR + 6, rock.y - fPush + 10, 'push', C.push, 'LEFT')
-    forceLabel(grip.x + 14, grip.y - fApp / 2, 'app', C.app, 'LEFT')
+    if (fN > 1) {
+      arrow(rock.x, rock.y, rock.x, rock.y - fN, C.norm, 534)
+      forceLabel(rock.x - 8, rock.y - fN / 2, 'N', C.norm, 'RIGHT')
+    }
+    if (fPush > 1) {
+      arrow(rock.x, rock.y, rock.x, rock.y - fPush, C.push, 532)
+      forceLabel(rock.x + LEVER.rockR + 6, rock.y - fPush + 10, 'push', C.push, 'LEFT')
+    }
+    if (fApp > 2) {
+      arrow(grip.x, grip.y - fApp, grip.x, grip.y - 2, C.app, 533)
+      forceLabel(grip.x + 14, grip.y - fApp / 2, 'app', C.app, 'LEFT')
+    }
   }
 
   // ---------------------------------------------------------------- screw
@@ -947,28 +1179,37 @@ export default function sketch(p) {
 
     // forces
     // F_push runs alongside the load: tail on the nut, tip near the load top.
+    const s = dir >= 0 ? 1 : -1
+    const ma = (Math.PI * 2 * SCREW.orbitRx) / SCREW.pitch
+    // Ideal screw: one turn moves the load one pitch while the crank travels
+    // 2 pi R, so F_app = F_push / (2 pi R / pitch).
+    const fPush = SCREW.fG * clamp(1 + (s * motion.acc) / G_PX, 0, FORCE_FACTOR_MAX)
+    const fApp = fPush / ma
     const pushX = SCREW.x - SCREW.crateW / 2 - 14
     const pushBase = crateTop + SCREW.crateH
-    const pushTail = dir >= 0 ? pushBase : pushBase - SCREW.fPush
-    const pushTip = dir >= 0 ? pushBase - SCREW.fPush : pushBase
-    arrow(pushX, pushTail, pushX, pushTip, C.push, 750)
-    forceLabel(pushX - 10, (pushTail + pushTip) / 2, 'push', C.push, 'RIGHT')
+    const pushTail = s >= 0 ? pushBase : pushBase - fPush
+    const pushTip = s >= 0 ? pushBase - fPush : pushBase
+    if (fPush > 1) {
+      arrow(pushX, pushTail, pushX, pushTip, C.push, 750)
+      forceLabel(pushX - 10, (pushTail + pushTip) / 2, 'push', C.push, 'RIGHT')
+    }
 
     const gX = SCREW.x + SCREW.crateW / 2 - 2
     const gTip = crateCY + SCREW.fG
     arrow(gX, crateCY, gX, gTip, C.grav, 751)
     forceLabel(gX + 8, gTip - 6, 'g', C.grav, 'LEFT')
 
-    const s = dir >= 0 ? 1 : -1
     const tx = -SCREW.orbitRx * Math.sin(knob.a) * s
     const ty = SCREW.orbitRy * Math.cos(knob.a) * s
     const tl = Math.hypot(tx, ty) || 1
     const ux = tx / tl
     const uy = ty / tl
-    const appTipX = knob.x + ux * SCREW.fApp
-    const appTipY = knob.y + uy * SCREW.fApp
-    arrow(knob.x, knob.y, appTipX, appTipY, C.app, 752)
-    forceLabel(appTipX + ux * 10, appTipY + uy * 10 - 2, 'app', C.app, ux >= 0 ? 'LEFT' : 'RIGHT')
+    const appTipX = knob.x + ux * fApp
+    const appTipY = knob.y + uy * fApp
+    if (fApp > 1) {
+      arrow(knob.x, knob.y, appTipX, appTipY, C.app, 752)
+      forceLabel(appTipX + ux * 16, appTipY + uy * 16 - 2, 'app', C.app, ux >= 0 ? 'LEFT' : 'RIGHT')
+    }
   }
 
   // ---------------------------------------------------------------- wheel
@@ -1153,11 +1394,21 @@ export default function sketch(p) {
     // F_push at the axle, pointing the way the wheel drives.
     // Sit it just above the axle so the crank handle cannot cover the head.
     const s = dir >= 0 ? 1 : -1
+    // Ideal wheel and axle: F_app at the crank balances F_push at the axle,
+    // so F_app = F_push * 30/76. F_app is drawn at 2x for visibility.
+    const ma = WHEEL.crankR / WHEEL.axleR
+    const speed = Math.abs(motion.vel)
+    const gate = ease01((speed - 1) / 6)
+    const dyn = clamp(1 + (s * motion.acc) / G_PX, 0, FORCE_FACTOR_MAX)
+    const fPush = WHEEL.fPush * gate * dyn
+    const fApp = (fPush / ma) * 2
     const pushY = WHEEL.cy - 16
     const pushStartX = WHEEL.x + s * (WHEEL.axleR - 4)
-    const pushTipX = pushStartX + s * WHEEL.fPush
-    arrow(pushStartX, pushY, pushTipX, pushY, C.push, 785)
-    forceLabel((pushStartX + pushTipX) / 2, pushY - 20, 'push', C.push, 'CENTER')
+    const pushTipX = pushStartX + s * fPush
+    if (fPush > 1) {
+      arrow(pushStartX, pushY, pushTipX, pushY, C.push, 785)
+      forceLabel((pushStartX + pushTipX) / 2, pushY - 20, 'push', C.push, 'CENTER')
+    }
 
     // turning arrow outside the tyre
     const arcA = -Math.PI * 0.78
@@ -1168,10 +1419,12 @@ export default function sketch(p) {
     // F_app at the crank handle
     const ux = -Math.sin(knob.a) * s
     const uy = Math.cos(knob.a) * s
-    const appTipX = knob.x + ux * WHEEL.fApp
-    const appTipY = knob.y + uy * WHEEL.fApp
-    arrow(knob.x, knob.y, appTipX, appTipY, C.app, 790)
-    forceLabel(appTipX + ux * 10, appTipY + uy * 10 - 2, 'app', C.app, ux >= 0 ? 'LEFT' : 'RIGHT')
+    const appTipX = knob.x + ux * fApp
+    const appTipY = knob.y + uy * fApp
+    if (fApp > 1) {
+      arrow(knob.x, knob.y, appTipX, appTipY, C.app, 790)
+      forceLabel(appTipX + ux * 12, appTipY + uy * 12 - 2, 'app', C.app, ux >= 0 ? 'LEFT' : 'RIGHT')
+    }
   }
 
   // ---------------------------------------------------------------- wedge
@@ -1266,29 +1519,46 @@ export default function sketch(p) {
     drawLogHalf(WEDGE.cx + g / 2, 'right')
     drawAxe(tipY)
 
-    const fApp = 80
-    const fPush = 78
+    // Ideal wedge: the tip moves 108 px while the two halves open 84 px, so
+    // F_app = F_push * 84/108.
+    const fPush = 78 * forceFactor()
+    const fApp = fPush * (WEDGE.gapMax / (WEDGE.tipBot - WEDGE.tipTop))
     const half = g / 2
 
-    arrow(WEDGE.cx, handleTop + 30, WEDGE.cx, handleTop + 30 + fApp, C.app, 621)
-    forceLabel(WEDGE.cx + 13, handleTop + 30 + fApp / 2, 'app', C.app, 'LEFT')
+    if (fApp > 1) {
+      arrow(WEDGE.cx, handleTop + 30, WEDGE.cx, handleTop + 30 + fApp, C.app, 621)
+      forceLabel(WEDGE.cx + 13, handleTop + 30 + fApp / 2, 'app', C.app, 'LEFT')
+    }
 
-    const lTail = WEDGE.cx - half - 12
-    const rTail = WEDGE.cx + half + 12
-    arrow(lTail, WEDGE.cy, lTail - fPush, WEDGE.cy, C.push, 622)
-    arrow(rTail, WEDGE.cy, rTail + fPush, WEDGE.cy, C.push, 623)
-    forceLabel(lTail - fPush - 8, WEDGE.cy, 'push', C.push, 'RIGHT')
-    forceLabel(rTail + fPush + 8, WEDGE.cy, 'push', C.push, 'LEFT')
+    if (fPush > 1) {
+      const lTail = WEDGE.cx - half - 12
+      const rTail = WEDGE.cx + half + 12
+      arrow(lTail, WEDGE.cy, lTail - fPush, WEDGE.cy, C.push, 622)
+      arrow(rTail, WEDGE.cy, rTail + fPush, WEDGE.cy, C.push, 623)
+      forceLabel(lTail - fPush - 8, WEDGE.cy, 'push', C.push, 'RIGHT')
+      forceLabel(rTail + fPush + 8, WEDGE.cy, 'push', C.push, 'LEFT')
+    }
   }
 
   // ----------------------------------------------------------------- tabs
   function captionText() {
     const id = scenes[sceneIndex].id
     if (id === 'ramp') {
+      const pose = rampPose(state.ramp.t)
+      if (Math.abs(pose.angle) < 0.02) {
+        return 'On the level, F_N balances F_g; F_app speeds the crate up and F_f slows it down.'
+      }
       return 'F_N supports part of the weight: F_app is smaller than F_g, but the push is longer.'
     }
     if (id === 'pulley') {
-      return 'F_app and F_T are the same size — the pulley only changes the direction.'
+      const contact = clamp(1 - state.pulley.t / 0.02, 0, 1)
+      if (contact > 0.5) {
+        return 'On the floor, F_N balances F_g and there is no tension.'
+      }
+      if ((drag && drag.kind === 'pulley') || playing) {
+        return 'While you pull, F_app and F_T are the same size — the pulley only changes the direction.'
+      }
+      return 'Handle released: F_app and F_T are zero, so only F_g acts on the box.'
     }
     if (id === 'wedge') {
       return 'F_app pushes down; the wedge pushes the log apart with F_push.'
@@ -1299,9 +1569,16 @@ export default function sketch(p) {
         : 'Turn the crank: a small F_app becomes a strong upward F_push.'
     }
     if (id === 'wheel') {
+      if (Math.abs(motion.vel) < 2) {
+        return 'The wheel is not turning, so F_app and F_push are zero.'
+      }
       return state.wheel.dir < 0
         ? 'Turn the other way: F_push points left and the road slides right.'
         : 'F_app turns the wheel; F_push points right and the road slides left.'
+    }
+    const leverContact = clamp(1 - (state.lever.th - LEVER.thRest) / 0.05, 0, 1)
+    if (leverContact > 0.5) {
+      return 'The floor supports the rock: F_N balances F_g.'
     }
     if (state.lever.th > LEVER.thRest + 0.35) {
       return 'The hand moves farther than the rock — that is the trade-off.'
@@ -1321,6 +1598,7 @@ export default function sketch(p) {
     playing = false
     drag = null
     syncPlay()
+    resetMotion()
     sceneBtns.forEach((b, j) => b.setAttribute('aria-pressed', j === i ? 'true' : 'false'))
     const sc = scenes[i]
     if (subEl) subEl.textContent = sc.job
@@ -1339,8 +1617,10 @@ export default function sketch(p) {
       if (id === 'screw') state.screw.dir = 1
     }
     settle = null
+    drag = null
     playing = false
     syncPlay()
+    resetMotion()
   }
 
   function togglePlay() {
@@ -1359,6 +1639,7 @@ export default function sketch(p) {
         st.t = 0
         if (id === 'screw') st.dir = 1
       }
+      resetMotion()
     }
     playing = !playing
     syncPlay()
@@ -1397,7 +1678,7 @@ export default function sketch(p) {
   }
 
   // ----------------------------------------------------------- interaction
-  const DUR = { ramp: 3.6, pulley: 4.0, lever: 2.4, wedge: 3.0, screw: 3.6, wheel: 3.8 }
+  const DUR = { ramp: 5.6, pulley: 4.0, lever: 2.4, wedge: 3.0, screw: 3.6, wheel: 3.8 }
 
   function advance(dt) {
     const id = scenes[sceneIndex].id
@@ -1447,7 +1728,7 @@ export default function sketch(p) {
   function hitTest(w) {
     const id = scenes[sceneIndex].id
     if (id === 'ramp') {
-      const c = rampCrate(state.ramp.t)
+      const c = rampPose(state.ramp.t)
       return Math.hypot(w.x - c.x, w.y - c.y) < 56
     }
     if (id === 'pulley') {
@@ -1499,9 +1780,8 @@ export default function sketch(p) {
     const w = toWorld(mx, my)
 
     if (drag.kind === 'ramp') {
-      const denom = RAMP_D.x * RAMP_D.x + RAMP_D.y * RAMP_D.y
-      const proj = ((w.x - RAMP.bx) * RAMP_D.x + (w.y - RAMP.by) * RAMP_D.y) / denom
-      state.ramp.t = clamp((proj - RAMP_START) / (1 - RAMP_START), 0, 1)
+      const proj = rampProject(w)
+      state.ramp.t = clamp(proj.d / RAMP_PATH_LEN, 0, 1)
       return
     }
 
@@ -1654,6 +1934,7 @@ export default function sketch(p) {
     const dt = clamp(p.deltaTime, 0, 50) / 1000
     if (playing) advance(dt)
     else updateSettle(dt)
+    updateMotion(dt)
 
     viewS = Math.min(p.width / W, p.height / H)
     viewOx = (p.width - W * viewS) / 2
