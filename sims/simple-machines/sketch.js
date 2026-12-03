@@ -1601,29 +1601,51 @@ export default function sketch(p) {
 
   p.windowResized = resize
 
-  p.mousePressed = () => {
+  function eventInControls(e) {
+    const target = e && e.target
+    return !!(
+      target &&
+      target.closest &&
+      target.closest('#controls, .sim-head')
+    )
+  }
+
+  function touchOnCanvas(e) {
+    if (eventInControls(e)) return false
+    const t = p.touches && p.touches[0]
+    if (!t) return false
+    return t.x >= 0 && t.x <= p.width && t.y >= 0 && t.y <= p.height
+  }
+
+  p.mousePressed = (e) => {
+    if (eventInControls(e)) return true
     pointerDown(p.mouseX, p.mouseY)
     return false
   }
-  p.mouseDragged = () => {
+  p.mouseDragged = (e) => {
+    if (!drag) return true
     pointerMove(p.mouseX, p.mouseY)
     return false
   }
   p.mouseReleased = () => {
+    if (!drag) return true
     releaseDrag()
     return false
   }
-  p.touchStarted = () => {
+  p.touchStarted = (e) => {
+    if (!touchOnCanvas(e)) return true
     const q = pointer()
     pointerDown(q.x, q.y)
     return false
   }
   p.touchMoved = () => {
+    if (!drag) return true
     const q = pointer()
     pointerMove(q.x, q.y)
     return false
   }
   p.touchEnded = () => {
+    if (!drag) return true
     releaseDrag()
     return false
   }
