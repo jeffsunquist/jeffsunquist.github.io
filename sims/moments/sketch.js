@@ -309,6 +309,7 @@ export default function sketch(p) {
     })
     const total = widths.reduce((a, b) => a + b, 0)
     let cx = align === 'CENTER' ? x - total / 2 : align === 'RIGHT' ? x - total : x
+    p.noStroke()
     p.fill(...color)
     p.textAlign(p.LEFT, p.BASELINE)
     for (let i = 0; i < parts.length; i++) {
@@ -598,6 +599,7 @@ export default function sketch(p) {
 
   function drawScoreboard(t) {
     drawCard(CARD.x, CARD.y, CARD.w, CARD.h, 601)
+    p.noStroke()
 
     const pad = 22
     const cols = nForces + 1
@@ -648,6 +650,7 @@ export default function sketch(p) {
 
     const right = sx + colW - 4
     const row = (label, val, y, valColor) => {
+      p.noStroke()
       p.fill(...C.muted)
       p.textSize(18)
       p.textAlign(p.LEFT, p.BASELINE)
@@ -662,6 +665,7 @@ export default function sketch(p) {
     row('Σ counterclockwise', `${fmtM(t.ccw)} N·m`, top + 24, C.ink)
     row('net moment', netText(t), top + 48, v.color)
 
+    p.noStroke()
     p.fill(...v.color)
     p.textSize(24)
     p.textAlign(p.LEFT, p.BASELINE)
@@ -673,6 +677,7 @@ export default function sketch(p) {
     const d = Math.abs(deg) < 0.05 ? 0 : deg
     const level =
       Math.abs(theta) < 1e-9 && (beamSnap || Math.abs(omega) < 0.01)
+    p.noStroke()
     p.fill(...(level ? C.ok : C.muted))
     p.textSize(18)
     p.textAlign(p.RIGHT, p.BASELINE)
@@ -736,30 +741,6 @@ export default function sketch(p) {
   function levelBeam() {
     theta = 0
     omega = 0
-  }
-
-  function applyPreset(name) {
-    if (name === 'balanced') {
-      forces = [
-        { x: 0.6, dir: -1, mag: 10 },
-        { x: -1.0, dir: -1, mag: 6 },
-        { x: 0.4, dir: 1, mag: 5 }
-      ]
-      nForces = 2
-    } else {
-      forces = [
-        { x: 0.6, dir: -1, mag: 8 },
-        { x: -0.5, dir: 1, mag: 6 },
-        { x: 0.4, dir: 1, mag: 5 }
-      ]
-      nForces = 2
-    }
-    theta = 0
-    omega = 0
-    drag = null
-    hover = null
-    beamSnap = false
-    syncUI()
   }
 
   function resetAll() {
@@ -920,19 +901,11 @@ export default function sketch(p) {
     }
     bar.appendChild(countGroup)
 
-    const presets = el('div', 'cluster')
-    const addPreset = (label, title, fn) => {
-      const b = el('button', null, label)
-      b.type = 'button'
-      b.title = title
-      b.addEventListener('click', fn)
-      presets.appendChild(b)
-    }
-    addPreset('Balanced', 'Two forces in rotational equilibrium', () => applyPreset('balanced'))
-    addPreset('Unbalanced', 'Two forces turning the beam the same way', () => applyPreset('unbalanced'))
-    addPreset('Level beam', 'Reset the beam angle to 0°', levelBeam)
-    addPreset('Reset', 'Restore the starting setup', resetAll)
-    bar.appendChild(presets)
+    const resetBtn = el('button', null, 'Reset')
+    resetBtn.type = 'button'
+    resetBtn.title = 'Restore the starting setup'
+    resetBtn.addEventListener('click', resetAll)
+    bar.appendChild(resetBtn)
 
     bar.appendChild(el('span', 'spacer'))
     readout = el('span', 'readout', '')
