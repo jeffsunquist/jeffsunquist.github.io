@@ -10,12 +10,12 @@
 // smoothed acceleration (dynamic equilibrium). Floor-contact and stopped
 // states zero the forces that the surface or lack of motion no longer needs.
 //
-//   ramp   — drag the crate up, release to let it slide back; F_app is short
+//   ramp   — drag the crate up, release to let it slide back; F_f is small and steady
 //   pulley — drag the rope down; F_app and F_T are equal, direction flips
 //   lever  — push the handle down to pry the rock up off the ground
 //   wedge  — drag the axe down; F_app becomes two sideways F_push forces
 //   screw  — turn the crank; the thread pushes the load up or down
-//   wheel  — turn the crank; F_push follows the turn while the road slides the other way
+//   wheel  — turn the crank; F_push follows the turn while the wheel rolls that way
 //
 // p5 instance-mode sketch, no assets. The world is a fixed 960x640 logical
 // space scaled to fit the stage, so the layout never depends on window size.
@@ -110,7 +110,7 @@ export default function sketch(p) {
       name: 'Wheel',
       machine: 'wheel and axle',
       job: 'roll a wheel along the road',
-      hint: 'Turn the crank clockwise; F_push points right as the road slides left.'
+      hint: 'Turn the crank clockwise; F_push points right as the wheel rolls right.'
     }
   ]
 
@@ -764,10 +764,13 @@ export default function sketch(p) {
     drawCrate(c)
 
     const fG = 68
+    const fFric = fG * 0.18
     const level = Math.abs(c.angle) < 0.02
     const fN = fG * Math.cos(c.angle)
     const top = crateEdge(c, 'top')
     const bottom = crateEdge(c, 'bottom')
+    const pushing = (drag && drag.kind === 'ramp') || playing
+    const speed = motion.vel
 
     if (level) {
       // Level surface: the normal and weight are an equal, opposite pair on
@@ -777,21 +780,23 @@ export default function sketch(p) {
       arrow(bottom.x, bottom.y, bottom.x, bottom.y + fG, C.grav, 101)
       forceLabel(bottom.x + 10, bottom.y + fG * 0.55, 'g', C.grav, 'LEFT')
 
-      // Speeding up shows the applied force; slowing down shows friction.
-      const slowing = motion.vel * motion.acc < 0 && Math.abs(motion.vel) > 1
-      let dir = 0
-      if (slowing) dir = motion.vel > 0 ? -1 : 1
-      else if (motion.acc > 2) dir = 1
-      else if (motion.acc < -2) dir = -1
-      if (dir !== 0) {
+      // Slowing shows constant kinetic friction; while driven, the applied
+      // force follows the acceleration.
+      const slowing = speed * motion.acc < 0 && Math.abs(speed) > 1
+      if (slowing) {
+        const dir = speed > 0 ? -1 : 1
+        const edge = crateEdge(c, dir > 0 ? 'right' : 'left')
+        const tipX = edge.x + dir * fFric
+        arrow(edge.x, edge.y, tipX, edge.y, C.fric, 104)
+        forceLabel(tipX + dir * 12, edge.y - 2, 'f', C.fric, dir > 0 ? 'LEFT' : 'RIGHT')
+      } else if (pushing) {
+        const dir = motion.acc > 2 ? 1 : motion.acc < -2 ? -1 : 0
         const mag = clamp((fG / G_PX) * Math.abs(motion.acc), 0, fG * FORCE_FACTOR_MAX)
-        if (mag > 1) {
+        if (dir !== 0 && mag > 1) {
           const edge = crateEdge(c, dir > 0 ? 'right' : 'left')
           const tipX = edge.x + dir * mag
-          const color = slowing ? C.fric : C.app
-          const sub = slowing ? 'f' : 'app'
-          arrow(edge.x, edge.y, tipX, edge.y, color, slowing ? 104 : 103)
-          forceLabel(tipX + dir * 12, edge.y - 2, sub, color, dir > 0 ? 'LEFT' : 'RIGHT')
+          arrow(edge.x, edge.y, tipX, edge.y, C.app, 103)
+          forceLabel(tipX + dir * 12, edge.y - 2, 'app', C.app, dir > 0 ? 'LEFT' : 'RIGHT')
         }
       }
       return
@@ -810,7 +815,7 @@ export default function sketch(p) {
     )
     arrow(bottom.x, bottom.y, bottom.x, bottom.y + fG, C.grav, 101)
     forceLabel(bottom.x + 10, bottom.y + fG * 0.55, 'g', C.grav, 'LEFT')
-    if (fApp > 1) {
+    if (pushing && fApp > 1) {
       arrow(
         right.x,
         right.y,
@@ -825,6 +830,23 @@ export default function sketch(p) {
         'app',
         C.app,
         c.tangent.x >= 0 ? 'LEFT' : 'RIGHT'
+      )
+    }
+
+    // Kinetic friction opposes the slide and keeps a constant length, so it
+    // never grows with the crate's speed.
+    if (Math.abs(speed) > 1) {
+      const dir = speed > 0 ? -1 : 1
+      const edge = crateEdge(c, dir > 0 ? 'right' : 'left')
+      const tipX = edge.x + c.tangent.x * dir * fFric
+      const tipY = edge.y + c.tangent.y * dir * fFric
+      arrow(edge.x, edge.y, tipX, tipY, C.fric, 104)
+      forceLabel(
+        tipX + c.tangent.x * dir * 12,
+        tipY + c.tangent.y * dir * 12 - 2,
+        'f',
+        C.fric,
+        c.tangent.x * dir >= 0 ? 'LEFT' : 'RIGHT'
       )
     }
   }
@@ -1436,6 +1458,16 @@ export default function sketch(p) {
     return WEDGE.gapMax * clamp((wedgeTip(t) - WEDGE.tipTop) / (WEDGE.tipBot - WEDGE.tipTop), 0, 1)
   }
 
+  // The wedge only pushes on the log while its tip is in the wood and the axe
+  // is actually driving into the split. At rest, or while the axe is pulled
+  // back out, F_push drops to zero.
+  function wedgePushForce() {
+    const tipY = wedgeTip(state.wedge.t)
+    const contact = clamp((tipY - (WEDGE.cy - WEDGE.r) + 4) / 14, 0, 1)
+    const drive = ease01((motion.vel - 1) / 6)
+    return 78 * contact * drive * clamp(1 + motion.acc / G_PX, 0, FORCE_FACTOR_MAX)
+  }
+
   function drawLogHalf(cx, side) {
     const r = WEDGE.r
     p.fill(...C.wood)
@@ -1521,7 +1553,7 @@ export default function sketch(p) {
 
     // Ideal wedge: the tip moves 108 px while the two halves open 84 px, so
     // F_app = F_push * 84/108.
-    const fPush = 78 * forceFactor()
+    const fPush = wedgePushForce()
     const fApp = fPush * (WEDGE.gapMax / (WEDGE.tipBot - WEDGE.tipTop))
     const half = g / 2
 
@@ -1545,8 +1577,16 @@ export default function sketch(p) {
     const id = scenes[sceneIndex].id
     if (id === 'ramp') {
       const pose = rampPose(state.ramp.t)
+      const pushing = (drag && drag.kind === 'ramp') || playing
+      const sliding = Math.abs(motion.vel) > 1
       if (Math.abs(pose.angle) < 0.02) {
+        if (!pushing && sliding) {
+          return 'Sliding to a stop: a small, constant F_f opposes the motion.'
+        }
         return 'On the level, F_N balances F_g; F_app speeds the crate up and F_f slows it down.'
+      }
+      if (!pushing && sliding) {
+        return 'Released: F_app is zero, so only a small F_f up the ramp opposes the slide.'
       }
       return 'F_N supports part of the weight: F_app is smaller than F_g, but the push is longer.'
     }
@@ -1561,6 +1601,9 @@ export default function sketch(p) {
       return 'Handle released: F_app and F_T are zero, so only F_g acts on the box.'
     }
     if (id === 'wedge') {
+      if (wedgePushForce() <= 1) {
+        return 'The wedge pushes nothing while it is at rest; drive it down to split the log.'
+      }
       return 'F_app pushes down; the wedge pushes the log apart with F_push.'
     }
     if (id === 'screw') {
@@ -1573,8 +1616,8 @@ export default function sketch(p) {
         return 'The wheel is not turning, so F_app and F_push are zero.'
       }
       return state.wheel.dir < 0
-        ? 'Turn the other way: F_push points left and the road slides right.'
-        : 'F_app turns the wheel; F_push points right and the road slides left.'
+        ? 'Turn the other way: F_push points left and the wheel rolls left.'
+        : 'F_app turns the wheel; F_push points right and the wheel rolls right.'
     }
     const leverContact = clamp(1 - (state.lever.th - LEVER.thRest) / 0.05, 0, 1)
     if (leverContact > 0.5) {

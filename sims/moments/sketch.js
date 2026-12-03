@@ -22,19 +22,19 @@
 // contributes no moment and the pivot supplies the vertical reaction. This sim
 // is about moments only, not vertical translation.
 //
-// p5 instance-mode sketch, no assets. The world is a fixed 1000x640 logical
+// p5 instance-mode sketch, no assets. The world is a fixed 1360x600 logical
 // space scaled to fit the stage.
 export default function sketch(p) {
   // ---------------------------------------------------------------- world
-  const W = 1000
-  const H = 640
-  const PX = 500
-  const PY = 300
-  const HALF = 400                 // beam half-length in px = 1.00 m
-  const PX_PER_M = 400
-  const PX_PER_N = 3.8             // arrow length scale
+  const W = 1360
+  const H = 600
+  const PX = 680
+  const PY = 270
+  const HALF = 560                 // beam half-length in px = 1.00 m
+  const PX_PER_M = 560
+  const PX_PER_N = 4.4             // arrow length scale
   const DRAG_PX_PER_N = 10         // slower vertical scale, so 0.1 N is controllable
-  const GRIP_RADIUS = HALF + 18    // beam tilt grips, just beyond the ends
+  const GRIP_RADIUS = HALF + 22    // beam tilt grips, just beyond the ends
   const LEVEL_SNAP = (1.5 * Math.PI) / 180
   const MIN_D = 0.1
   const MAX_D = 1.0
@@ -44,9 +44,9 @@ export default function sketch(p) {
   const INERTIA = 2.2              // hidden, only sets the tilt's pace
   const DAMPING = 2.0
   const EPS = 0.01                 // N·m treated as zero
-  const RULER_Y = 32
+  const RULER_Y = 38
 
-  const CARD = { x: 28, y: 526, w: 944, h: 96 }
+  const CARD = { x: 30, y: 470, w: 1300, h: 112 }
 
   // --------------------------------------------------------------- colour
   const C = {
@@ -242,7 +242,7 @@ export default function sketch(p) {
     return localToScreen(xm * PX_PER_M, 0)
   }
 
-  const arrowLen = (f) => clamp(f.mag * PX_PER_N, 14, 76)
+  const arrowLen = (f) => clamp(f.mag * PX_PER_N, 16, 92)
 
   // ------------------------------------------------------------ rough ink
   const ROUGH = 1.0
@@ -324,19 +324,19 @@ export default function sketch(p) {
   function drawPivotBase() {
     p.noStroke()
     p.fill(31, 41, 55, 16)
-    p.ellipse(PX, PY + 96, 150, 18)
+    p.ellipse(PX, PY + 104, 170, 20)
 
     p.fill(...C.pivotFill)
     p.stroke(...C.pivot)
-    p.strokeWeight(2)
+    p.strokeWeight(2.2)
     p.beginShape()
-    p.vertex(PX - 46, PY + 82)
+    p.vertex(PX - 54, PY + 92)
     p.vertex(PX, PY)
-    p.vertex(PX + 46, PY + 82)
+    p.vertex(PX + 54, PY + 92)
     p.endShape(p.CLOSE)
 
-    p.strokeWeight(3)
-    p.line(PX - 58, PY + 86, PX + 58, PY + 86)
+    p.strokeWeight(3.4)
+    p.line(PX - 68, PY + 96, PX + 68, PY + 96)
   }
 
   function drawBeam() {
@@ -346,40 +346,40 @@ export default function sketch(p) {
 
     p.noStroke()
     p.fill(...C.beam)
-    p.rect(-HALF, -9, HALF * 2, 18, 3)
+    p.rect(-HALF, -12, HALF * 2, 24, 4)
 
     p.noFill()
     p.stroke(...C.beamEdge)
-    p.strokeWeight(2.2)
-    roughLine(-HALF, -9, HALF, -9, 101)
-    roughLine(HALF, -9, HALF, 9, 102)
-    roughLine(HALF, 9, -HALF, 9, 103)
-    roughLine(-HALF, 9, -HALF, -9, 104)
+    p.strokeWeight(2.6)
+    roughLine(-HALF, -12, HALF, -12, 101)
+    roughLine(HALF, -12, HALF, 12, 102)
+    roughLine(HALF, 12, -HALF, 12, 103)
+    roughLine(-HALF, 12, -HALF, -12, 104)
 
     p.stroke(...C.beamLine)
-    p.strokeWeight(1)
-    roughLine(-HALF + 20, -3, HALF - 20, -3, 111, 0.6)
-    roughLine(-HALF + 44, 3, HALF - 34, 3, 112, 0.6)
+    p.strokeWeight(1.2)
+    roughLine(-HALF + 24, -4, HALF - 24, -4, 111, 0.6)
+    roughLine(-HALF + 52, 4, HALF - 40, 4, 112, 0.6)
 
     // Distance ruler, drawn on the beam so it tilts with it. The centre gap
     // keeps the scale clear of the pivot triangle.
     p.stroke(...C.line)
-    p.strokeWeight(1.2)
+    p.strokeWeight(1.3)
     p.line(-HALF, RULER_Y, -MIN_D * PX_PER_M, RULER_Y)
     p.line(MIN_D * PX_PER_M, RULER_Y, HALF, RULER_Y)
     for (let k = -10; k <= 10; k++) {
       if (k === 0) continue
       const x = (k / 10) * HALF
       const big = Math.abs(k) === 5 || Math.abs(k) === 10
-      p.line(x, RULER_Y - (big ? 8 : 4), x, RULER_Y)
+      p.line(x, RULER_Y - (big ? 10 : 5), x, RULER_Y)
     }
 
     // A coloured tick marks each active force's distance on the scale.
     for (let i = 0; i < nForces; i++) {
       const x = forces[i].x * PX_PER_M
       p.stroke(...FORCE_COLORS[i])
-      p.strokeWeight(2.4)
-      p.line(x, RULER_Y - 10, x, RULER_Y + 2)
+      p.strokeWeight(2.8)
+      p.line(x, RULER_Y - 12, x, RULER_Y + 3)
     }
 
     p.pop()
@@ -391,7 +391,7 @@ export default function sketch(p) {
     const steps = 20
 
     p.stroke(...col)
-    p.strokeWeight(2.4)
+    p.strokeWeight(2.8)
     p.noFill()
     p.beginShape()
     for (let k = 0; k <= steps; k++) {
@@ -405,10 +405,10 @@ export default function sketch(p) {
     const tx = cx + Math.cos(aEnd) * r
     const ty = cy + Math.sin(aEnd) * r
     const tangent = cw ? aEnd + Math.PI / 2 : aEnd - Math.PI / 2
-    p.strokeWeight(2.2)
+    p.strokeWeight(2.6)
     for (const side of [-1, 1]) {
       const aa = tangent + side * 0.55
-      p.line(tx, ty, tx - Math.cos(aa) * 8, ty - Math.sin(aa) * 8)
+      p.line(tx, ty, tx - Math.cos(aa) * 9, ty - Math.sin(aa) * 9)
     }
   }
 
@@ -416,7 +416,7 @@ export default function sketch(p) {
     for (let i = 0; i < nForces; i++) {
       const m = momentOf(forces[i])
       if (m.M < EPS) continue
-      drawCurl(PX, PY, 34 + i * 14, m.cw, FORCE_COLORS[i])
+      drawCurl(PX, PY, 42 + i * 18, m.cw, FORCE_COLORS[i])
     }
   }
 
@@ -430,12 +430,13 @@ export default function sketch(p) {
       const a = beamPoint(f.x)
       const up = f.dir > 0
       const tipY = a.y + (up ? -arrowLen(f) : arrowLen(f))
-      let y = tipY + (up ? -26 : 24)
+      let y = tipY + (up ? -36 : 34)
       while (
-        placed.some((q) => Math.abs(q.x - a.x) < 80 && Math.abs(q.y - y) < 20)
+        placed.some((q) => Math.abs(q.x - a.x) < 180 && Math.abs(q.y - y) < 30)
       ) {
-        y += up ? -20 : 20
+        y += up ? -30 : 30
       }
+      y = clamp(y, 92, CARD.y - 28)
       placed.push({ x: a.x, y })
       out.push(y)
     }
@@ -460,33 +461,33 @@ export default function sketch(p) {
     if (handleActive) {
       p.noFill()
       p.stroke(...col)
-      p.strokeWeight(1.4)
-      p.circle(a.x, a.y, 22)
+      p.strokeWeight(1.7)
+      p.circle(a.x, a.y, 28)
     }
 
     p.noStroke()
     p.fill(255)
-    p.circle(a.x, a.y, 14)
+    p.circle(a.x, a.y, 18)
     p.fill(...col)
-    p.circle(a.x, a.y, 9)
+    p.circle(a.x, a.y, 12)
 
     p.stroke(...col)
-    p.strokeWeight(3.2)
+    p.strokeWeight(4)
     p.line(a.x, a.y, tip.x, tip.y)
 
     const back = up ? 1 : -1
-    p.strokeWeight(3)
-    p.line(tip.x, tip.y, tip.x - 7, tip.y + back * 10)
-    p.line(tip.x, tip.y, tip.x + 7, tip.y + back * 10)
+    p.strokeWeight(3.6)
+    p.line(tip.x, tip.y, tip.x - 9, tip.y + back * 12)
+    p.line(tip.x, tip.y, tip.x + 9, tip.y + back * 12)
 
     if (arrowActive) {
       p.noStroke()
       p.fill(col[0], col[1], col[2], 28)
-      p.circle(tip.x, tip.y, 30)
+      p.circle(tip.x, tip.y, 36)
       p.noFill()
       p.stroke(...col)
-      p.strokeWeight(1.6)
-      p.circle(tip.x, tip.y, 24)
+      p.strokeWeight(1.9)
+      p.circle(tip.x, tip.y, 30)
     }
 
     if (drag && drag.kind === 'force' && drag.i === i && drag.part === 'arrow' && drag.pointer) {
@@ -494,8 +495,8 @@ export default function sketch(p) {
       const dy = drag.pointer.y - tip.y
       if (Math.hypot(dx, dy) > 8) {
         p.stroke(col[0], col[1], col[2], 120)
-        p.strokeWeight(1.1)
-        p.drawingContext.setLineDash([5, 5])
+        p.strokeWeight(1.4)
+        p.drawingContext.setLineDash([6, 6])
         p.line(tip.x, tip.y, drag.pointer.x, drag.pointer.y)
         p.drawingContext.setLineDash([])
       }
@@ -506,11 +507,12 @@ export default function sketch(p) {
       { t: String(i + 1), sub: true },
       { t: ` = ${fmtSmart(f.mag)} N · ${fmtDist(Math.abs(f.x))} m` }
     ]
-    const lw = partsWidth(labelParts, 17)
+    const lw = partsWidth(labelParts, 23)
+    const lx = clamp(a.x, lw / 2 + 12, W - lw / 2 - 12)
     p.noStroke()
     p.fill(...C.paper)
-    p.rect(a.x - lw / 2 - 6, labelY - 14, lw + 12, 21, 5)
-    drawParts(labelParts, a.x, labelY, 'CENTER', 17, col)
+    p.rect(lx - lw / 2 - 7, labelY - 18, lw + 14, 28, 6)
+    drawParts(labelParts, lx, labelY, 'CENTER', 23, col)
 
     if (drag && drag.kind === 'force' && drag.i === i && drag.part === 'arrow' && drag.pointer) {
       drawDragReadout(drag.pointer, f, i, col)
@@ -522,36 +524,36 @@ export default function sketch(p) {
   function drawDragReadout(pt, f, i, col) {
     p.noFill()
     p.stroke(...col)
-    p.strokeWeight(2)
-    p.circle(pt.x, pt.y, 24)
+    p.strokeWeight(2.2)
+    p.circle(pt.x, pt.y, 30)
     p.noStroke()
     p.fill(255)
-    p.circle(pt.x, pt.y, 6)
+    p.circle(pt.x, pt.y, 8)
 
     const parts = [
       { t: 'F' },
       { t: String(i + 1), sub: true },
       { t: ` ${fmtSmart(f.mag)} N ${f.dir > 0 ? '↑' : '↓'}` }
     ]
-    const cw = partsWidth(parts, 15)
-    const cx = clamp(pt.x + 18, 24, W - cw - 30)
-    const cy = clamp(pt.y - 22, 78, CARD.y - 26)
+    const cw = partsWidth(parts, 20)
+    const cx = clamp(pt.x + 22, 30, W - cw - 36)
+    const cy = clamp(pt.y - 36, 92, CARD.y - 34)
     p.noStroke()
     p.fill(...C.paper)
-    p.rect(cx - 6, cy - 12, cw + 12, 21, 6)
+    p.rect(cx - 7, cy - 16, cw + 14, 28, 7)
     p.noFill()
     p.stroke(...col)
-    p.strokeWeight(1.1)
-    p.rect(cx - 6, cy - 12, cw + 12, 21, 6)
-    drawParts(parts, cx, cy, 'LEFT', 15, col)
+    p.strokeWeight(1.2)
+    p.rect(cx - 7, cy - 16, cw + 14, 28, 7)
+    drawParts(parts, cx, cy, 'LEFT', 20, col)
   }
 
   function drawPivotDot() {
     p.noStroke()
     p.fill(255)
-    p.circle(PX, PY, 18)
+    p.circle(PX, PY, 22)
     p.fill(...C.ink)
-    p.circle(PX, PY, 9)
+    p.circle(PX, PY, 11)
   }
 
   function drawBeamGrip(side) {
@@ -564,8 +566,8 @@ export default function sketch(p) {
     if (active) {
       p.noFill()
       p.stroke(...C.pencil)
-      p.strokeWeight(1.5)
-      p.circle(q.x, q.y, 28)
+      p.strokeWeight(1.7)
+      p.circle(q.x, q.y, 32)
     }
 
     p.push()
@@ -573,18 +575,18 @@ export default function sketch(p) {
     p.rotate(theta)
 
     p.stroke(...C.pencil)
-    p.strokeWeight(1.3)
-    p.line(side * HALF, 0, side * (HALF + 12), 0)
+    p.strokeWeight(1.4)
+    p.line(side * HALF, 0, side * (HALF + 16), 0)
 
     p.fill(255)
     p.stroke(...C.pencil)
-    p.strokeWeight(1.6)
-    p.rect(localX - 5, -12, 10, 24, 5)
+    p.strokeWeight(1.7)
+    p.rect(localX - 6, -14, 12, 28, 5)
 
     p.noStroke()
     p.fill(...C.pencil)
-    p.circle(localX, -5, 2.4)
-    p.circle(localX, 5, 2.4)
+    p.circle(localX, -6, 3)
+    p.circle(localX, 6, 3)
 
     p.pop()
   }
@@ -597,11 +599,11 @@ export default function sketch(p) {
   function drawScoreboard(t) {
     drawCard(CARD.x, CARD.y, CARD.w, CARD.h, 601)
 
-    const pad = 18
+    const pad = 22
     const cols = nForces + 1
     const colW = (CARD.w - pad * 2) / cols
     const x0 = CARD.x + pad
-    const top = CARD.y + 22
+    const top = CARD.y + 24
     const v = verdictOf(t)
 
     for (let i = 0; i < nForces; i++) {
@@ -621,22 +623,22 @@ export default function sketch(p) {
         x,
         top,
         'LEFT',
-        18,
+        24,
         col
       )
 
       p.fill(...C.muted)
-      p.textSize(13)
+      p.textSize(18)
       p.textAlign(p.LEFT, p.BASELINE)
-      p.text(`${fmtSmart(f.mag)} N × ${fmtDist(Math.abs(f.x))} m`, x, top + 20)
+      p.text(`${fmtSmart(f.mag)} N × ${fmtDist(Math.abs(f.x))} m`, x, top + 24)
 
       p.fill(...col)
-      p.textSize(16)
-      p.text(`= ${fmtM(m.M)} N·m ${m.cw ? 'CW' : 'CCW'}`, x, top + 40)
+      p.textSize(21)
+      p.text(`= ${fmtM(m.M)} N·m ${m.cw ? 'CW' : 'CCW'}`, x, top + 48)
 
       p.fill(...C.faint)
-      p.textSize(12)
-      p.text(`${f.dir > 0 ? 'up' : 'down'} on the ${f.x < 0 ? 'left' : 'right'}`, x, top + 62)
+      p.textSize(16)
+      p.text(`${f.dir > 0 ? 'up' : 'down'} on the ${f.x < 0 ? 'left' : 'right'}`, x, top + 72)
     }
 
     const sx = x0 + nForces * colW
@@ -647,23 +649,23 @@ export default function sketch(p) {
     const right = sx + colW - 4
     const row = (label, val, y, valColor) => {
       p.fill(...C.muted)
-      p.textSize(13)
+      p.textSize(18)
       p.textAlign(p.LEFT, p.BASELINE)
       p.text(label, sx, y)
       p.fill(...valColor)
-      p.textSize(15)
+      p.textSize(20)
       p.textAlign(p.RIGHT, p.BASELINE)
       p.text(val, right, y)
     }
 
     row('Σ clockwise', `${fmtM(t.cw)} N·m`, top, C.ink)
-    row('Σ counterclockwise', `${fmtM(t.ccw)} N·m`, top + 20, C.ink)
-    row('net moment', netText(t), top + 40, v.color)
+    row('Σ counterclockwise', `${fmtM(t.ccw)} N·m`, top + 24, C.ink)
+    row('net moment', netText(t), top + 48, v.color)
 
     p.fill(...v.color)
-    p.textSize(18)
+    p.textSize(24)
     p.textAlign(p.LEFT, p.BASELINE)
-    p.text(v.text, sx, top + 62)
+    p.text(v.text, sx, top + 72)
   }
 
   function drawTilt() {
@@ -672,12 +674,12 @@ export default function sketch(p) {
     const level =
       Math.abs(theta) < 1e-9 && (beamSnap || Math.abs(omega) < 0.01)
     p.fill(...(level ? C.ok : C.muted))
-    p.textSize(13)
+    p.textSize(18)
     p.textAlign(p.RIGHT, p.BASELINE)
     p.text(
       `beam tilt ${d > 0 ? '+' : ''}${d.toFixed(1)}° · max ±10°${level ? ' · level' : ''}`,
-      W - 28,
-      36
+      W - 30,
+      38
     )
   }
 
@@ -1024,10 +1026,10 @@ export default function sketch(p) {
       const dBase = Math.hypot(wx - a.x, wy - a.y)
       const dTip = Math.hypot(wx - tip.x, wy - tip.y)
       const dShaft = distToSeg(wx, wy, a.x, a.y, tip.x, tip.y)
-      if (dBase < 14 && dBase <= Math.min(dTip, dShaft)) {
+      if (dBase < 18 && dBase <= Math.min(dTip, dShaft)) {
         return { i, part: 'handle' }
       }
-      if (dTip < 18 || dShaft < 16) return { i, part: 'arrow' }
+      if (dTip < 22 || dShaft < 20) return { i, part: 'arrow' }
     }
     return null
   }
@@ -1035,7 +1037,7 @@ export default function sketch(p) {
   function pickBeamGrip(wx, wy) {
     for (const side of [-1, 1]) {
       const q = localToScreen(side * GRIP_RADIUS, 0)
-      if (Math.hypot(wx - q.x, wy - q.y) < 18) return { side }
+      if (Math.hypot(wx - q.x, wy - q.y) < 22) return { side }
     }
     return null
   }
