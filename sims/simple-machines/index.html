@@ -68,6 +68,14 @@
       order: 10;
     }
   }
+
+  /* Scene-specific slope and lever-arm sliders. */
+  #controls.big input[type='range'] { width: 200px; }
+  #controls.big .val { min-width: 3.2rem; }
+
+  @media (max-width: 640px) {
+    #controls.big input[type='range'] { width: 130px; }
+  }
 </style>
 </head>
 <body>

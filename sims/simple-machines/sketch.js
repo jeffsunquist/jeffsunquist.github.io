@@ -10,11 +10,11 @@
 // smoothed acceleration (dynamic equilibrium). Floor-contact and stopped
 // states zero the forces that the surface or lack of motion no longer needs.
 //
-//   ramp   — drag the crate up, release to let it slide back; F_f is small and steady
+//   ramp   — set the slope, drag the crate up, release to let it slide back
 //   pulley — drag the rope down; F_app and F_T are equal, direction flips
-//   lever  — push the handle down to pry the rock up off the ground
+//   lever  — set the long arm, push the handle down to pry the rock up
 //   wedge  — drag the axe down; F_app becomes two sideways F_push forces
-//   screw  — turn the crank; the thread pushes the load up or down
+//   screw  — turn the crank; faster turning makes the thread push harder
 //   wheel  — turn the crank; F_push follows the turn while the wheel rolls that way
 //
 // p5 instance-mode sketch, no assets. The world is a fixed 960x640 logical
@@ -37,6 +37,8 @@ export default function sketch(p) {
     push: [124, 58, 237],
     fric: [194, 65, 12],
     ten: [13, 148, 136],
+    ropeLight: [211, 172, 123],
+    ropeDark: [116, 78, 45],
     grav: [220, 38, 38],
     norm: [22, 163, 74],
     wood: [219, 183, 133],
@@ -60,6 +62,9 @@ export default function sketch(p) {
 
   // ---------------------------------------------------------------- state
   let stage, controls, readout, playBtn, resetBtn, subEl
+  let rampSettings, leverSettings, pulleySettings, rampSlider, leverSlider
+  let rampValueEl, leverValueEl
+  const pulleyBtns = []
   const sceneBtns = []
   let sceneIndex = 0
   let playing = false
@@ -75,21 +80,21 @@ export default function sketch(p) {
       name: 'Ramp',
       machine: 'inclined plane',
       job: 'load a crate onto a truck',
-      hint: 'Drag the crate up; let go to send it back down.'
+      hint: 'Set the slope, then drag the crate up; let go to send it back down.'
     },
     {
       id: 'pulley',
       name: 'Pulley',
-      machine: 'fixed pulley',
+      machine: 'pulley system',
       job: 'lift a load',
-      hint: 'Drag the rope handle down; let go to lower the load.'
+      hint: 'Choose 1–4 pulleys, then drag the rope handle down; let go to lower the load.'
     },
     {
       id: 'lever',
       name: 'Lever',
       machine: 'bar and pivot',
       job: 'lift a rock',
-      hint: 'Grab the handle and push down to lift the rock.'
+      hint: 'Set the long arm, then grab the handle and push down to lift the rock.'
     },
     {
       id: 'wedge',
@@ -103,7 +108,7 @@ export default function sketch(p) {
       name: 'Screw',
       machine: 'threaded post and nut',
       job: 'raise or lower a load with a turn',
-      hint: 'Grab the crank and turn it; turn back to lower the load.'
+      hint: 'Pull the crank to raise; release to let the thread hold. Turn back to lower.'
     },
     {
       id: 'wheel',
@@ -114,16 +119,19 @@ export default function sketch(p) {
     }
   ]
 
-  // Lever rest/max angles put the beam's left tip and right end on the ground.
+  // Lever rest angle puts the rock side on the floor; the long arm stops on
+  // the floor at its own maximum tilt.
   const LEVER_REST = -0.5
-  const LEVER_MAX = 0.242
+  const DEFAULT_LEVER_ARM = 300
+  const MIN_LEVER_ARM = 150
+  const MAX_LEVER_ARM = 450
 
   const state = {
     ramp: { t: 0 },
     pulley: { t: 0 },
     lever: { th: LEVER_REST },
     wedge: { t: 0 },
-    screw: { t: 0, dir: 1 },
+    screw: { t: 0, vel: 0, effort: 0, dir: 1 },
     wheel: { angle: 0, dir: 1 }
   }
   let settle = null
@@ -138,71 +146,154 @@ export default function sketch(p) {
 
   // ------------------------------------------------------------- geometry
   const RAMP = { bx: 238, by: GROUND, tx: 662, ty: 428 }
-  const RAMP_D = { x: RAMP.tx - RAMP.bx, y: RAMP.ty - RAMP.by }
-  const RAMP_LEN = Math.hypot(RAMP_D.x, RAMP_D.y)
-  const RAMP_N = { x: RAMP_D.y / RAMP_LEN, y: -RAMP_D.x / RAMP_LEN }
   const CRATE_W = 58
   const CRATE_H = 46
+  const RAMP_OFF = CRATE_H / 2 + 3
+  const RAMP_BED_END_X = 758
+  const DEFAULT_RAMP_SLOPE = 12.5
+  const MIN_RAMP_SLOPE = 10
+  const MAX_RAMP_SLOPE = 35
+  let rampSlope = DEFAULT_RAMP_SLOPE
+  let RAMP_D = { x: 0, y: 0 }
+  let RAMP_LEN = 1
+  let RAMP_N = { x: 0, y: -1 }
+  let RAMP_ANGLE = 0
+  let RAMP_BASE_C = { x: 0, y: 0 }
+  let RAMP_TOP_C = { x: 0, y: 0 }
+  let RAMP_SEGMENTS = []
+  let RAMP_PATH_LEN = 1
 
   // The crate travels across three surfaces: the floor, the ramp, and the
   // truck bed. The path is the crate-centre line, so drag projection and
-  // Play/settle use the same coordinate.
-  const RAMP_OFF = CRATE_H / 2 + 3
-  const RAMP_ANGLE = Math.atan2(RAMP_D.y, RAMP_D.x)
-  const RAMP_BASE_C = {
-    x: RAMP.bx + RAMP_N.x * RAMP_OFF,
-    y: RAMP.by + RAMP_N.y * RAMP_OFF
-  }
-  const RAMP_TOP_C = {
-    x: RAMP.tx + RAMP_N.x * RAMP_OFF,
-    y: RAMP.ty + RAMP_N.y * RAMP_OFF
-  }
-  const RAMP_SEGMENTS = [
-    {
-      a: { x: 140, y: RAMP_BASE_C.y },
-      b: { x: RAMP_BASE_C.x, y: RAMP_BASE_C.y }
-    },
-    { a: RAMP_BASE_C, b: RAMP_TOP_C },
-    {
-      a: RAMP_TOP_C,
-      b: { x: 758, y: RAMP_TOP_C.y }
+  // Play/settle use the same coordinate. The truck bed is fixed; changing the
+  // slope moves the ramp base.
+  function layoutRamp(angleDeg) {
+    rampSlope = Math.max(MIN_RAMP_SLOPE, Math.min(MAX_RAMP_SLOPE, angleDeg))
+    const rad = (rampSlope * Math.PI) / 180
+    const run = (RAMP.by - RAMP.ty) / Math.tan(rad)
+    RAMP.bx = RAMP.tx - run
+    RAMP_D = { x: RAMP.tx - RAMP.bx, y: RAMP.ty - RAMP.by }
+    RAMP_LEN = Math.hypot(RAMP_D.x, RAMP_D.y)
+    RAMP_N = { x: RAMP_D.y / RAMP_LEN, y: -RAMP_D.x / RAMP_LEN }
+    RAMP_ANGLE = Math.atan2(RAMP_D.y, RAMP_D.x)
+    RAMP_BASE_C = {
+      x: RAMP.bx + RAMP_N.x * RAMP_OFF,
+      y: RAMP.by + RAMP_N.y * RAMP_OFF
     }
-  ]
-  let rampAcc = 0
-  for (const seg of RAMP_SEGMENTS) {
-    seg.len = Math.hypot(seg.b.x - seg.a.x, seg.b.y - seg.a.y)
-    seg.d0 = rampAcc
-    rampAcc += seg.len
+    RAMP_TOP_C = {
+      x: RAMP.tx + RAMP_N.x * RAMP_OFF,
+      y: RAMP.ty + RAMP_N.y * RAMP_OFF
+    }
+    const floorY = GROUND - RAMP_OFF
+    const bedY = RAMP.ty - RAMP_OFF
+    const floorX = Math.min(140, Math.max(90, RAMP.bx - 50))
+    RAMP_SEGMENTS = [
+      { a: { x: floorX, y: floorY }, b: { x: RAMP_BASE_C.x, y: floorY } },
+      { a: RAMP_BASE_C, b: RAMP_TOP_C },
+      { a: { x: RAMP_TOP_C.x, y: bedY }, b: { x: RAMP_BED_END_X, y: bedY } }
+    ]
+    let acc = 0
+    for (const seg of RAMP_SEGMENTS) {
+      seg.len = Math.hypot(seg.b.x - seg.a.x, seg.b.y - seg.a.y)
+      seg.d0 = acc
+      acc += seg.len
+    }
+    RAMP_PATH_LEN = acc
   }
-  const RAMP_PATH_LEN = rampAcc
+  layoutRamp(DEFAULT_RAMP_SLOPE)
 
   const CEIL_Y = 96
+  const DEFAULT_PULLEY_COUNT = 1
+  const MIN_PULLEY_COUNT = 1
+  const MAX_PULLEY_COUNT = 4
+  const PULLEY_TOP_Y = 150
+  const PULLEY_R = 30
+  const PULLEY_STRAND_GAP = 60
+  const PULLEY_HAND_TRAVEL = 234
+  const PULLEY_LOAD_X = 690
+  const PULLEY_LOAD_W = 54
+  const PULLEY_LOAD_H = 44
+  const PULLEY_LOAD_TOP0 = GROUND - PULLEY_LOAD_H
+  const PULLEY_BLOCK_LIFT = 40
 
   const PULLEY = {
-    x: 690,
-    wheelY: 150,
-    r: 30,
-    left: 660,
-    right: 720,
+    count: DEFAULT_PULLEY_COUNT,
+    handX: 630,
     handTop: 280,
-    handBot: 514,
-    loadW: 54,
-    loadH: 44,
-    loadTop0: GROUND - 44,
-    loadTop1: 244
+    handBot: 280 + PULLEY_HAND_TRAVEL,
+    loadX: PULLEY_LOAD_X,
+    loadW: PULLEY_LOAD_W,
+    loadH: PULLEY_LOAD_H,
+    loadTop0: PULLEY_LOAD_TOP0,
+    loadTop1: PULLEY_LOAD_TOP0 - PULLEY_HAND_TRAVEL,
+    topY: PULLEY_TOP_Y,
+    r: PULLEY_R,
+    supports: [],
+    turns: [],
+    fixedSheaves: [],
+    movableSheaves: [],
+    anchor: null
   }
+
+  function layoutPulley(count) {
+    const n = Math.max(MIN_PULLEY_COUNT, Math.min(MAX_PULLEY_COUNT, count))
+    PULLEY.count = n
+    PULLEY.supports = []
+    for (let i = 0; i < n; i++) {
+      PULLEY.supports.push(
+        PULLEY.loadX + (i - (n - 1) / 2) * PULLEY_STRAND_GAP
+      )
+    }
+    PULLEY.handX = PULLEY.supports[0] - 60
+    PULLEY.loadTop1 = PULLEY.loadTop0 - PULLEY_HAND_TRAVEL / n
+    const fixed = []
+    const movable = []
+    const turns = []
+    const handTurn = { type: 'fixed', x: PULLEY.supports[0] - 30 }
+    turns.push(handTurn)
+    fixed.push(handTurn)
+    for (let j = 1; j < n; j++) {
+      const type = j % 2 === 1 ? 'movable' : 'fixed'
+      const turn = {
+        type,
+        x: (PULLEY.supports[j - 1] + PULLEY.supports[j]) / 2
+      }
+      turns.push(turn)
+      if (type === 'movable') movable.push(turn)
+      else fixed.push(turn)
+    }
+    PULLEY.turns = turns
+    PULLEY.fixedSheaves = fixed
+    PULLEY.movableSheaves = movable
+    PULLEY.anchor =
+      n > 1
+        ? {
+            type: n % 2 === 0 ? 'fixed' : 'movable',
+            x: PULLEY.supports[n - 1]
+          }
+        : null
+  }
+  layoutPulley(DEFAULT_PULLEY_COUNT)
 
   const LEVER = {
     px: 400,
     py: 450,
     left: 150,
-    right: 300,
+    right: DEFAULT_LEVER_ARM,
     thick: 17,
     rockR: 32,
     rockD: 150,
     thRest: LEVER_REST,
-    thMax: LEVER_MAX
+    thMax: 0
   }
+
+  function layoutLever(arm) {
+    LEVER.right = Math.max(MIN_LEVER_ARM, Math.min(MAX_LEVER_ARM, arm))
+    LEVER.thMax = Math.asin(
+      Math.max(-1, Math.min(1, (GROUND - LEVER.py) / LEVER.right))
+    )
+  }
+  layoutLever(DEFAULT_LEVER_ARM)
 
   const WEDGE = {
     cx: 480,
@@ -235,6 +326,15 @@ export default function sketch(p) {
     turns: 6,
     fG: 56
   }
+  const SCREW_STATIC_FRIC = 0.18
+  const SCREW_KINETIC_FRIC = 0.12
+  const SCREW_EFFORT_GAIN = 0.55
+  const SCREW_PLAY_EFFORT = 0.6
+  const SCREW_MAX_SPEED = 260
+  const SCREW_EFFORT_TAU = 0.12
+  const SCREW_DAMPING = 0.45
+  const SCREW_STICTION_V = 2
+  const SCREW_APP_MAX = 26
 
   // A wheel and axle seen side-on. The wheel stays fixed in the frame; the
   // road and scenery scroll past to show the wheel rolling to the right.
@@ -256,6 +356,7 @@ export default function sketch(p) {
     const t = clamp(u, 0, 1)
     return t * t * (3 - 2 * t)
   }
+  const normalizeAngle = (a) => Math.atan2(Math.sin(a), Math.cos(a))
 
   // Load position in screen pixels, positive along the machine's output
   // direction. Tracking the load (not the cursor) keeps the applied force in
@@ -293,6 +394,62 @@ export default function sketch(p) {
     const aRaw = clamp((motion.vel - prevVel) / dt, -4 * G_PX, 4 * G_PX)
     motion.acc = lerp(motion.acc, aRaw, k)
     motion.pos = pos
+  }
+
+  // The screw is torque-controlled: the mouse lead around the crank sets the
+  // effort, the thread converts it to thrust, and friction lets the load
+  // self-lock when the effort is released.
+  function screwStep(dt) {
+    if (scenes[sceneIndex].id !== 'screw' || dt <= 0) return
+    const st = state.screw
+    let targetEffort = 0
+    if (drag && drag.kind === 'screw') {
+      const lead = normalizeAngle(
+        drag.pointerAngle - drag.offset - screwAngle(st.t)
+      )
+      targetEffort = clamp(lead * SCREW_EFFORT_GAIN, -1, 1)
+    } else if (playing) {
+      targetEffort = SCREW_PLAY_EFFORT
+    }
+    const kEffort = 1 - Math.exp(-dt / SCREW_EFFORT_TAU)
+    st.effort = lerp(st.effort, targetEffort, kEffort)
+
+    const effort = st.effort
+    const fPush = SCREW.fG + effort * SCREW.fG
+    const staticF = SCREW_STATIC_FRIC * SCREW.fG
+    const kineticF = SCREW_KINETIC_FRIC * SCREW.fG
+    const damping = -SCREW_DAMPING * st.vel
+    let net = fPush - SCREW.fG
+    let v = st.vel
+
+    if (Math.abs(v) < 0.5 && Math.abs(net) <= staticF) {
+      v = 0
+      net = 0
+    } else {
+      const speed = Math.abs(v)
+      const frictionMag =
+        kineticF + (staticF - kineticF) * Math.exp(-speed / SCREW_STICTION_V)
+      const friction = -Math.sign(v !== 0 ? v : net) * frictionMag
+      const a = ((net + friction + damping) / SCREW.fG) * G_PX
+      v = clamp(v + a * dt, -SCREW_MAX_SPEED, SCREW_MAX_SPEED)
+    }
+
+    const travel = SCREW.nutLow - SCREW.nutHigh
+    let t = st.t + (v * dt) / travel
+    if (t <= 0) {
+      t = 0
+      if (v < 0) v = 0
+    } else if (t >= 1) {
+      t = 1
+      if (v > 0) v = 0
+    }
+    st.t = t
+    st.vel = v
+    st.dir = effort < 0 ? -1 : 1
+    if (playing && t >= 1) {
+      playing = false
+      syncPlay()
+    }
   }
 
   // F = F_eq (1 + a/g). Clamped at zero so a falling load never produces a
@@ -833,22 +990,6 @@ export default function sketch(p) {
       )
     }
 
-    // Kinetic friction opposes the slide and keeps a constant length, so it
-    // never grows with the crate's speed.
-    if (Math.abs(speed) > 1) {
-      const dir = speed > 0 ? -1 : 1
-      const edge = crateEdge(c, dir > 0 ? 'right' : 'left')
-      const tipX = edge.x + c.tangent.x * dir * fFric
-      const tipY = edge.y + c.tangent.y * dir * fFric
-      arrow(edge.x, edge.y, tipX, tipY, C.fric, 104)
-      forceLabel(
-        tipX + c.tangent.x * dir * 12,
-        tipY + c.tangent.y * dir * 12 - 2,
-        'f',
-        C.fric,
-        c.tangent.x * dir >= 0 ? 'LEFT' : 'RIGHT'
-      )
-    }
   }
 
   // --------------------------------------------------------------- pulley
@@ -860,96 +1001,230 @@ export default function sketch(p) {
     return lerp(PULLEY.loadTop0, PULLEY.loadTop1, t)
   }
 
+  function pulleyMovableY(t) {
+    return PULLEY.count > 1
+      ? pulleyLoadTop(t) - PULLEY_BLOCK_LIFT
+      : pulleyLoadTop(t)
+  }
+
+  function drawPulleySheave(x, y) {
+    p.fill(226, 232, 240)
+    p.stroke(...C.steelDark)
+    p.strokeWeight(2)
+    p.circle(x, y, PULLEY.r * 2)
+    p.noFill()
+    p.stroke(...C.steel)
+    p.strokeWeight(3)
+    p.circle(x, y, PULLEY.r * 1.45)
+    p.fill(...C.steelDark)
+    p.noStroke()
+    p.circle(x, y, 8)
+  }
+
+  function drawPulleyBlock(sheaves, y, anchorX, fixed) {
+    const xs = sheaves.map((s) => s.x)
+    if (anchorX != null) xs.push(anchorX)
+    if (!xs.length) return
+    const x0 = Math.min(...xs) - PULLEY.r - 7
+    const x1 = Math.max(...xs) + PULLEY.r + 7
+
+    p.fill(...C.steelDark)
+    p.noStroke()
+    p.rect(x0, y - 16, x1 - x0, 12, 4)
+
+    for (const s of sheaves) drawPulleySheave(s.x, y)
+
+    if (anchorX != null) {
+      p.fill(...C.steelDark)
+      p.noStroke()
+      p.circle(anchorX, y, 7)
+      p.fill(226, 232, 240)
+      p.circle(anchorX, y, 3)
+    }
+
+    if (fixed) {
+      p.stroke(...C.steelDark)
+      p.strokeWeight(3)
+      const hx = (x0 + x1) / 2
+      roughLine(hx, CEIL_Y + 2, hx, y - 16, 433, 0.3)
+    }
+  }
+
+  function addRopePoint(points, x, y) {
+    const last = points[points.length - 1]
+    if (!last || Math.hypot(x - last.x, y - last.y) > 0.01) {
+      points.push({ x, y })
+    }
+  }
+
+  function addRopeLine(points, x1, y1, x2, y2) {
+    const steps = Math.max(1, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 6))
+    for (let i = 1; i <= steps; i++) {
+      const u = i / steps
+      addRopePoint(points, x1 + (x2 - x1) * u, y1 + (y2 - y1) * u)
+    }
+  }
+
+  function addRopeArc(points, cx, cy, a0, a1) {
+    const steps = Math.max(6, Math.ceil(Math.abs(a1 - a0) * PULLEY.r / 6))
+    for (let i = 1; i <= steps; i++) {
+      const a = a0 + (a1 - a0) * (i / steps)
+      addRopePoint(points, cx + Math.cos(a) * PULLEY.r, cy + Math.sin(a) * PULLEY.r)
+    }
+  }
+
+  function buildRopePath(handY, loadTop, movableY) {
+    const points = []
+    const topY = PULLEY.topY
+    const handTurn = PULLEY.turns[0]
+    addRopePoint(points, PULLEY.handX, handY - 8)
+    addRopeLine(points, PULLEY.handX, handY - 8, PULLEY.handX, topY)
+    addRopeArc(points, handTurn.x, topY, Math.PI, Math.PI * 2)
+
+    let curX = PULLEY.supports[0]
+    let curY = topY
+    for (let j = 1; j < PULLEY.turns.length; j++) {
+      const turn = PULLEY.turns[j]
+      const turnY = turn.type === 'movable' ? movableY : topY
+      addRopeLine(points, curX, curY, curX, turnY)
+      if (turn.type === 'movable') {
+        addRopeArc(points, turn.x, turnY, Math.PI, 0)
+      } else {
+        addRopeArc(points, turn.x, turnY, Math.PI, Math.PI * 2)
+      }
+      curX = PULLEY.supports[j]
+      curY = turnY
+    }
+
+    if (PULLEY.count === 1) {
+      addRopeLine(points, curX, curY, curX, loadTop)
+    } else {
+      const anchorY = PULLEY.anchor.type === 'movable' ? movableY : topY
+      addRopeLine(points, curX, curY, curX, anchorY)
+    }
+    return points
+  }
+
+  function drawRopeDashes(points, phase) {
+    if (points.length < 2) return
+    const dash = 13
+    const gap = 5
+    const cycle = dash + gap
+    const ctx = p.drawingContext
+    ctx.save()
+    ctx.beginPath()
+    ctx.moveTo(points[0].x, points[0].y)
+    for (let i = 1; i < points.length; i++) {
+      ctx.lineTo(points[i].x, points[i].y)
+    }
+    ctx.lineWidth = 4
+    ctx.lineCap = 'round'
+    ctx.lineJoin = 'round'
+    ctx.setLineDash([dash, cycle + gap])
+
+    ctx.strokeStyle = `rgb(${C.ropeLight[0]}, ${C.ropeLight[1]}, ${C.ropeLight[2]})`
+    ctx.lineDashOffset = -phase
+    ctx.stroke()
+
+    ctx.strokeStyle = `rgb(${C.ropeDark[0]}, ${C.ropeDark[1]}, ${C.ropeDark[2]})`
+    ctx.lineDashOffset = -(phase + cycle)
+    ctx.stroke()
+
+    ctx.setLineDash([])
+    ctx.lineDashOffset = 0
+    ctx.restore()
+  }
+
   function drawCeiling() {
     const y = CEIL_Y
     p.noStroke()
     p.fill(232, 236, 242)
-    p.rect(520, y - 12, 420, 14, 2)
+    p.rect(500, y - 12, 440, 14, 2)
 
     p.stroke(...C.steelDark)
     p.strokeWeight(1.6)
-    roughLine(520, y - 12, 940, y - 12, 431, 0.4)
-    roughLine(520, y + 2, 940, y + 2, 432, 0.4)
+    roughLine(500, y - 12, 940, y - 12, 431, 0.4)
+    roughLine(500, y + 2, 940, y + 2, 432, 0.4)
 
     p.stroke(...C.faint)
     p.strokeWeight(1.2)
-    for (let x = 530; x < 936; x += 30) {
+    for (let x = 510; x < 936; x += 30) {
       roughLine(x, y - 11, x - 9, y - 4, 440 + x, 0.3)
     }
-
-    // hanger and brace
-    p.stroke(...C.steelDark)
-    p.strokeWeight(5)
-    roughLine(PULLEY.x, y + 2, PULLEY.x, PULLEY.wheelY - PULLEY.r + 3, 433, 0.3)
-    p.noStroke()
-    p.fill(...C.steelDark)
-    p.triangle(PULLEY.x - 17, y + 2, PULLEY.x + 17, y + 2, PULLEY.x, y + 20)
   }
 
   function drawPulleyScene() {
-    const handY = pulleyHandY(state.pulley.t)
-    const loadTop = pulleyLoadTop(state.pulley.t)
+    const t = state.pulley.t
+    const handY = pulleyHandY(t)
+    const loadTop = pulleyLoadTop(t)
+    const movableY = pulleyMovableY(t)
     const loadCY = loadTop + PULLEY.loadH / 2
+    const supportBottom = PULLEY.count > 1 ? movableY : loadTop
 
     drawCeiling()
+    drawPulleyBlock(
+      PULLEY.fixedSheaves,
+      PULLEY.topY,
+      PULLEY.anchor && PULLEY.anchor.type === 'fixed' ? PULLEY.anchor.x : null,
+      true
+    )
+    if (PULLEY.count > 1) {
+      drawPulleyBlock(
+        PULLEY.movableSheaves,
+        movableY,
+        PULLEY.anchor && PULLEY.anchor.type === 'movable' ? PULLEY.anchor.x : null,
+        false
+      )
+      p.stroke(...C.steelDark)
+      p.strokeWeight(3)
+      p.line(PULLEY.loadX, movableY - 4, PULLEY.loadX, loadTop)
+    }
 
-    // wheel
-    p.fill(226, 232, 240)
-    p.stroke(...C.steelDark)
-    p.strokeWeight(2)
-    p.circle(PULLEY.x, PULLEY.wheelY, PULLEY.r * 2)
-    p.noFill()
-    p.stroke(...C.steel)
-    p.strokeWeight(3)
-    p.circle(PULLEY.x, PULLEY.wheelY, PULLEY.r * 1.45)
-    p.fill(...C.steelDark)
-    p.noStroke()
-    p.circle(PULLEY.x, PULLEY.wheelY, 8)
-
-    // rope over the top half of the wheel
-    p.noFill()
-    p.stroke(90, 90, 90)
-    p.strokeWeight(3)
-    p.arc(PULLEY.x, PULLEY.wheelY, (PULLEY.r + 1) * 2, (PULLEY.r + 1) * 2, p.PI, p.TWO_PI)
-    roughLine(PULLEY.left, PULLEY.wheelY, PULLEY.left, handY - 8, 411, 0.5)
-    roughLine(PULLEY.right, PULLEY.wheelY, PULLEY.right, loadTop + 2, 412, 0.5)
+    const rope = buildRopePath(handY, loadTop, movableY)
+    drawRopeDashes(rope, -(handY - PULLEY.handTop))
 
     // handle
     p.fill(...C.wood)
     p.stroke(...C.woodLine)
     p.strokeWeight(2)
-    p.rect(PULLEY.left - 29, handY - 8, 58, 16, 7)
+    p.rect(PULLEY.handX - 29, handY - 8, 58, 16, 7)
     p.stroke(...C.woodLine)
     p.strokeWeight(1.3)
-    roughLine(PULLEY.left - 24, handY, PULLEY.left + 24, handY, 413, 0.3)
+    roughLine(PULLEY.handX - 24, handY, PULLEY.handX + 24, handY, 413, 0.3)
 
-    // load, hooked to the centre of its top edge
-    drawCrate({ x: PULLEY.right, y: loadCY, angle: 0 }, PULLEY.loadW, PULLEY.loadH, 451)
+    // load
+    drawCrate({ x: PULLEY.loadX, y: loadCY, angle: 0 }, PULLEY.loadW, PULLEY.loadH, 451)
     p.fill(...C.steelDark)
     p.noStroke()
-    p.circle(PULLEY.right, loadTop, 6)
+    p.circle(PULLEY.loadX, loadTop, 6)
 
-    // Fixed pulley: the tension equals the load force, and the hand pulls with
-    // the same force, just in the opposite direction.
-    const contact = clamp(1 - state.pulley.t / 0.02, 0, 1)
+    // Each supporting strand carries F_g / n; the hand pulls with the same
+    // tension, so the applied force drops as the strand count rises.
+    const contact = clamp(1 - t / 0.02, 0, 1)
     const pulling = (drag && drag.kind === 'pulley') || playing
     const fG = 58
     const fN = fG * contact
-    const fT = pulling ? fG * forceFactor() * (1 - contact) : 0
+    const fT = pulling
+      ? (fG * forceFactor() * (1 - contact)) / PULLEY.count
+      : 0
 
     if (fN > 1) {
-      const nx = PULLEY.right - 16
-      const ny = loadTop
+      const nx = PULLEY.loadX - 16
+      const ny = PULLEY.count > 1 ? movableY - 16 : loadTop
       arrow(nx, ny, nx, ny - fN, C.norm, 204)
       forceLabel(nx - 8, ny - fN / 2, 'N', C.norm, 'RIGHT')
     }
     if (fT > 1) {
-      arrow(PULLEY.left, handY + 8, PULLEY.left, handY + 8 + fT, C.app, 201)
-      arrow(PULLEY.right + 16, loadTop - 6, PULLEY.right + 16, loadTop - 6 - fT, C.ten, 202)
-      forceLabel(PULLEY.left - 14, handY + 8 + fT / 2, 'app', C.app, 'RIGHT')
-      forceLabel(PULLEY.right + 28, loadTop - 6 - fT / 2, 'T', C.ten, 'LEFT')
+      for (let i = 0; i < PULLEY.supports.length; i++) {
+        const x = PULLEY.supports[i]
+        arrow(x, supportBottom, x, supportBottom - fT, C.ten, 202 + i * 3)
+      }
+      const lastX = PULLEY.supports[PULLEY.supports.length - 1]
+      forceLabel(lastX + 12, supportBottom - fT / 2, 'T', C.ten, 'LEFT')
+      arrow(PULLEY.handX, handY + 8, PULLEY.handX, handY + 8 + fT, C.app, 201)
+      forceLabel(PULLEY.handX - 14, handY + 8 + fT / 2, 'app', C.app, 'RIGHT')
     }
-    const gx = PULLEY.right
+    const gx = PULLEY.loadX
     const gy = loadTop + PULLEY.loadH
     arrow(gx, gy, gx, gy + fG, C.grav, 203)
     forceLabel(gx + 10, gy + fG * 0.55, 'g', C.grav, 'LEFT')
@@ -1069,6 +1344,13 @@ export default function sketch(p) {
 
   function screwNutY(t) {
     return lerp(SCREW.nutLow, SCREW.nutHigh, t)
+  }
+
+  function screwPointerAngle(w) {
+    return Math.atan2(
+      (w.y - SCREW.hubY) / SCREW.orbitRy,
+      (w.x - SCREW.x) / SCREW.orbitRx
+    )
   }
 
   function screwTarget(w) {
@@ -1210,18 +1492,15 @@ export default function sketch(p) {
     p.circle(knob.x - 3, knob.y - 4, 5)
 
     // forces
-    // F_push runs alongside the load: tail on the nut, tip near the load top.
-    const s = dir >= 0 ? 1 : -1
-    const ma = (Math.PI * 2 * SCREW.orbitRx) / SCREW.pitch
-    // Ideal screw: one turn moves the load one pitch while the crank travels
-    // 2 pi R, so F_app = F_push / (2 pi R / pitch). F_app is drawn at 2x for
-    // visibility.
-    const fPush = SCREW.fG * clamp(1 + (s * motion.acc) / G_PX, 0, FORCE_FACTOR_MAX)
-    const fApp = (fPush / ma) * 2
+    // The mouse lead sets the effort; the thread converts it to upward thrust.
+    const effort = state.screw.effort
+    const s = effort < 0 ? -1 : 1
+    const fPush = SCREW.fG + effort * SCREW.fG
+    const fApp = Math.abs(effort) * SCREW_APP_MAX
     const pushX = SCREW.x - SCREW.crateW / 2 - 14
     const pushBase = crateTop + SCREW.crateH
-    const pushTail = s >= 0 ? pushBase : pushBase - fPush
-    const pushTip = s >= 0 ? pushBase - fPush : pushBase
+    const pushTail = pushBase
+    const pushTip = pushBase - fPush
     if (fPush > 1) {
       arrow(pushX, pushTail, pushX, pushTip, C.push, 750)
       forceLabel(pushX - 10, (pushTail + pushTip) / 2, 'push', C.push, 'RIGHT')
@@ -1597,17 +1876,20 @@ export default function sketch(p) {
         return 'On the level, F_N balances F_g; F_app speeds the crate up and F_f slows it down.'
       }
       if (!pushing && sliding) {
-        return 'Released: F_app is zero, so only a small F_f up the ramp opposes the slide.'
+        return 'Released: F_app is zero; gravity pulls the crate down the frictionless ramp.'
       }
       return 'F_N supports part of the weight: F_app is smaller than F_g, but the push is longer.'
     }
     if (id === 'pulley') {
       const contact = clamp(1 - state.pulley.t / 0.02, 0, 1)
+      const n = PULLEY.count
       if (contact > 0.5) {
-        return 'On the floor, F_N balances F_g and there is no tension.'
+        return 'On the floor, F_N balances F_g; there is no tension until you pull.'
       }
       if ((drag && drag.kind === 'pulley') || playing) {
-        return 'While you pull, F_app and F_T are the same size — the pulley only changes the direction.'
+        return n === 1
+          ? 'One strand carries the load: F_app equals F_g.'
+          : `${n} strands share the load: F_app is 1/${n} of F_g.`
       }
       return 'Handle released: F_app and F_T are zero, so only F_g acts on the box.'
     }
@@ -1618,9 +1900,20 @@ export default function sketch(p) {
       return 'F_app pushes down; the wedge pushes the log apart with F_push.'
     }
     if (id === 'screw') {
-      return state.screw.dir < 0
-        ? 'Turn the other way and the thread drives the load down.'
-        : 'Turn the crank: a small F_app becomes a strong upward F_push.'
+      const effort = state.screw.effort
+      const v = state.screw.vel
+      if (Math.abs(effort) < 0.03) {
+        return Math.abs(v) < 1
+          ? 'Thread friction holds the load in place after you let go.'
+          : 'The load is still moving; friction will bring it to rest.'
+      }
+      if (Math.abs(v) < 1) {
+        return 'The effort is building, but friction still holds the load.'
+      }
+      if (v > 0) {
+        return 'Raising: the thread pushes up harder than F_g.'
+      }
+      return 'Lowering: the thread still pushes up, but with less than F_g.'
     }
     if (id === 'wheel') {
       if (Math.abs(motion.vel) < 2) {
@@ -1635,7 +1928,9 @@ export default function sketch(p) {
       return 'The floor supports the rock: F_N balances F_g.'
     }
     if (state.lever.th > LEVER.thRest + 0.35) {
-      return 'The hand moves farther than the rock — that is the trade-off.'
+      return LEVER.right <= LEVER.rockD * 1.05
+        ? 'At 1×, the hand and rock move the same distance; no force advantage.'
+        : 'The hand moves farther than the rock — that is the trade-off.'
     }
     return 'A small F_app at the handle can lift the heavy rock.'
   }
@@ -1647,19 +1942,81 @@ export default function sketch(p) {
     playBtn.setAttribute('aria-pressed', playing ? 'true' : 'false')
   }
 
+  function setRampSlope(angleDeg) {
+    layoutRamp(angleDeg)
+    state.ramp.t = 0
+    settle = null
+    drag = null
+    playing = false
+    syncPlay()
+    resetMotion()
+  }
+
+  function setLeverArm(arm) {
+    layoutLever(arm)
+    state.lever.th = LEVER.thRest
+    settle = null
+    drag = null
+    playing = false
+    syncPlay()
+    resetMotion()
+  }
+
+  function setPulleyCount(count) {
+    layoutPulley(count)
+    state.pulley.t = 0
+    settle = null
+    drag = null
+    playing = false
+    syncPlay()
+    resetMotion()
+  }
+
+  function updateSettingsUI() {
+    if (!rampSettings || !leverSettings || !pulleySettings) return
+    const id = scenes[sceneIndex].id
+    rampSettings.style.display = id === 'ramp' ? '' : 'none'
+    leverSettings.style.display = id === 'lever' ? '' : 'none'
+    pulleySettings.style.display = id === 'pulley' ? '' : 'none'
+    if (rampSlider) rampSlider.value = String(rampSlope)
+    if (rampValueEl) rampValueEl.textContent = `${rampSlope.toFixed(1)}°`
+    if (leverSlider) leverSlider.value = String(LEVER.right)
+    if (leverValueEl) {
+      leverValueEl.textContent = `${(LEVER.right / LEVER.rockD).toFixed(1)}×`
+    }
+    pulleyBtns.forEach((b, i) => {
+      const on = i + 1 === PULLEY.count
+      b.classList.toggle('active', on)
+      b.setAttribute('aria-pressed', String(on))
+    })
+  }
+
   function selectScene(i) {
     sceneIndex = i
     playing = false
     drag = null
+    state.screw.vel = 0
+    state.screw.effort = 0
     syncPlay()
     resetMotion()
-    sceneBtns.forEach((b, j) => b.setAttribute('aria-pressed', j === i ? 'true' : 'false'))
+    sceneBtns.forEach((b, j) => {
+      b.classList.toggle('active', j === i)
+      b.setAttribute('aria-pressed', j === i ? 'true' : 'false')
+    })
     const sc = scenes[i]
     if (subEl) subEl.textContent = sc.job
     if (readout) readout.textContent = sc.hint
+    updateSettingsUI()
   }
 
   function resetScene() {
+    layoutRamp(DEFAULT_RAMP_SLOPE)
+    layoutLever(DEFAULT_LEVER_ARM)
+    layoutPulley(DEFAULT_PULLEY_COUNT)
+    state.ramp.t = 0
+    state.lever.th = LEVER.thRest
+    state.pulley.t = 0
+    updateSettingsUI()
     const id = scenes[sceneIndex].id
     if (id === 'lever') {
       state.lever.th = LEVER.thRest
@@ -1668,7 +2025,11 @@ export default function sketch(p) {
       state.wheel.dir = 1
     } else {
       state[id].t = 0
-      if (id === 'screw') state.screw.dir = 1
+      if (id === 'screw') {
+        state.screw.dir = 1
+        state.screw.vel = 0
+        state.screw.effort = 0
+      }
     }
     settle = null
     drag = null
@@ -1691,7 +2052,11 @@ export default function sketch(p) {
       if (id === 'lever') st.th = LEVER.thRest
       else {
         st.t = 0
-        if (id === 'screw') st.dir = 1
+        if (id === 'screw') {
+          st.dir = 1
+          st.vel = 0
+          st.effort = 0
+        }
       }
       resetMotion()
     }
@@ -1713,6 +2078,55 @@ export default function sketch(p) {
       sceneBtns.push(b)
     })
     controls.appendChild(machine)
+
+    rampSettings = el('div', 'cluster')
+    rampSettings.appendChild(el('span', null, 'Slope'))
+    rampSlider = el('input')
+    rampSlider.type = 'range'
+    rampSlider.min = String(MIN_RAMP_SLOPE)
+    rampSlider.max = String(MAX_RAMP_SLOPE)
+    rampSlider.step = '0.5'
+    rampSlider.value = String(rampSlope)
+    rampSlider.setAttribute('aria-label', 'Ramp slope in degrees')
+    rampValueEl = el('span', 'val', '')
+    rampSlider.addEventListener('input', () => {
+      setRampSlope(parseFloat(rampSlider.value))
+      updateSettingsUI()
+    })
+    rampSettings.append(rampSlider, rampValueEl)
+    controls.appendChild(rampSettings)
+
+    leverSettings = el('div', 'cluster')
+    leverSettings.appendChild(el('span', null, 'Long arm'))
+    leverSlider = el('input')
+    leverSlider.type = 'range'
+    leverSlider.min = String(MIN_LEVER_ARM)
+    leverSlider.max = String(MAX_LEVER_ARM)
+    leverSlider.step = '10'
+    leverSlider.value = String(LEVER.right)
+    leverSlider.setAttribute('aria-label', 'Lever long arm length')
+    leverValueEl = el('span', 'val', '')
+    leverSlider.addEventListener('input', () => {
+      setLeverArm(parseFloat(leverSlider.value))
+      updateSettingsUI()
+    })
+    leverSettings.append(leverSlider, leverValueEl)
+    controls.appendChild(leverSettings)
+
+    pulleySettings = el('div', 'cluster')
+    pulleySettings.appendChild(el('span', null, 'Pulleys'))
+    for (let n = MIN_PULLEY_COUNT; n <= MAX_PULLEY_COUNT; n++) {
+      const b = el('button', null, String(n))
+      b.type = 'button'
+      b.setAttribute('aria-pressed', String(n === PULLEY.count))
+      b.addEventListener('click', () => {
+        setPulleyCount(n)
+        updateSettingsUI()
+      })
+      pulleySettings.appendChild(b)
+      pulleyBtns.push(b)
+    }
+    controls.appendChild(pulleySettings)
 
     playBtn = el('button', null, 'Play')
     playBtn.type = 'button'
@@ -1746,13 +2160,7 @@ export default function sketch(p) {
       return
     }
     if (id === 'screw') {
-      const st = state.screw
-      st.t = Math.min(1, st.t + dt / DUR.screw)
-      st.dir = 1
-      if (st.t >= 1) {
-        playing = false
-        syncPlay()
-      }
+      // The screw is integrated from its crank effort in screwStep().
       return
     }
     if (id === 'wheel') {
@@ -1786,7 +2194,7 @@ export default function sketch(p) {
       return Math.hypot(w.x - c.x, w.y - c.y) < 56
     }
     if (id === 'pulley') {
-      return Math.hypot(w.x - PULLEY.left, w.y - pulleyHandY(state.pulley.t)) < 62
+      return Math.hypot(w.x - PULLEY.handX, w.y - pulleyHandY(state.pulley.t)) < 62
     }
     if (id === 'lever') {
       return leverTarget(w) !== null
@@ -1816,8 +2224,12 @@ export default function sketch(p) {
       const a = Math.atan2(w.y - LEVER.py, w.x - LEVER.px)
       drag = { kind: 'lever-grip', offset: state.lever.th - a }
     } else if (id === 'screw') {
-      const a = Math.atan2(w.y - SCREW.hubY, w.x - SCREW.x)
-      drag = { kind: 'screw', lastA: a, t0: state.screw.t, acc: 0 }
+      const a = screwPointerAngle(w)
+      drag = {
+        kind: 'screw',
+        pointerAngle: a,
+        offset: normalizeAngle(a - screwAngle(state.screw.t))
+      }
     } else if (id === 'wheel') {
       const a = Math.atan2(w.y - WHEEL.cy, w.x - WHEEL.x)
       drag = { kind: 'wheel', lastA: a, angle0: state.wheel.angle, acc: 0 }
@@ -1853,18 +2265,7 @@ export default function sketch(p) {
 
     if (drag.kind === 'screw') {
       if (Math.hypot(w.x - SCREW.x, w.y - SCREW.hubY) < 18) return
-      const a = Math.atan2(w.y - SCREW.hubY, w.x - SCREW.x)
-      let d = a - drag.lastA
-      d = Math.atan2(Math.sin(d), Math.cos(d))
-      drag.lastA = a
-      drag.acc += d
-      const span = SCREW.turns * Math.PI * 2
-      const prev = state.screw.t
-      const t = clamp(drag.t0 + drag.acc / span, 0, 1)
-      drag.acc = (t - drag.t0) * span
-      state.screw.t = t
-      if (t > prev + 1e-5) state.screw.dir = 1
-      else if (t < prev - 1e-5) state.screw.dir = -1
+      drag.pointerAngle = screwPointerAngle(w)
       return
     }
 
@@ -1988,6 +2389,7 @@ export default function sketch(p) {
     const dt = clamp(p.deltaTime, 0, 50) / 1000
     if (playing) advance(dt)
     else updateSettle(dt)
+    screwStep(dt)
     updateMotion(dt)
 
     viewS = Math.min(p.width / W, p.height / H)
