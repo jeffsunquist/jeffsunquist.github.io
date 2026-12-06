@@ -3,7 +3,7 @@ theme: default
 colorSchema: light
 title: Forces — Simple Machines in Action
 info: |
-  Grade 6 Physics · FOR · Lesson 8 of 8
+  Grade 6 Physics · FOR · Lesson 8 of 9
 fonts:
   sans: Patrick Hand
   local:
@@ -13,7 +13,7 @@ fonts:
 
 # Simple Machines in Action
 
-Forces — Lesson 8 of 8
+Forces — Lesson 8 of 9
 
 Apply simple machines to real jobs and explain how each changes the size or direction of a force.
 

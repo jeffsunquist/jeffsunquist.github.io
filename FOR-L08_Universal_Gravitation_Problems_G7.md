@@ -3,7 +3,7 @@ theme: default
 colorSchema: light
 title: Forces — Universal Gravitation Problems
 info: |
-  Grade 7 Physics · FOR · Lesson 8 of 9
+  Grade 7 Physics · FOR · Lesson 8 of 10
 fonts:
   sans: Patrick Hand
   local:
@@ -13,7 +13,7 @@ fonts:
 
 # Universal Gravitation Problems
 
-Forces — Lesson 8 of 9
+Forces — Lesson 8 of 10
 
 Explain the inverse-square law and rearrange Newton's law of universal gravitation to solve for distance or mass.
 

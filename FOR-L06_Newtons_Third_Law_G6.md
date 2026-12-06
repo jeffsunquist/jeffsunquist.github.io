@@ -3,7 +3,7 @@ theme: default
 colorSchema: light
 title: Forces — Newton's Third Law
 info: |
-  Grade 6 Physics · FOR · Lesson 6 of 8
+  Grade 6 Physics · FOR · Lesson 6 of 9
 fonts:
   sans: Patrick Hand
   local:
@@ -13,7 +13,7 @@ fonts:
 
 # Newton's Third Law
 
-Forces — Lesson 6 of 8
+Forces — Lesson 6 of 9
 
 State Newton's third law and identify action–reaction force pairs in everyday scenarios.
 

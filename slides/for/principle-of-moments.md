@@ -9,6 +9,6 @@ LO:
 
 > [!IMPORTANT]
 > A beam balances when the total clockwise moment equals the total counterclockwise moment:
-> $\sum \tau_{\text{clockwise}} = \sum \tau_{\text{counterclockwise}}$
+> $F_1 d_1 = F_2 d_2$
 
 - If the totals are unequal, the beam turns toward the **larger** moment.

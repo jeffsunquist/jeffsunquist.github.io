@@ -3,7 +3,7 @@ theme: default
 colorSchema: light
 title: Forces — Moments
 info: |
-  Grade 7 Physics · FOR · Lesson 9 of 9
+  Grade 7 Physics · FOR · Lesson 9 of 10
 fonts:
   sans: Patrick Hand
   local:
@@ -13,7 +13,7 @@ fonts:
 
 # Moments
 
-Forces — Lesson 9 of 9
+Forces — Lesson 9 of 10
 
 Describe the moment of a force, calculate it from force and perpendicular distance, state whether it is clockwise or counterclockwise, and apply the principle of moments.
 

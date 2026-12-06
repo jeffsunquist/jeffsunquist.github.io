@@ -3,7 +3,7 @@ theme: default
 colorSchema: light
 title: Forces — Simple Machines
 info: |
-  Grade 6 Physics · FOR · Lesson 7 of 8
+  Grade 6 Physics · FOR · Lesson 7 of 9
 fonts:
   sans: Patrick Hand
   local:
@@ -13,7 +13,7 @@ fonts:
 
 # Simple Machines
 
-Forces — Lesson 7 of 8
+Forces — Lesson 7 of 9
 
 Define simple machines and identify the six types: lever, wheel and axle, pulley, wedge, screw, and inclined plane.
 

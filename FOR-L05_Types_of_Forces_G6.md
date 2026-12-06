@@ -3,7 +3,7 @@ theme: default
 colorSchema: light
 title: Forces — Types of Forces and Friction
 info: |
-  Grade 6 Physics · FOR · Lesson 5 of 8
+  Grade 6 Physics · FOR · Lesson 5 of 9
 fonts:
   sans: Patrick Hand
   local:
@@ -13,7 +13,7 @@ fonts:
 
 # Types of Forces and Friction
 
-Forces — Lesson 5 of 8
+Forces — Lesson 5 of 9
 
 Distinguish contact from non-contact forces, identify tension, normal force, static friction, and kinetic friction, and find friction from the net force.
 

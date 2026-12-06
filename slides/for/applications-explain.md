@@ -18,7 +18,7 @@ The total **work is the same**.
 
 <v-click>
 
-A single fixed pulley changes the **direction** of the force, but it does **not**
-reduce the force needed.
+A single fixed pulley changes the **direction** of the force only — same force,
+same distance.
 
 </v-click>

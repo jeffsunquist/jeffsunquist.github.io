@@ -3,7 +3,7 @@ theme: default
 colorSchema: light
 title: Forces — Newton's Third Law
 info: |
-  Grade 7 Physics · FOR · Lesson 6 of 9
+  Grade 7 Physics · FOR · Lesson 6 of 10
 fonts:
   sans: Patrick Hand
   local:
@@ -13,7 +13,7 @@ fonts:
 
 # Newton's Third Law
 
-Forces — Lesson 6 of 9
+Forces — Lesson 6 of 10
 
 Identify action–reaction pairs, and explain why they are equal, opposite, and simultaneous, and why they do not cancel.
 
