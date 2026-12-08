@@ -6,11 +6,102 @@
 <title>Inertia Cart — Physics Sims</title>
 <link rel="stylesheet" href="../sim.css" />
 <style>
+  .cart-main {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+  }
+
   #stage {
-    flex: 0 0 auto;
-    width: min(100%, calc(100vh - 200px));
-    aspect-ratio: 1 / 1;
-    margin: 0 auto;
+    flex: 1 1 auto;
+    width: auto;
+    height: 100%;
+    min-width: 0;
+    aspect-ratio: auto;
+    margin: 0;
+  }
+
+  #controls.cart-controls {
+    flex: 0 0 340px;
+    width: 340px;
+    max-width: 340px;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    align-content: flex-start;
+    gap: 1rem;
+    padding: 1rem 1.1rem;
+    border-top: 0;
+    border-right: 1px solid var(--line);
+    overflow-y: auto;
+  }
+
+  .cart-controls.big label,
+  .cart-controls.big .readout,
+  .cart-controls.big .cluster {
+    font-size: 1.05rem;
+  }
+
+  .cart-controls label {
+    justify-content: space-between;
+    gap: 0.6rem;
+  }
+
+  .cart-controls input[type='range'] {
+    flex: 1 1 90px;
+    width: auto;
+    min-width: 70px;
+  }
+
+  .cart-controls input[type='number'] {
+    width: 5.4rem;
+    padding: 0.3rem 0.45rem;
+    font-size: 1.05rem;
+    text-align: right;
+  }
+
+  .cart-controls .unit {
+    color: var(--muted);
+  }
+
+  .cart-controls button {
+    width: 100%;
+    font-size: 1.05rem;
+    padding: 0.55rem 0.8rem;
+  }
+
+  .cart-controls .readout {
+    display: block;
+    font-size: 0.95rem;
+    line-height: 1.4;
+  }
+
+  .cart-controls .spacer {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  @media (max-width: 820px) {
+    .cart-main {
+      flex-direction: column;
+    }
+
+    #stage {
+      order: 1;
+      flex: 1 1 0;
+      width: 100%;
+      min-height: 0;
+    }
+
+    #controls.cart-controls {
+      order: 2;
+      flex: 0 0 auto;
+      width: 100%;
+      max-width: none;
+      max-height: 45vh;
+      border-right: 0;
+      border-top: 1px solid var(--line);
+    }
   }
 </style>
 </head>
@@ -20,8 +111,10 @@
     <span class="sub">mass, force, acceleration</span>
     <a href="/">← Home</a>
   </header>
-  <div id="stage"></div>
-  <div id="controls" class="sim-controls"></div>
+  <div class="cart-main">
+    <div id="controls" class="sim-controls cart-controls"></div>
+    <div id="stage"></div>
+  </div>
   <script src="../vendor/p5.min.js"></script>
   <script type="module">
     import sketch from './sketch.js'
