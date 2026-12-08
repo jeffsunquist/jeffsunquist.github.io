@@ -52,8 +52,8 @@ export default function sketch(p) {
   const DRAG_ACCEL_TAU = 0.2     // s, low-pass for the displayed/used acceleration
   const MAX_SPEED = 8            // m/s
 
-  const CARD = { y: 16, w: 216, h: 64, gap: 12 }
-  const CARD_X = [24, 252, 480]
+  const CARD = { y: 16, w: 159, h: 64, gap: 12 }
+  const CARD_X = [24, 195, 366, 537]
 
   // --------------------------------------------------------------- colour
   const C = {
@@ -588,6 +588,7 @@ export default function sketch(p) {
   function drawCards() {
     const a = currentAccel()
     const f = currentNetForce()
+    const fSystem = (cartMass + loadMass) * a
     const aDir = a > 0.005 ? ' →' : a < -0.005 ? ' ←' : ''
     const fDir = f > 0.005 ? ' →' : f < -0.005 ? ' ←' : ''
     drawCard(CARD_X[0], 'TIME', `${fmt(time, 2)} s`, 'from release to the end')
@@ -602,6 +603,12 @@ export default function sketch(p) {
       'NET FORCE ON CART',
       `${fmt(Math.abs(f), 2)} N${fDir}`,
       'current net force'
+    )
+    drawCard(
+      CARD_X[3],
+      'NET FORCE ON SYSTEM',
+      `${fmt(Math.abs(fSystem), 2)} N`,
+      'cart + load'
     )
   }
 
