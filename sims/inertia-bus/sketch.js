@@ -88,6 +88,7 @@ export default function sketch(p) {
   let engine, world
   let busBodies = []
   let ragdoll = { bodies: [], parts: [], constraints: [] }
+  let seatedRagdoll = { bodies: [], parts: [], constraints: [] }
 
   let busX = 0
   let wallX = BUS_HALF + WALL_GAP_SECONDS * START_SPEED * PX_PER_M
@@ -582,6 +583,204 @@ export default function sketch(p) {
     Composite.add(world, ragdoll.constraints)
   }
 
+  function allRagdollBodies() {
+    return ragdoll.bodies.concat(seatedRagdoll.bodies)
+  }
+
+  function seatedSoftBody(x, y, w, h, kind, opts = {}) {
+    const { side, ...bodyOpts } = opts
+    const body = Bodies.rectangle(busX + x, y, w, h, {
+      friction: 0.5,
+      frictionStatic: 0.7,
+      frictionAir: 0.003,
+      restitution: 0,
+      density: 0.0018,
+      collisionFilter: { group: -1 },
+      ...bodyOpts
+    })
+    seatedRagdoll.bodies.push(body)
+    seatedRagdoll.parts.push({ body, kind, w, h, side })
+    return body
+  }
+
+  function seatedStrut(a, pa, b, pb, stiffness = 0.9, damping = 0.2) {
+    const ax = a.position.x + pa.x
+    const ay = a.position.y + pa.y
+    const bx = b.position.x + pb.x
+    const by = b.position.y + pb.y
+    const c = Constraint.create({
+      bodyA: a,
+      pointA: pa,
+      bodyB: b,
+      pointB: pb,
+      length: Math.hypot(bx - ax, by - ay),
+      stiffness,
+      damping
+    })
+    seatedRagdoll.constraints.push(c)
+    return c
+  }
+
+  function createSeatedRagdoll() {
+    seatedRagdoll = { bodies: [], parts: [], constraints: [] }
+    const torsoW = 24
+    const torsoH = 44
+    const torsoX = -244
+    const hipY = SEAT_PAN_TOP - 3
+    const torsoY = hipY - torsoH / 2
+    const shoulderY = hipY - torsoH
+    const headR = 9
+    const headY = shoulderY - 6 - headR
+
+    const torso = seatedSoftBody(torsoX, torsoY, torsoW, torsoH, 'torso', {
+      density: 0.0024
+    })
+    const head = Bodies.circle(busX + torsoX, headY, headR, {
+      friction: 0.5,
+      frictionAir: 0.003,
+      restitution: 0,
+      density: 0.002,
+      collisionFilter: { group: -1 }
+    })
+    seatedRagdoll.bodies.push(head)
+    seatedRagdoll.parts.push({
+      body: head,
+      kind: 'head',
+      w: headR * 2,
+      h: headR * 2,
+      r: headR
+    })
+
+    const arms = []
+    for (const side of [-1, 1]) {
+      const upper = seatedSoftBody(
+        torsoX + side * 9,
+        shoulderY + 13,
+        6,
+        26,
+        'upperArm',
+        { density: 0.0018, side }
+      )
+      const fore = seatedSoftBody(
+        torsoX + side * 9,
+        shoulderY + 40,
+        5,
+        28,
+        'forearm',
+        { density: 0.0016, side }
+      )
+      arms.push({ side, upper, fore })
+    }
+
+    const legs = []
+    const thighLen = 36
+    const shinLen = 38
+    for (const side of [-1, 1]) {
+      const hipX = torsoX + side * 3
+      const thigh = seatedSoftBody(
+        hipX + thighLen / 2,
+        hipY,
+        10,
+        thighLen,
+        'thigh',
+        { density: 0.002, angle: -Math.PI / 2, side }
+      )
+      const kneeX = hipX + thighLen
+      const shin = seatedSoftBody(
+        kneeX,
+        hipY + shinLen / 2,
+        8,
+        shinLen,
+        'shin',
+        { density: 0.0018, friction: 1.2, frictionStatic: 1.4, side }
+      )
+      legs.push({ side, thigh, shin, hipX, kneeX })
+    }
+
+    // Neck
+    seatedStrut(
+      torso,
+      { x: 0, y: -torsoH / 2 },
+      head,
+      { x: 0, y: headR },
+      0.9,
+      0.2
+    )
+    seatedStrut(
+      torso,
+      { x: -4, y: -torsoH / 2 + 2 },
+      head,
+      { x: 4, y: 2 },
+      0.35,
+      0.15
+    )
+    seatedStrut(
+      torso,
+      { x: 4, y: -torsoH / 2 + 2 },
+      head,
+      { x: -4, y: 2 },
+      0.35,
+      0.15
+    )
+
+    for (const arm of arms) {
+      seatedStrut(
+        torso,
+        { x: arm.side * 9, y: -torsoH / 2 },
+        arm.upper,
+        { x: 0, y: -13 },
+        0.8,
+        0.2
+      )
+      seatedStrut(
+        torso,
+        { x: arm.side * 9 - 3, y: -torsoH / 2 + 2 },
+        arm.upper,
+        { x: 3, y: -11 },
+        0.35,
+        0.15
+      )
+      seatedStrut(
+        torso,
+        { x: arm.side * 9 + 3, y: -torsoH / 2 + 2 },
+        arm.upper,
+        { x: -3, y: -11 },
+        0.35,
+        0.15
+      )
+      seatedStrut(
+        arm.upper,
+        { x: 0, y: 13 },
+        arm.fore,
+        { x: 0, y: -14 },
+        0.8,
+        0.2
+      )
+    }
+
+    for (const leg of legs) {
+      seatedStrut(
+        torso,
+        { x: leg.side * 3, y: torsoH / 2 },
+        leg.thigh,
+        { x: 0, y: -thighLen / 2 },
+        0.8,
+        0.2
+      )
+      seatedStrut(
+        leg.thigh,
+        { x: 0, y: thighLen / 2 },
+        leg.shin,
+        { x: 0, y: -shinLen / 2 },
+        0.8,
+        0.2
+      )
+    }
+
+    Composite.add(world, seatedRagdoll.bodies)
+    Composite.add(world, seatedRagdoll.constraints)
+  }
+
   function onWallCollision(event) {
     if (wallBounceCooldown > 0) return
     let wall = null
@@ -602,7 +801,7 @@ export default function sketch(p) {
         direction = 1
         other = pair.bodyA
       }
-      if (!other || !ragdoll.bodies.includes(other)) continue
+      if (!other || !allRagdollBodies().includes(other)) continue
       const incoming =
         direction === -1 ? other.velocity.x : -other.velocity.x
       if (incoming > speed) {
@@ -613,7 +812,7 @@ export default function sketch(p) {
     if (!wall || speed < 1) return
 
     const rebound = Math.max(3, speed * 0.5)
-    for (const body of ragdoll.bodies) {
+    for (const body of allRagdollBodies()) {
       Body.setVelocity(body, { x: wall * rebound, y: body.velocity.y })
     }
     wallBounceCooldown = 0.22
@@ -622,6 +821,28 @@ export default function sketch(p) {
   function freezeRagdoll() {
     for (const body of ragdoll.bodies) {
       Body.setStatic(body, true)
+      Body.setVelocity(body, { x: 0, y: 0 })
+      Body.setAngularVelocity(body, 0)
+      body.force.x = 0
+      body.force.y = 0
+      body.torque = 0
+    }
+  }
+
+  function freezeSeatedRagdoll() {
+    for (const body of seatedRagdoll.bodies) {
+      Body.setStatic(body, true)
+      Body.setVelocity(body, { x: 0, y: 0 })
+      Body.setAngularVelocity(body, 0)
+      body.force.x = 0
+      body.force.y = 0
+      body.torque = 0
+    }
+  }
+
+  function wakeSeatedRagdoll() {
+    for (const body of seatedRagdoll.bodies) {
+      Body.setStatic(body, false)
       Body.setVelocity(body, { x: 0, y: 0 })
       Body.setAngularVelocity(body, 0)
       body.force.x = 0
@@ -643,7 +864,7 @@ export default function sketch(p) {
 
   function keepAboveFloor() {
     const allowedPenetration = 1
-    for (const body of ragdoll.bodies) {
+    for (const body of allRagdollBodies()) {
       if (body.isStatic) continue
       const penetration = body.bounds.max.y - FLOOR_TOP
       if (penetration <= allowedPenetration) continue
@@ -703,11 +924,31 @@ export default function sketch(p) {
     add(b(-BUS_HALF + 20, wallY, 20, wallH, { label: 'rear', friction: 0.1, frictionStatic: 0.1 }), -BUS_HALF + 20, wallY)
 
     // Full-size seats: 0.45 m high, 0.50 m pan, 0.75 m back above the pan.
+    // The collision slabs are thicker than the visible seats so fast ragdoll
+    // parts cannot tunnel through them.
+    const seatPanCollisionH = 36
+    const seatBackCollisionW = 80
     for (const sx of SEAT_XS) {
-      add(b(sx, SEAT_PAN_Y, 40, SEAT_PAN_H, { friction: 0.5 }), sx, SEAT_PAN_Y)
       add(
-        b(sx - 20, SEAT_BACK_Y, SEAT_BACK_W, SEAT_BACK_H, { friction: 0.5 }),
-        sx - 20,
+        b(
+          sx,
+          SEAT_PAN_TOP + seatPanCollisionH / 2,
+          40,
+          seatPanCollisionH,
+          { friction: 0.5 }
+        ),
+        sx,
+        SEAT_PAN_TOP + seatPanCollisionH / 2
+      )
+      add(
+        b(
+          sx - 16 - seatBackCollisionW / 2,
+          SEAT_BACK_Y,
+          seatBackCollisionW,
+          SEAT_BACK_H,
+          { friction: 0.5 }
+        ),
+        sx - 16 - seatBackCollisionW / 2,
         SEAT_BACK_Y
       )
     }
@@ -740,7 +981,9 @@ export default function sketch(p) {
 
     createBus()
     createRagdoll()
+    createSeatedRagdoll()
     freezeRagdoll()
+    freezeSeatedRagdoll()
 
     if (speedVal) speedVal.textContent = `${fmt(speed, 0)} m/s`
     if (brakeVal) brakeVal.textContent = `${fmt(brake, 0)} m/s²`
@@ -761,6 +1004,7 @@ export default function sketch(p) {
   function applyBrake() {
     if (status !== 'driving') return
     wakeRagdoll()
+    wakeSeatedRagdoll()
     restTimer = 0
     brakeRamp = 0
     status = 'braking'
@@ -792,7 +1036,7 @@ export default function sketch(p) {
     // a·px/m ÷ 1e6 for the engine's millisecond time base.
     if (status === 'braking') {
       const decel = brake * brakeRamp
-      for (const body of ragdoll.bodies) {
+      for (const body of allRagdollBodies()) {
         Body.applyForce(body, body.position, {
           x: body.mass * decel * PX_PER_M / 1e6,
           y: 0
@@ -812,9 +1056,10 @@ export default function sketch(p) {
       brakeRamp = 0
       restTimer = 0
       wakeRagdoll()
+      wakeSeatedRagdoll()
       // In the bus frame the bus stops instantly; the passenger keeps the
       // pre-impact velocity. Matter velocities are px per 60 Hz step.
-      for (const body of ragdoll.bodies) {
+      for (const body of allRagdollBodies()) {
         Body.setVelocity(body, {
           x: body.velocity.x + pre * STEP,
           y: body.velocity.y
@@ -829,7 +1074,7 @@ export default function sketch(p) {
     if (busVel === 0 && (status === 'stopped' || status === 'impact')) {
       let maxSpeed = 0
       let maxAngular = 0
-      for (const body of ragdoll.bodies) {
+      for (const body of allRagdollBodies()) {
         if (body.isStatic) continue
         maxSpeed = Math.max(maxSpeed, body.speed)
         maxAngular = Math.max(maxAngular, body.angularSpeed)
@@ -838,6 +1083,7 @@ export default function sketch(p) {
         restTimer += dt
         if (restTimer >= 0.5) {
           freezeRagdoll()
+          freezeSeatedRagdoll()
           restTimer = 0
         }
       } else {
@@ -1051,6 +1297,81 @@ export default function sketch(p) {
     p.noStroke()
     p.fill(...C.ink)
     p.circle(a.x, a.y, size)
+  }
+
+  function drawSeatedMan() {
+    const torso = seatedRagdoll.parts.find((q) => q.kind === 'torso')
+    const head = seatedRagdoll.parts.find((q) => q.kind === 'head')
+    if (!torso || !head) return
+
+    const shoulderY = -torso.h / 2
+    const hipY = torso.h / 2
+    const shoulderX = 9
+    const hipX = 3
+    const neck = worldPoint(torso, 0, shoulderY)
+    const hips = worldPoint(torso, 0, hipY)
+    const headCenter = head.body.position
+    const headBottom = worldPoint(head, 0, head.r)
+
+    p.noStroke()
+    p.fill(...C.paper)
+    p.circle(headCenter.x, headCenter.y, 18)
+    p.stroke(...C.ink)
+    p.strokeWeight(2.4)
+    roughEllipse(headCenter.x, headCenter.y, 18, 18, 801, 0.45)
+    inkDot(worldPoint(head, -3, -2), 1.8)
+    inkDot(worldPoint(head, 3, -2), 1.8)
+    inkLine(worldPoint(head, -2.4, 3.2), worldPoint(head, 2.4, 3.2), 1.4, 815)
+
+    inkLine(headBottom, neck, 2.2, 802)
+    inkLine(neck, hips, 2.8, 803)
+    inkLine(
+      worldPoint(torso, -shoulderX, shoulderY),
+      worldPoint(torso, shoulderX, shoulderY),
+      2.2,
+      804
+    )
+    inkLine(
+      worldPoint(torso, -hipX, hipY),
+      worldPoint(torso, hipX, hipY),
+      2.2,
+      805
+    )
+
+    const uppers = seatedRagdoll.parts.filter((q) => q.kind === 'upperArm')
+    const fores = seatedRagdoll.parts.filter((q) => q.kind === 'forearm')
+    for (let i = 0; i < uppers.length; i++) {
+      const u = uppers[i]
+      const f = fores[i]
+      if (!f) continue
+      const side = u.side || (i === 0 ? -1 : 1)
+      const shoulder = worldPoint(torso, side * shoulderX, shoulderY)
+      const elbow = worldPoint(u, 0, u.h / 2)
+      const wrist = worldPoint(f, 0, f.h / 2)
+      const seed = 830 + i * 20
+      inkLine(shoulder, elbow, 2.2, seed)
+      inkLine(elbow, wrist, 2.0, seed + 4)
+      inkDot(shoulder, 2.0)
+      inkDot(elbow, 1.8)
+      inkDot(wrist, 2.0)
+    }
+
+    const thighs = seatedRagdoll.parts.filter((q) => q.kind === 'thigh')
+    const shins = seatedRagdoll.parts.filter((q) => q.kind === 'shin')
+    for (let i = 0; i < thighs.length; i++) {
+      const thigh = thighs[i]
+      const shin = shins[i]
+      if (!shin) continue
+      const side = thigh.side || (i === 0 ? -1 : 1)
+      const hip = worldPoint(torso, side * hipX, hipY)
+      const knee = worldPoint(thigh, 0, thigh.h / 2)
+      const ankle = worldPoint(shin, 0, shin.h / 2)
+      const seed = 860 + i * 20
+      inkLine(hip, knee, 2.8, seed)
+      inkLine(knee, ankle, 2.6, seed + 4)
+      inkDot(hip, 2.1)
+      inkDot(knee, 1.9)
+    }
   }
 
   function drawMan() {
@@ -1347,6 +1668,7 @@ export default function sketch(p) {
     drawBackdrop()
     drawWall()
     drawBus()
+    drawSeatedMan()
     drawImpact()
     drawMan()
 
