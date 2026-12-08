@@ -28,12 +28,14 @@ export default function sketch(p) {
   const CART_LENGTH_M = 0.1
 
   const PULLEY_R = 17.5
-  const PULLEY_BASE_Y = 210
   const PULLEY_GAP = 37.5
+  const STRING_OFFSET = 2 * WHEEL_R + CART_H / 2
   const DEFAULT_TRACK = 1.0
+  const UPPER_X = RAIL_LEFT + DEFAULT_TRACK * TRACK_SCALE
+  const UPPER_Y = RAIL_BASE_Y
 
-  const LOAD_W = 37.5
-  const LOAD_H = 32.5
+  const LOAD_W = 18.75
+  const LOAD_H = 16.25
   const LOAD_SCALE = TRACK_SCALE // same string, same pixels per metre
   const LOAD_FLOOR_GAP = 5       // room under the load for the weight arrow
   const DEFAULT_USABLE = DEFAULT_TRACK - CART_LENGTH_M
@@ -84,10 +86,11 @@ export default function sketch(p) {
 
   // ---------------------------------------------------------------- state
   let stage, controls, readout
-  let trackInput, cartInput, loadInput
+  let trackInput, angleInput, cartInput, loadInput
   let releaseBtn, resetBtn
 
   let trackLength = DEFAULT_TRACK
+  let trackAngle = 0
   let cartMass = 2.0
   let loadMass = 1.0
 
@@ -113,12 +116,47 @@ export default function sketch(p) {
   const formatMass = (v) => String(Number(v.toPrecision(3)))
 
   const usable = () => Math.max(0.05, trackLength - CART_LENGTH_M)
-  // Keep the vertical string's starting length constant as the track grows:
-  // the table (and pulley) rise by the same amount the load's start rises.
-  const railY = () =>
-    RAIL_BASE_Y - (usable() - DEFAULT_USABLE) * LOAD_SCALE
-  const pulleyY = () => railY() - (RAIL_BASE_Y - PULLEY_BASE_Y)
-  const accel = () => (loadMass * G) / (cartMass + loadMass)
+  const theta = () => (trackAngle * Math.PI) / 180
+  const trackDir = () => ({ x: Math.cos(theta()), y: -Math.sin(theta()) })
+  const trackNormal = () => ({ x: -Math.sin(theta()), y: -Math.cos(theta()) })
+  const trackUpper = () => ({ x: UPPER_X, y: UPPER_Y })
+  const trackLower = () => {
+    const u = trackDir()
+    const len = trackLength * TRACK_SCALE
+    return { x: UPPER_X - u.x * len, y: UPPER_Y - u.y * len }
+  }
+  const trackPoint = (alongPx) => {
+    const l = trackLower()
+    const u = trackDir()
+    return { x: l.x + u.x * alongPx, y: l.y + u.y * alongPx }
+  }
+  const cartPathPx = () => CART_W / 2 + distance * TRACK_SCALE
+  const cartPoint = () => trackPoint(cartPathPx())
+  const cartX = () => cartPoint().x
+  const pulleyCenter = () => {
+    const u = trackDir()
+    const n = trackNormal()
+    const U = trackUpper()
+    return {
+      x:
+        U.x +
+        u.x * PULLEY_GAP +
+        n.x * (STRING_OFFSET - PULLEY_R),
+      y:
+        U.y +
+        u.y * PULLEY_GAP +
+        n.y * (STRING_OFFSET - PULLEY_R)
+    }
+  }
+  const pulleyX = () => pulleyCenter().x
+  const pulleyY = () => pulleyCenter().y
+  const loadX = () => pulleyCenter().x + PULLEY_R
+  const loadStartTop = () =>
+    FLOOR_Y - LOAD_H - LOAD_FLOOR_GAP - usable() * LOAD_SCALE
+  const loadTop = () => loadStartTop() + distance * LOAD_SCALE
+
+  const accel = () =>
+    (loadMass * G - cartMass * G * Math.sin(theta())) / (cartMass + loadMass)
   const netForce = () => cartMass * accel()
   const currentAccel = () => {
     if (dragging) return dragAccel
@@ -129,40 +167,55 @@ export default function sketch(p) {
 
   function forceState() {
     const a = currentAccel()
+    const s = Math.sin(theta())
     if (dragging) {
       const tension = loadMass * (G - a)
-      return { a, tension, hand: cartMass * a - tension, held: true, push: 0 }
+      const hand = cartMass * a + cartMass * G * s - tension
+      return { a, tension, hand, held: true, push: 0 }
     }
     if (running) {
-      const tension = cartMass * a
+      const tension = cartMass * (G * s + a)
       return { a, tension, hand: 0, held: false, push: 0 }
     }
     if (finished) {
       const tension = loadMass * G
-      return { a: 0, tension, hand: 0, held: false, push: tension }
+      return {
+        a: 0,
+        tension,
+        hand: 0,
+        held: false,
+        push: cartMass * G * s - tension
+      }
     }
-    if (!finished) {
-      const tension = loadMass * G
-      return { a: 0, tension, hand: -tension, held: true, push: 0 }
+    const tension = loadMass * G
+    return {
+      a: 0,
+      tension,
+      hand: cartMass * G * s - tension,
+      held: true,
+      push: 0
     }
-    return { a: 0, tension: 0, hand: 0, held: false, push: 0 }
   }
-  const railRight = () => RAIL_LEFT + trackLength * TRACK_SCALE
-  const pulleyX = () => railRight() + PULLEY_GAP
-  const cartStartX = () => RAIL_LEFT + CART_W / 2
-  const cartX = () => cartStartX() + distance * TRACK_SCALE
-  const loadX = () => pulleyX() + PULLEY_R
-  const loadStartTop = () =>
-    FLOOR_Y - LOAD_H - LOAD_FLOOR_GAP - usable() * LOAD_SCALE
-  const loadTop = () => loadStartTop() + distance * LOAD_SCALE
-  const cartBodyTop = () => railY() - CART_H - 2 * WHEEL_R
-  const cartBodyBottom = () => railY() - 2 * WHEEL_R
 
   function el(tag, cls, text) {
     const n = document.createElement(tag)
     if (cls) n.className = cls
     if (text != null) n.textContent = text
     return n
+  }
+
+  function scheduleLiveReset(input) {
+    if (input._resetTimer) window.clearTimeout(input._resetTimer)
+    input._resetTimer = window.setTimeout(() => {
+      input._resetTimer = null
+      resetRun()
+    }, 250)
+  }
+
+  function cancelLiveReset(input) {
+    if (!input._resetTimer) return
+    window.clearTimeout(input._resetTimer)
+    input._resetTimer = null
   }
 
   function pointerWorld(e) {
@@ -177,12 +230,19 @@ export default function sketch(p) {
   }
 
   function overCart(wx, wy) {
-    const cx = cartX()
+    const c = cartPoint()
+    const u = trackDir()
+    const n = trackNormal()
+    const dx = wx - c.x
+    const dy = wy - c.y
+    const along = dx * u.x + dy * u.y
+    const normal = dx * n.x + dy * n.y
+    const height = 2 * WHEEL_R + CART_H
     return (
-      wx >= cx - CART_W / 2 - 20 &&
-      wx <= cx + CART_W / 2 + 20 &&
-      wy >= cartBodyTop() - 16 &&
-      wy <= railY() + 16
+      along >= -CART_W / 2 - 20 &&
+      along <= CART_W / 2 + 20 &&
+      normal >= -16 &&
+      normal <= height + 16
     )
   }
 
@@ -219,10 +279,21 @@ export default function sketch(p) {
     input.step = 'any'
     input.inputMode = 'decimal'
     input.value = formatMass(last)
+    input.addEventListener('input', () => {
+      const raw = parseFloat(input.value)
+      if (!Number.isFinite(raw) || raw < min || raw > max) return
+      const v = Number(raw.toPrecision(3))
+      last = v
+      onCommit(v)
+      scheduleLiveReset(input)
+    })
     input.addEventListener('change', () => {
+      cancelLiveReset(input)
       let v = parseFloat(input.value)
       if (!Number.isFinite(v)) {
         input.value = formatMass(last)
+        onCommit(last)
+        resetRun()
         return
       }
       v = clamp(v, min, max)
@@ -255,10 +326,21 @@ export default function sketch(p) {
     input.step = '1'
     input.inputMode = 'numeric'
     input.value = String(lastCm)
+    input.addEventListener('input', () => {
+      const raw = parseFloat(input.value)
+      if (!Number.isFinite(raw) || raw < 50 || raw > 100) return
+      const cm = clamp(Math.round(raw), 50, 100)
+      lastCm = cm
+      trackLength = cm / 100
+      scheduleLiveReset(input)
+    })
     input.addEventListener('change', () => {
+      cancelLiveReset(input)
       let cm = parseFloat(input.value)
       if (!Number.isFinite(cm)) {
         input.value = String(lastCm)
+        trackLength = lastCm / 100
+        resetRun()
         return
       }
       cm = clamp(Math.round(cm), 50, 100)
@@ -279,10 +361,57 @@ export default function sketch(p) {
     return input
   }
 
+  function addAngleInput(parent) {
+    const wrapper = el('label')
+    wrapper.appendChild(el('span', null, 'Track angle'))
+    const input = el('input')
+    let last = trackAngle
+    input.type = 'number'
+    input.min = '0'
+    input.max = '90'
+    input.step = '0.1'
+    input.inputMode = 'decimal'
+    input.value = last.toFixed(1)
+    input.addEventListener('input', () => {
+      const raw = parseFloat(input.value)
+      if (!Number.isFinite(raw) || raw < 0 || raw > 90) return
+      const v = clamp(Math.round(raw * 10) / 10, 0, 90)
+      last = v
+      trackAngle = v
+      scheduleLiveReset(input)
+    })
+    input.addEventListener('change', () => {
+      cancelLiveReset(input)
+      let v = parseFloat(input.value)
+      if (!Number.isFinite(v)) {
+        input.value = last.toFixed(1)
+        trackAngle = last
+        resetRun()
+        return
+      }
+      v = clamp(Math.round(v * 10) / 10, 0, 90)
+      last = v
+      input.value = v.toFixed(1)
+      trackAngle = v
+      resetRun()
+    })
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault()
+        input.blur()
+      }
+    })
+    wrapper.appendChild(input)
+    wrapper.appendChild(el('span', 'unit', '°'))
+    parent.appendChild(wrapper)
+    return input
+  }
+
   function buildControls() {
     controls.classList.add('big')
 
     trackInput = addTrackInput(controls)
+    angleInput = addAngleInput(controls)
 
     cartInput = addNumberInput(
       controls,
@@ -398,7 +527,9 @@ export default function sketch(p) {
     dragging = true
     finished = false
     dragPointerId = e.pointerId
-    dragGrabOffset = wx - cartX()
+    const c = cartPoint()
+    const u = trackDir()
+    dragGrabOffset = (wx - c.x) * u.x + (wy - c.y) * u.y
     dragTarget = distance
     dragAccel = 0
     running = false
@@ -448,7 +579,11 @@ export default function sketch(p) {
   function onPointerMove(e) {
     if (dragging && e.pointerId === dragPointerId) {
       const w = pointerWorld(e)
-      dragTarget = (w.x - dragGrabOffset - cartStartX()) / TRACK_SCALE
+      const lower = trackLower()
+      const u = trackDir()
+      const along =
+        (w.x - lower.x) * u.x + (w.y - lower.y) * u.y
+      dragTarget = (along - dragGrabOffset - CART_W / 2) / TRACK_SCALE
       e.preventDefault()
       return
     }
@@ -528,6 +663,11 @@ export default function sketch(p) {
     if (distance <= 0) {
       distance = 0
       if (speed < 0) speed = 0
+      if (accel() < 0) {
+        running = false
+        finished = true
+        syncButton()
+      }
     }
     if (distance >= usable()) {
       distance = usable()
@@ -589,8 +729,8 @@ export default function sketch(p) {
     const a = currentAccel()
     const f = currentNetForce()
     const fSystem = (cartMass + loadMass) * a
-    const aDir = a > 0.005 ? ' →' : a < -0.005 ? ' ←' : ''
-    const fDir = f > 0.005 ? ' →' : f < -0.005 ? ' ←' : ''
+    const aDir = a > 0.005 ? ' up' : a < -0.005 ? ' down' : ''
+    const fDir = f > 0.005 ? ' up' : f < -0.005 ? ' down' : ''
     drawCard(CARD_X[0], 'TIME', `${fmt(time, 2)} s`, 'from release to the end')
     drawCard(
       CARD_X[1],
@@ -625,57 +765,63 @@ export default function sketch(p) {
   }
 
   function drawTrack() {
-    const right = railRight()
-    const railTop = railY()
-    const pulley = pulleyY()
+    const lower = trackLower()
+    const upper = trackUpper()
+    const u = trackDir()
+    const n = trackNormal()
+    const len = trackLength * TRACK_SCALE
+    const mid = { x: (lower.x + upper.x) / 2, y: (lower.y + upper.y) / 2 }
 
-    // supports
+    // vertical supports under the two rail ends
     p.fill(...C.steel)
     p.noStroke()
-    p.rect(RAIL_LEFT + 15, railTop + 8, 10, FLOOR_Y - railTop - 8)
-    p.rect(right - 32, railTop + 8, 10, FLOOR_Y - railTop - 8)
+    p.rect(lower.x - 5, lower.y + 8, 10, FLOOR_Y - lower.y - 8)
+    p.rect(upper.x - 5, upper.y + 8, 10, FLOOR_Y - upper.y - 8)
 
     // rail
+    p.push()
+    p.translate(mid.x, mid.y)
+    p.rotate(-theta())
     p.fill(...C.rail)
     p.stroke(...C.railDark)
     p.strokeWeight(1.5)
-    p.rect(RAIL_LEFT, railTop, right - RAIL_LEFT, 10, 2)
+    p.rect(-len / 2, -5, len, 10, 2)
+    p.pop()
 
-    // ruler ticks every 10 cm, with labels every 50 cm
+    // 10 cm ticks, labelled every 50 cm
+    const trackCm = Math.round(trackLength * 100)
     p.stroke(...C.faint)
     p.strokeWeight(1)
-    const trackCm = Math.round(trackLength * 100)
     for (let cm = 0; cm <= trackCm; cm += 10) {
-      const x = RAIL_LEFT + (cm / 100) * TRACK_SCALE
+      const q = trackPoint((cm / 100) * TRACK_SCALE)
       const major = cm % 50 === 0
-      p.line(x, railTop + 12, x, railTop + 12 + (major ? 6 : 4))
+      p.line(q.x, q.y, q.x + n.x * (major ? 8 : 5), q.y + n.y * (major ? 8 : 5))
     }
 
     p.noStroke()
     p.fill(...C.muted)
     p.textSize(10)
-    p.textAlign(p.CENTER, p.TOP)
+    p.textAlign(p.CENTER, p.BOTTOM)
     for (let cm = 0; cm <= trackCm; cm += 50) {
-      const x = RAIL_LEFT + (cm / 100) * TRACK_SCALE
-      if (right - x < 16) continue
-      p.text(`${cm}`, x, railTop + 24)
+      const q = trackPoint((cm / 100) * TRACK_SCALE)
+      p.text(`${cm}`, q.x + n.x * 16, q.y + n.y * 16)
     }
-    p.textAlign(p.RIGHT, p.TOP)
-    p.text('cm', right, railTop + 24)
+    p.textAlign(p.LEFT, p.BOTTOM)
+    p.text('cm', upper.x + n.x * 16, upper.y + n.y * 16)
 
-    // side support beam: rail end up to the pulley axle
+    // support arm from rail top to the pulley axle
     p.stroke(...C.steelDark)
     p.strokeWeight(4)
-    p.line(right - 1, railTop + 4, pulleyX(), pulley)
+    p.line(upper.x, upper.y, pulleyX(), pulleyY())
 
-    // end stop on the pulley side of the rail
+    // end stop at the upper rail end
+    p.push()
+    p.translate(upper.x, upper.y)
+    p.rotate(-theta())
     p.noStroke()
     p.fill(...C.steelDark)
-    p.rect(right - 4, railTop - 1, 10, 5, 1)
-    p.fill(...C.steelDark)
-    p.stroke(...C.ink)
-    p.strokeWeight(1)
-    p.rect(right, railTop - 22, 5, 25, 1)
+    p.rect(-5, -22, 10, 25, 1)
+    p.pop()
   }
 
   function drawPulley() {
@@ -715,37 +861,57 @@ export default function sketch(p) {
   }
 
   function drawString() {
-    const cx = cartX() + CART_W / 2
-    const topY = pulleyY() - PULLEY_R
-    const rightX = pulleyX() + PULLEY_R
+    const u = trackDir()
+    const n = trackNormal()
+    const cart = cartPoint()
+    const center = pulleyCenter()
+    const attach = {
+      x: cart.x + u.x * (CART_W / 2) + n.x * STRING_OFFSET,
+      y: cart.y + u.y * (CART_W / 2) + n.y * STRING_OFFSET
+    }
+    const tangent = {
+      x: center.x + n.x * PULLEY_R,
+      y: center.y + n.y * PULLEY_R
+    }
+    const start = Math.atan2(n.y, n.x)
 
     p.stroke(...C.string)
     p.strokeWeight(1.8)
-    p.line(cx, topY, pulleyX(), topY)
+    p.line(attach.x, attach.y, tangent.x, tangent.y)
     p.noFill()
-    p.arc(pulleyX(), pulleyY(), PULLEY_R * 2, PULLEY_R * 2, -p.HALF_PI, 0)
-    p.line(rightX, pulleyY(), loadX(), loadTop() + 2)
+    p.arc(
+      center.x,
+      center.y,
+      PULLEY_R * 2,
+      PULLEY_R * 2,
+      start,
+      0
+    )
+    p.line(center.x + PULLEY_R, center.y, loadX(), loadTop() + 2)
   }
 
   function drawCart() {
-    const cx = cartX()
-    const top = cartBodyTop()
-    const bottom = cartBodyBottom()
-    const angle = (distance * TRACK_SCALE) / WHEEL_R
+    const cart = cartPoint()
+    const spin = (distance * TRACK_SCALE) / WHEEL_R
+    const bodyTop = -2 * WHEEL_R - CART_H
+
+    p.push()
+    p.translate(cart.x, cart.y)
+    p.rotate(-theta())
 
     // wheels
     for (const dx of [-WHEEL_DX, WHEEL_DX]) {
       p.fill(...C.steelDark)
       p.stroke(...C.steelDark)
       p.strokeWeight(1)
-      p.circle(cx + dx, railY() - WHEEL_R, WHEEL_R * 2)
+      p.circle(dx, -WHEEL_R, WHEEL_R * 2)
       p.noStroke()
       p.fill(...C.steel)
-      p.circle(cx + dx, railY() - WHEEL_R, WHEEL_R)
+      p.circle(dx, -WHEEL_R, WHEEL_R)
       p.fill(...C.steelDark)
       p.circle(
-        cx + dx + Math.cos(angle) * 1.5,
-        railY() - WHEEL_R + Math.sin(angle) * 1.5,
+        dx + Math.cos(spin) * 1.5,
+        -WHEEL_R + Math.sin(spin) * 1.5,
         2
       )
     }
@@ -754,22 +920,23 @@ export default function sketch(p) {
     p.fill(...C.cartLight)
     p.stroke(...C.cartDark)
     p.strokeWeight(1.5)
-    p.rect(cx - CART_W / 2, top, CART_W, bottom - top, 3)
+    p.rect(-CART_W / 2, bodyTop, CART_W, CART_H, 3)
 
     p.stroke(...C.cartDark)
     p.strokeWeight(0.8)
-    p.line(cx - CART_W / 2 + 4, top + 3, cx + CART_W / 2 - 4, top + 3)
+    p.line(-CART_W / 2 + 4, bodyTop + 3, CART_W / 2 - 4, bodyTop + 3)
 
     p.noStroke()
     p.fill(...C.cartDark)
     p.textSize(12)
     p.textAlign(p.CENTER, p.CENTER)
-    p.text(`${formatMass(cartMass)} kg`, cx, bottom - 6)
+    p.text(`${formatMass(cartMass)} kg`, 0, bodyTop + CART_H - 8)
 
-    // tow eyelet at the pulley's top tangent
+    // tow eyelet at the cart mid-height
     p.fill(...C.steelDark)
     p.noStroke()
-    p.circle(cx + CART_W / 2, pulleyY() - PULLEY_R, 4)
+    p.circle(CART_W / 2, -STRING_OFFSET, 4)
+    p.pop()
   }
 
   function drawLoad() {
@@ -792,9 +959,9 @@ export default function sketch(p) {
 
     p.fill(...C.loadDark)
     p.noStroke()
-    p.textSize(12)
-    p.textAlign(p.CENTER, p.CENTER)
-    p.text(`${formatMass(loadMass)} kg`, x, y + LOAD_H / 2)
+    p.textSize(10)
+    p.textAlign(p.LEFT, p.CENTER)
+    p.text(`${formatMass(loadMass)} kg`, x + LOAD_W / 2 + 4, y + LOAD_H / 2)
 
     // hook at the top
     p.stroke(...C.steelDark)
@@ -806,65 +973,107 @@ export default function sketch(p) {
 
   function drawForces() {
     const { tension, hand, held, push } = forceState()
-    const refT = Math.max(0.1, loadMass * G)
-    const tLen = tension > 0.05 ? clamp((34 * tension) / refT, 8, 56) : 0
-    const pushLen = push > 0.05 ? clamp((34 * push) / refT, 0, 56) : 0
-    const holdLen = held && hand < 0 ? clamp((34 * -hand) / refT, 0, 56) : 0
-    if (!held || hand > 0.2) holdVisible = false
-    else if (hand < -0.05) holdVisible = true
-    const showHold = holdVisible && holdLen > 2
-    const nLen = 34
-    const gLen = 34
+    const u = trackDir()
+    const n = trackNormal()
+    const cart = cartPoint()
+    const maxF = Math.max(
+      1e-6,
+      cartMass * G,
+      loadMass * G,
+      tension,
+      Math.abs(hand),
+      Math.abs(push)
+    )
+    const px = 34 / maxF
+    const tLen = tension * px
+    const nLen = cartMass * G * Math.cos(theta()) * px
+    const gCart = cartMass * G * px
+    const gLoad = loadMass * G * px
 
-    // Cart free-body diagram, above the cart
-    const cx = cartX()
-    const cy = cartBodyTop() - 58
-
-    drawArrow(cx, cy, cx, cy - nLen, C.applied)
-    drawArrow(cx, cy, cx, cy + gLen, C.gravity)
-    if (tLen > 2) drawArrow(cx, cy, cx + tLen, cy, C.tension)
-    if (showHold) drawArrow(cx, cy, cx - holdLen, cy, C.muted)
-    if (pushLen > 2) drawArrow(cx, cy, cx - pushLen, cy, C.push)
+    // Cart free-body diagram, offset above the cart along the track normal
+    const cx = cart.x + n.x * (2 * WHEEL_R + CART_H + 58)
+    const cy = cart.y + n.y * (2 * WHEEL_R + CART_H + 58)
+    if (nLen > 1) {
+      drawArrow(cx, cy, cx + n.x * nLen, cy + n.y * nLen, C.applied)
+    }
+    drawArrow(cx, cy, cx, cy + gCart, C.gravity)
+    if (tLen > 1) {
+      drawArrow(cx, cy, cx + u.x * tLen, cy + u.y * tLen, C.tension)
+    }
+    if (held && Math.abs(hand) > 0.05) {
+      const dir = Math.sign(hand)
+      drawArrow(
+        cx,
+        cy,
+        cx + u.x * Math.abs(hand) * px * dir,
+        cy + u.y * Math.abs(hand) * px * dir,
+        C.muted
+      )
+    }
+    if (Math.abs(push) > 0.05) {
+      const dir = Math.sign(push)
+      drawArrow(
+        cx,
+        cy,
+        cx + u.x * Math.abs(push) * px * dir,
+        cy + u.y * Math.abs(push) * px * dir,
+        C.push
+      )
+    }
 
     p.noStroke()
     p.textSize(12)
-
-    p.fill(...C.applied)
-    p.textAlign(p.LEFT, p.TOP)
-    p.text('F_N', cx + 6, cy - nLen + 4)
+    if (nLen > 1) {
+      p.fill(...C.applied)
+      p.textAlign(p.LEFT, p.BOTTOM)
+      p.text('F_N', cx + n.x * nLen + 6, cy + n.y * nLen - 2)
+    }
 
     p.fill(...C.gravity)
-    p.textAlign(p.LEFT, p.BOTTOM)
-    p.text('F_g', cx + 6, cy + gLen - 4)
+    p.textAlign(p.LEFT, p.TOP)
+    p.text('F_g', cx + 6, cy + gCart + 2)
 
-    if (tLen > 2) {
+    if (tLen > 1) {
       p.fill(...C.tension)
       p.textAlign(p.LEFT, p.CENTER)
-      p.text('F_T', cx + tLen + 5, cy - 5)
+      p.text(
+        'F_T',
+        cx + u.x * tLen + n.x * 5,
+        cy + u.y * tLen + n.y * 5
+      )
     }
 
-    if (showHold) {
+    if (held && Math.abs(hand) > 0.05) {
+      const dir = Math.sign(hand)
       p.fill(...C.muted)
-      p.textAlign(p.RIGHT, p.CENTER)
-      p.text('F_hold', cx - holdLen - 5, cy - 5)
+      p.textAlign(dir > 0 ? p.LEFT : p.RIGHT, p.CENTER)
+      p.text(
+        'F_hold',
+        cx + u.x * Math.abs(hand) * px * dir - n.x * 5,
+        cy + u.y * Math.abs(hand) * px * dir - n.y * 5
+      )
     }
 
-    if (pushLen > 2) {
+    if (Math.abs(push) > 0.05) {
+      const dir = Math.sign(push)
       p.fill(...C.push)
-      p.textAlign(p.RIGHT, p.CENTER)
-      p.text('F_push', cx - pushLen - 5, cy - 5)
+      p.textAlign(dir > 0 ? p.LEFT : p.RIGHT, p.CENTER)
+      p.text(
+        'F_push',
+        cx + u.x * Math.abs(push) * px * dir - n.x * 5,
+        cy + u.y * Math.abs(push) * px * dir - n.y * 5
+      )
     }
 
     p.fill(0)
     p.noStroke()
     p.circle(cx, cy, 6)
 
-    // Load free-body diagram, to the right of the load
+    // Load free-body diagram, beside the hanging load
     const lx = loadX() + LOAD_W / 2 + 45
     const ly = loadTop() + LOAD_H / 2
-    const lG = 34
 
-    if (tLen > 2) {
+    if (tLen > 1) {
       drawArrow(lx, ly, lx, ly - tLen, C.tension)
       p.noStroke()
       p.textSize(12)
@@ -873,13 +1082,13 @@ export default function sketch(p) {
       p.text('F_T', lx + 6, ly - tLen / 2)
     }
 
-    drawArrow(lx, ly, lx, ly + lG, C.gravity)
+    drawArrow(lx, ly, lx, ly + gLoad, C.gravity)
 
     p.noStroke()
     p.textSize(12)
     p.fill(...C.gravity)
     p.textAlign(p.LEFT, p.CENTER)
-    p.text('F_g', lx + 6, ly + lG / 2)
+    p.text('F_g', lx + 6, ly + gLoad / 2)
 
     p.fill(0)
     p.noStroke()
