@@ -8,7 +8,7 @@
 // the ragdoll toward the front.
 
 export default function sketch(p) {
-  const { Engine, World, Bodies, Body, Composite, Constraint } = Matter
+  const { Engine, World, Bodies, Body, Composite, Constraint, Events } = Matter
 
   // ---------------------------------------------------------------- world
   const W = 960
@@ -99,6 +99,7 @@ export default function sketch(p) {
   let brakeRamp = 0
   let stepAccumulator = 0
   let restTimer = 0
+  let wallBounceCooldown = 0
   let handReady = false
   let graph = { t: 0, bus: [], passenger: [], lastSample: -1 }
 
@@ -344,7 +345,7 @@ export default function sketch(p) {
     const body = Bodies.rectangle(busX + x, y, w, h, {
       friction: 0.75,
       frictionStatic: 1,
-      frictionAir: 0.005,
+      frictionAir: 0.003,
       restitution: 0,
       density: 0.0018,
       collisionFilter: { group: -1 },
@@ -398,7 +399,7 @@ export default function sketch(p) {
     })
     const head = Bodies.circle(busX, headY, headR, {
       friction: 0.5,
-      frictionAir: 0.005,
+      frictionAir: 0.003,
       restitution: 0,
       density: 0.002,
       collisionFilter: { group: -1 }
@@ -490,7 +491,7 @@ export default function sketch(p) {
     // Pivot constraints keep every joint connected. The paired offset struts
     // give each joint angular stiffness: bending compresses one spring and
     // stretches the other, so the limb returns with a damped, springy motion.
-    strut(torso, { x: 0, y: -torsoH / 2 }, head, { x: 0, y: headR }, 0.9, 0.4)
+    strut(torso, { x: 0, y: -torsoH / 2 }, head, { x: 0, y: headR }, 0.9, 0.2)
     springPair(
       torso,
       { x: -4, y: -torsoH / 2 + 2 },
@@ -499,7 +500,7 @@ export default function sketch(p) {
       { x: -4, y: 2 },
       { x: 4, y: 2 },
       0.4,
-      0.5
+      0.2
     )
 
     for (const arm of arms) {
@@ -510,7 +511,7 @@ export default function sketch(p) {
         arm.upper,
         { x: 0, y: -upperLen / 2 },
         0.95,
-        1.0
+        0.2
       )
       springPair(
         torso,
@@ -520,7 +521,7 @@ export default function sketch(p) {
         { x: side * -3, y: -upperLen / 2 + 4 },
         { x: side * 3, y: -upperLen / 2 + 4 },
         0.5,
-        0.5
+        0.15
       )
 
       strut(
@@ -529,7 +530,7 @@ export default function sketch(p) {
         arm.fore,
         { x: 0, y: -foreLen / 2 },
         0.95,
-        1.0
+        0.2
       )
       springPair(
         arm.upper,
@@ -539,7 +540,7 @@ export default function sketch(p) {
         { x: -2.5, y: -foreLen / 2 + 4 },
         { x: 2.5, y: -foreLen / 2 + 4 },
         0.45,
-        0.5
+        0.15
       )
     }
 
@@ -551,7 +552,7 @@ export default function sketch(p) {
         leg.thigh,
         { x: 0, y: -thighLen / 2 },
         0.55,
-        0.35
+        0.2
       )
       springPair(
         torso,
@@ -561,10 +562,10 @@ export default function sketch(p) {
         { x: side * -3, y: -thighLen / 2 + 4 },
         { x: side * 3, y: -thighLen / 2 + 4 },
         0.5,
-        0.35
+        0.15
       )
 
-      strut(leg.thigh, { x: 0, y: thighLen / 2 }, leg.shin, { x: 0, y: -shinLen / 2 }, 0.55, 0.35)
+      strut(leg.thigh, { x: 0, y: thighLen / 2 }, leg.shin, { x: 0, y: -shinLen / 2 }, 0.55, 0.2)
       springPair(
         leg.thigh,
         { x: -3, y: thighLen / 2 - 4 },
@@ -573,12 +574,49 @@ export default function sketch(p) {
         { x: -3, y: -shinLen / 2 + 4 },
         { x: 3, y: -shinLen / 2 + 4 },
         0.5,
-        0.35
+        0.15
       )
     }
 
     Composite.add(world, ragdoll.bodies)
     Composite.add(world, ragdoll.constraints)
+  }
+
+  function onWallCollision(event) {
+    if (wallBounceCooldown > 0) return
+    let wall = null
+    let speed = 0
+    for (const pair of event.pairs) {
+      let direction = 0
+      let other = null
+      if (pair.bodyA.label === 'front') {
+        direction = -1
+        other = pair.bodyB
+      } else if (pair.bodyB.label === 'front') {
+        direction = -1
+        other = pair.bodyA
+      } else if (pair.bodyA.label === 'rear') {
+        direction = 1
+        other = pair.bodyB
+      } else if (pair.bodyB.label === 'rear') {
+        direction = 1
+        other = pair.bodyA
+      }
+      if (!other || !ragdoll.bodies.includes(other)) continue
+      const incoming =
+        direction === -1 ? other.velocity.x : -other.velocity.x
+      if (incoming > speed) {
+        speed = incoming
+        wall = direction
+      }
+    }
+    if (!wall || speed < 1) return
+
+    const rebound = Math.max(3, speed * 0.5)
+    for (const body of ragdoll.bodies) {
+      Body.setVelocity(body, { x: wall * rebound, y: body.velocity.y })
+    }
+    wallBounceCooldown = 0.22
   }
 
   function freezeRagdoll() {
@@ -625,14 +663,20 @@ export default function sketch(p) {
       busBodies.push({ body, lx, ly })
       return body
     }
-    const b = (lx, ly, w, h, opts = {}) =>
-      Bodies.rectangle(busX + lx, ly, w, h, {
+    const b = (lx, ly, w, h, opts = {}) => {
+      const body = Bodies.rectangle(busX + lx, ly, w, h, {
         isStatic: true,
         friction: 0.9,
         frictionStatic: 1,
         restitution: 0,
         ...opts
       })
+      // Body.setStatic resets restitution, so apply it after construction.
+      if (typeof opts.restitution === 'number') {
+        body.restitution = opts.restitution
+      }
+      return body
+    }
 
     const wallY = (ROOF_Y + FLOOR_Y) / 2
     const wallH = FLOOR_Y - ROOF_Y
@@ -652,11 +696,11 @@ export default function sketch(p) {
     // Thick collision bulkhead: the face stays at the visible front partition,
     // but the body is deep enough that 30 m/s cannot tunnel through it.
     add(
-      b(frontLeft + frontThick / 2, wallY, frontThick, wallH, { label: 'front' }),
+      b(frontLeft + frontThick / 2, wallY, frontThick, wallH, { label: 'front', friction: 0.1, frictionStatic: 0.1 }),
       frontLeft + frontThick / 2,
       wallY
     )
-    add(b(-BUS_HALF + 20, wallY, 20, wallH, { label: 'rear' }), -BUS_HALF + 20, wallY)
+    add(b(-BUS_HALF + 20, wallY, 20, wallH, { label: 'rear', friction: 0.1, frictionStatic: 0.1 }), -BUS_HALF + 20, wallY)
 
     // Full-size seats: 0.45 m high, 0.50 m pan, 0.75 m back above the pan.
     for (const sx of SEAT_XS) {
@@ -682,6 +726,7 @@ export default function sketch(p) {
     brakeRamp = 0
     stepAccumulator = 0
     restTimer = 0
+    wallBounceCooldown = 0
     clearGraph()
 
     engine = Engine.create()
@@ -691,6 +736,7 @@ export default function sketch(p) {
     engine.constraintIterations = 16
     engine.enableSleeping = false
     world = engine.world
+    Events.on(engine, 'collisionStart', onWallCollision)
 
     createBus()
     createRagdoll()
@@ -723,6 +769,9 @@ export default function sketch(p) {
 
   // ---------------------------------------------------------------- step
   function step(dt) {
+    if (wallBounceCooldown > 0) {
+      wallBounceCooldown = Math.max(0, wallBounceCooldown - dt)
+    }
     if (status === 'driving') {
       busX += busVel * dt
     } else if (status === 'braking') {
