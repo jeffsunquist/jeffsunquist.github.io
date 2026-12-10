@@ -33,11 +33,9 @@ builder resolves these imports when it compiles the PDFs.
 The landing `index.html` is rendered from `scripts/index.template.html` and opens
 with a **Problem Solving & Free-Body Diagrams** reference band: the four course
 problem-solving steps plus four labeled FBD examples using `F_g`, `F_N`, and
-`F_f`. Below it, the page has a
-**Lessons** section split into Grade 6 and Grade 7 columns, plus an **Aura
-Tracker** section pairing the aura chart with an element tier list (from
-`data/element_tier.csv`). Lesson cards show an icon, lesson code, "Lesson N of
-M", topic, and objective, with an All / Grade 6 / Grade 7 filter. PDFs under
+`F_f`. Below it, the page has a **Lessons** section split into Grade 6 and
+Grade 7 columns. Lesson cards show an icon, lesson code, "Lesson N of M", topic,
+and objective, with an All / Grade 6 / Grade 7 filter. PDFs under
 `pdfs/` remain local reference files and are no longer published. The floating
 page links next to the filter open the Class Clock (`/clock/`), the 3D Club
 listing (`/3d-club/`), and a generic PDF annotator (`/pdf/`) that can open a

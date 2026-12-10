@@ -1,29 +1,31 @@
+<!-- Generated from physics/standards/formulas.yaml. Do not edit by hand. -->
+
 # Physics — Grade 6 Formula Sheet
 
-$\bar v=\frac{\Delta x}{t}$
+$\bar v = \frac{\Delta x}{t}$
 
-$s=\frac{d}{t}$
+$s = \frac{d}{t}$
 
-$\Delta x=x-x_0$
+$\Delta x = x - x_0$
 
-$a=\frac{\Delta v}{t}=\frac{v-v_0}{t}$
+$a = \frac{\Delta v}{t} = \frac{v - v_0}{t}$
 
-$a=\frac{F_{net}}{m}$
+$a = \frac{F_{\text{net}}}{m}$
 
-$F_g=mg$
+$F_g = mg$
 
-$W=Fd$
+$W = Fd$
 
-$P=\frac{W}{t}$
+$P = \frac{W}{t}$
 
-$U=mgh$
+$U = mgh$
 
-$K=\frac{1}{2}mv^2$
+$K = \frac{1}{2}mv^2$
 
-$E=K+U$
+$E = K + U$
 
-$I=\frac{V}{R}$
+$I = \frac{V}{R}$
 
-$g=9.8\ \mathrm{m/s^2}$
+$g = 9.8\ \mathrm{m/s^2}$
 
-$e=1.6\times10^{-19}\ \mathrm{C}$
+$e = 1.6 \times 10^{-19}\ \mathrm{C}$

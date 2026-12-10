@@ -22,7 +22,6 @@
       --faint: #9ca3af;
       --line: #e5e7eb;
       --paper: #ffffff;
-      --panel-h: 360px;
       --card: #ffffff;
       --link: #0b57d0;
       --g6: #0d9488;
@@ -516,80 +515,6 @@
       color: var(--faint);
     }
 
-    /* --- Aura tracker + element tier list --- */
-
-    .aura-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1rem;
-      align-items: start;
-    }
-
-    @media (max-width: 780px) {
-      .aura-grid { grid-template-columns: 1fr; }
-    }
-
-    .chart-wrap {
-      height: var(--panel-h);
-      padding: 0.75rem;
-      background: #fff;
-      border: 1px solid var(--line);
-      border-radius: 0.8rem;
-      box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
-    }
-
-    /* Tier list (styled after the Tiermaker template). Colors come from
-       data/element_tier.csv via TIER_COLORS in the script below. */
-    .tierlist {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 4px;
-      height: var(--panel-h);
-      padding: 4px;
-      background: #1b1a1a;
-      border-radius: 0.8rem;
-      overflow: hidden;
-    }
-
-    .tier-row { display: flex; gap: 4px; }
-
-    .tier-label {
-      flex: 0 0 auto;
-      width: 52px;
-      min-height: 52px;
-      display: grid;
-      place-items: center;
-      color: #fff;
-      font-weight: 700;
-      font-size: 1.5rem;
-      line-height: 1;
-    }
-
-    .tier-slots {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      flex-wrap: wrap;
-      align-content: flex-start;
-      gap: 6px;
-      padding: 6px;
-      background: #363636;
-    }
-
-    .el-tile {
-      width: 40px;
-      height: 40px;
-      display: grid;
-      place-items: center;
-      background: #f3f4f6;
-      color: #1f2937;
-      font-weight: 700;
-      font-size: 1rem;
-      line-height: 1;
-      border-radius: 4px;
-    }
-
     footer {
       text-align: center;
       font-size: 0.75rem;
@@ -761,29 +686,13 @@
       </div>
     </section>
 
-    <section id="aura-section">
-      <div class="section-head">
-        <h2>Aura Tracker &amp; Element Tier List</h2>
-        <span class="rule"></span>
-      </div>
-      <div class="aura-grid">
-        <div class="tierlist" id="tierlist"></div>
-        <div class="chart-wrap">
-          <canvas id="auraChart"></canvas>
-        </div>
-      </div>
-    </section>
   </main>
 
   <footer>Physics Lesson Slides &middot; basado.org</footer>
 
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script>
     const LESSONS = __LESSONS_JSON__;
     const SIMS = __SIMS_JSON__;
-    const AURA_LABELS = __AURA_LABELS__;
-    const AURA_DATA = __AURA_DATA__;
-    const ELEMENT_TIERS = __ELEMENT_TIERS_JSON__;
 
     /* --- Icons: standalone monochrome SVGs in public/icons/, tinted via CSS mask --- */
 
@@ -876,93 +785,6 @@
       });
     });
 
-    /* --- Element tier list --- */
-
-    const TIER_COLORS = {
-      S: '#e05534', A: '#f2aa48', B: '#f7cf51', C: '#50ab64',
-      D: '#4497f7', E: '#8d4cf6', F: '#e856f7'
-    };
-
-    function renderTierList() {
-      const root = document.getElementById('tierlist');
-      if (!root) return;
-      ELEMENT_TIERS.forEach(function (row) {
-        const rowEl = document.createElement('div');
-        rowEl.className = 'tier-row';
-
-        const label = document.createElement('div');
-        label.className = 'tier-label';
-        label.textContent = row.tier;
-        label.style.background = TIER_COLORS[row.tier] || '#9ca3af';
-        rowEl.appendChild(label);
-
-        const slots = document.createElement('div');
-        slots.className = 'tier-slots';
-        (row.elements || []).forEach(function (symbol) {
-          const tile = document.createElement('div');
-          tile.className = 'el-tile';
-          tile.textContent = symbol;
-          slots.appendChild(tile);
-        });
-        rowEl.appendChild(slots);
-
-        root.appendChild(rowEl);
-      });
-    }
-
-    renderTierList();
-
-    /* --- Aura tracker --- */
-
-    const bestFitData = (function () {
-      const n = AURA_DATA.length;
-      if (!n) return [];
-      const sx = (n - 1) * n / 2;
-      let sy = 0, sxy = 0, sx2 = 0;
-      AURA_DATA.forEach(function (y, x) { sy += y; sxy += x * y; sx2 += x * x; });
-      const slope = (n * sxy - sx * sy) / (n * sx2 - sx * sx);
-      const intercept = (sy - slope * sx) / n;
-      return AURA_DATA.map(function (_, x) { return intercept + slope * x; });
-    })();
-
-    new Chart(document.getElementById('auraChart'), {
-      type: 'line',
-      data: {
-        labels: AURA_LABELS,
-        datasets: [{
-          data: AURA_DATA,
-          borderColor: 'black',
-          tension: 0.3,
-          pointRadius: 3
-        }, {
-          label: 'line of best fit',
-          data: bestFitData,
-          borderColor: '#0b57d0',
-          borderWidth: 2,
-          pointRadius: 0,
-          fill: false,
-          tension: 0
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          title: { display: true, text: 'Aura Intensity vs Time' },
-          legend: { display: false }
-        },
-        scales: {
-          y: {
-            title: { display: true, text: 'Aura Intensity (cd)' },
-            min: 0,
-            max: 100
-          },
-          x: {
-            title: { display: true, text: 'Day' }
-          }
-        }
-      }
-    });
   </script>
 </body>
 </html>

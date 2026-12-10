@@ -1,55 +1,61 @@
+<!-- Generated from physics/standards/formulas.yaml. Do not edit by hand. -->
+
 # Physics — Grade 7 Formula Sheet
 
-$\bar v=\frac{\Delta x}{t}$
+$\bar v = \frac{\Delta x}{t}$
 
-$s=\frac{d}{t}$
+$s = \frac{d}{t}$
 
-$v=v_0+at$
+$v = v_0 + at$
 
-$\Delta x=v_0t+\frac{1}{2}at^2$
+$\Delta x = v_0 t + \frac{1}{2} a t^2$
 
-$v^2=v_0^2+2a\Delta x$
+$v^2 = v_0^2 + 2a\Delta x$
 
-$a=\frac{F_{net}}{m}$
+$a = \frac{F_{\text{net}}}{m}$
 
-$|F_g|=mg$
+$|F_g| = mg$
 
-$|F_f|=\mu|F_N|$
+$|F_f| = \mu |F_N|$
 
-$|F_G|=G\frac{m_1m_2}{r^2}$
+$|F_G| = G\frac{m_1 m_2}{r^2}$
 
-$\tau=F\times d$
+$\tau = F \times d$
 
-$F_1\times d_1=F_2\times d_2$
+$F_1 \times d_1 = F_2 \times d_2$
 
-$W=F\Delta x$
+principle of moments
 
-$P=\frac{W}{t}$
+$W = F\Delta x$
 
-$U_g=mgh$
+$P = \frac{W}{t}$
 
-$K=\frac{1}{2}mv^2$
+$U_g = mgh$
 
-$E=K+U$
+$K = \frac{1}{2}mv^2$
 
-$\vec p=m\vec v$
+$E = K + U$
 
-$\Delta p=mv-mv_0$
+$\vec p = m\vec v$
 
-$\vec J=\Delta\vec p=\vec F\Delta t$
+$\Delta p = mv - mv_0$
 
-$|F_e|=k\frac{|q_1||q_2|}{r^2}$
+$\vec J = \Delta\vec p = \vec F \Delta t$
 
-$q_\pm=\pm ne$
+momentum before = momentum after
 
-$f=\frac{1}{T}$
+$|F_e| = k\frac{|q_1||q_2|}{r^2}$
 
-$v=\lambda f$
+$q_\pm = \pm ne$
 
-$g=9.8\ \mathrm{m/s^2}$
+$f = \frac{1}{T}$
 
-$G=6.67\times10^{-11}\ \mathrm{N}\cdot\frac{\mathrm{m^2}}{\mathrm{kg^2}}$
+$v = \lambda f$
 
-$k=9.0\times10^9\ \mathrm{N\cdot m^2/C^2}$
+$g = 9.8\ \mathrm{m/s^2}$
 
-$e=1.6\times10^{-19}\ \mathrm{C}$
+$G = 6.67 \times 10^{-11}\ \mathrm{N\cdot m^2/kg^2}$
+
+$k = 9.0 \times 10^9\ \mathrm{N\cdot m^2/C^2}$
+
+$e = 1.6 \times 10^{-19}\ \mathrm{C}$

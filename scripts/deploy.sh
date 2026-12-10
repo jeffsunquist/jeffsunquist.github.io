@@ -12,10 +12,9 @@
 # appear in both columns.
 #
 # The landing page is rendered from scripts/index.template.html: a "Lessons"
-# section split into Grade 6 and Grade 7 columns, with the Aura tracker full
-# width below. Lesson cards are derived from each deck's frontmatter (`title:`,
-# `info:`) and its "## Learning Objective" sentence. PDFs under pdfs/ are kept
-# local and are not published.
+# section split into Grade 6 and Grade 7 columns. Lesson cards are derived from
+# each deck's frontmatter (`title:`, `info:`) and its "## Learning Objective"
+# sentence. PDFs under pdfs/ are kept local and are not published.
 #
 # Used by .github/workflows/deploy.yml and for manual local builds.
 set -euo pipefail
@@ -169,8 +168,11 @@ redirect_old "FOR-08_Moments_G7" "FOR-L09_Moments_G7"
 redirect_old "FOR-09_Simple_Machines_in_Action_G6" "FOR-L08_Simple_Machines_in_Action_G6"
 redirect_old "FOR-09_Universal_Gravitation_G7" "FOR-L07_Universal_Gravitation_G7"
 
-# Aura tracker data is a build-time input from data/aura.csv (date,value rows).
-# Build JS array literals; empty CSV -> empty chart.
+# ---------------------------------------------------------------------------
+# Landing page data
+# ---------------------------------------------------------------------------
+
+# Trim leading/trailing whitespace and surrounding quotes from a CSV field.
 clean() {
   local s="$1"
   s="${s#"${s%%[![:space:]]*}"}"
@@ -179,32 +181,6 @@ clean() {
   s="${s#\"}"
   printf '%s' "$s"
 }
-aura_labels_js='[]'
-aura_data_js='[]'
-if [ -f data/aura.csv ]; then
-  labels=''
-  values=''
-  first=1
-  while IFS=, read -r label value; do
-    label="$(clean "${label:-}")"
-    value="$(clean "${value:-}")"
-    [ -z "$label" ] && continue
-    [ "$label" = "date" ] && continue
-    if [ "$first" -eq 0 ]; then
-      labels="$labels,"
-      values="$values,"
-    fi
-    first=0
-    labels="$labels\"$label\""
-    values="$values$value"
-  done < data/aura.csv
-  aura_labels_js="[$labels]"
-  aura_data_js="[$values]"
-fi
-
-# ---------------------------------------------------------------------------
-# Landing page data
-# ---------------------------------------------------------------------------
 
 # Escape a value for embedding in an inline <script> JSON literal.
 json_str() {
@@ -292,38 +268,6 @@ for f in *.md; do
   lessons_json+="{\"slug\":$(json_str "$slug"),\"url\":$(json_str "/$slug/"),\"code\":$(json_str "$code"),\"icon\":$(json_str "$icon"),\"topic\":$(json_str "$topic"),\"lesson\":$lesson_num,\"total\":$lesson_total,\"g6\":$g6,\"g7\":$g7,\"objective\":$(json_str "$objective")}"
 done
 lessons_json+=']'
-
-# Element tier list from data/element_tier.csv (`tier,elements` rows; the
-# `elements` field is a space-separated list, so a tier can hold several).
-# Build-time input; empty file -> empty tier list.
-element_tiers_json='[]'
-if [ -f data/element_tier.csv ]; then
-  tiers=''
-  first=1
-  while IFS=, read -r tier elements; do
-    tier="$(clean "${tier:-}")"
-    elements="$(clean "${elements:-}")"
-    [ -z "$tier" ] && continue
-    [ "$tier" = "tier" ] && continue
-
-    elements_json='[]'
-    if [ -n "$elements" ]; then
-      elements_json='['
-      ef=1
-      for el in $elements; do
-        [ "$ef" -eq 1 ] || elements_json+=','
-        ef=0
-        elements_json+="$(json_str "$el")"
-      done
-      elements_json+=']'
-    fi
-
-    [ "$first" -eq 1 ] || tiers+=','
-    first=0
-    tiers+="{\"tier\":$(json_str "$tier"),\"elements\":$elements_json}"
-  done < data/element_tier.csv
-  element_tiers_json="[$tiers]"
-fi
 
 # Sims from data/sims.csv (`slug,title,grade,description`; grade is G6 / G7 /
 # both, default both). Links into the deployed sims/ tree.
@@ -480,9 +424,6 @@ fi
 template="$(cat scripts/index.template.html)"
 template="${template//__LESSONS_JSON__/$lessons_json}"
 template="${template//__SIMS_JSON__/$sims_json}"
-template="${template//__ELEMENT_TIERS_JSON__/$element_tiers_json}"
-template="${template//__AURA_LABELS__/$aura_labels_js}"
-template="${template//__AURA_DATA__/$aura_data_js}"
 printf '%s\n' "$template" > dist/index.html
 
 echo "Deck build complete -> $(pwd)/dist"
