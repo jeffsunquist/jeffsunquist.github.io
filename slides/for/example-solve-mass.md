@@ -1,4 +1,5 @@
 ---
+archetype: S-EXAMPLE
 LO:
   - FOR-07
   - MATH-01
@@ -7,14 +8,14 @@ LO:
 
 ## Example — Find a Planet's Mass
 
-A planet has $g = 3.7\ \mathrm{m/s^2}$ and $R = 3.39\times10^3\ \mathrm{km}$. Find its mass.
+A planet has $\overset{g}{\underline{3.7\ \frac{\mathrm{m}}{\mathrm{s^2}}}}$ and $\overset{r}{\underline{3.39\times10^3\ \mathrm{km}}}$. Find its mass.
 
 <v-clicks>
 
-$R = 3.39\times10^6\ \mathrm{m}$
+$r = 3.39\times10^6\ \mathrm{m}$
 
-$M = \dfrac{gR^2}{G} = \dfrac{(3.7)(3.39\times10^6)^2}{6.67\times10^{-11}}$
+$m_1 = \dfrac{gr^2}{G} = \dfrac{(3.7)(3.39\times10^6)^2}{6.67\times10^{-11}}$
 
-$M \approx 6.4\times10^{23}\ \mathrm{kg}$
+$m_1 \approx \boxed{6.4\times10^{23}\ \mathrm{kg}}$
 
 </v-clicks>

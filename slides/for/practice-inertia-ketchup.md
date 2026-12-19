@@ -1,9 +1,10 @@
 ---
+archetype: S-PRACTICE
 LO:
   - FOR-11
 ---
 
-## Example: Explaining Inertia
+## Practice: Explaining Inertia
 
 Ketchup leaves the bottle when you shake it downward.
 

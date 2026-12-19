@@ -1,4 +1,5 @@
 ---
+archetype: S-EXAMPLE
 LO:
   - FOR-05
 ---
@@ -11,7 +12,7 @@ An $\overset{m}{\underline{8\ \mathrm{kg}}}$ backpack is held $\overset{g}{\unde
 
 **Solution**
 
-$F_g = mg = (8\ \mathrm{kg})(-9.8\ \mathrm{\frac{m}{s^2}}) = -78.4\ \mathrm{N}$
+$F_g = mg = (8\ \mathrm{kg})(-9.8\ \frac{\mathrm{m}}{\mathrm{s^2}}) = -78.4\ \mathrm{N}$
 
 $F_g= \boxed{78.4\ \mathrm{N\,down}}$
 

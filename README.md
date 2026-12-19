@@ -40,7 +40,7 @@ and objective, with an All / Grade 6 / Grade 7 filter. PDFs under
 page links next to the filter open the Class Clock (`/clock/`), the 3D Club
 listing (`/3d-club/`), and a generic PDF annotator (`/pdf/`) that can open a
 local file, a `?pdf=` link, or any PDF published under `3d-club/`, with pen,
-line, arrow, eraser, colour, undo/redo, and print tools. Annotations autosave in
+line, arrow, eraser, color, undo/redo, and print tools. Annotations autosave in
 the browser on that device.
 
 There is also a **Sims** section listing standalone p5.js physics

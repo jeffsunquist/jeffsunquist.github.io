@@ -6,9 +6,8 @@ LO:
 
 ## Work Formula
 
-- When the force is parallel to the displacement:
-
 $$W = Fd$$
 
-- $W$ is work in joules ($\mathrm{J}$), $F$ is the force in newtons ($\mathrm{N}$), and $d$ is the displacement in metres ($\mathrm{m}$).
+- $W$ is work in joules ($\mathrm{J}$), $F$ is force in newtons ($\mathrm{N}$), and $d$ is displacement in meters ($\mathrm{m}$).
+- The force and displacement must be in the same direction for positive work.
 - If the force is opposite the displacement, the work is negative: $W = -Fd$.

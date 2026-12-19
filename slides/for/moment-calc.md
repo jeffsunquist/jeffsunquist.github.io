@@ -1,4 +1,5 @@
 ---
+archetype: S-EXAMPLE
 zoom: 0.85
 LO:
   - FOR-45
@@ -6,7 +7,7 @@ LO:
 
 ## Example: A Moment
 
-A $20\ \mathrm{N}$ force acts at the point shown, $0.50\ \mathrm{m}$ from the pivot. Find the moment (magnitude and direction).
+A $\overset{F}{\underline{20\ \mathrm{N}}}$ force acts at the point shown, $\overset{d}{\underline{0.50\ \mathrm{m}}}$ from the pivot. Find the moment (magnitude and direction).
 
 <img src="/moments/beam-calc.svg" alt="A 20 N force acting downward 0.50 m to the right of the pivot." style="display:block; width:100%; max-width:390px; margin:0.5rem auto;" />
 

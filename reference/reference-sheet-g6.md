@@ -70,7 +70,7 @@ Common: $1\ \mathrm{km}=1000\ \mathrm{m}$ · $1\ \mathrm{h}=3600\ \mathrm{s}$ ·
 | acceleration | $a$ | $\mathrm{m/s^2}$ | V |
 | mass | $m$ | $\mathrm{kg}$ | S |
 | force | $F$ | $\mathrm{N}$ | V |
-| net force | $F_{\text{net}}$ | $\mathrm{N}$ | V |
+| net force | $F_{net}$ | $\mathrm{N}$ | V |
 | weight | $F_g$ | $\mathrm{N}$ | V |
 | normal force | $F_N$ | $\mathrm{N}$ | V |
 | friction | $F_f$ | $\mathrm{N}$ | V |
@@ -101,7 +101,7 @@ S = scalar, V = vector.
 - $\Delta x = x - x_{0}$ &nbsp; ($x$ final, $x_0$ initial position)
 - Speed: $s = \dfrac{d}{t}$
 - Velocity: $v = \dfrac{\Delta x}{t}$
-- Average speed $= \dfrac{d_{\text{total}}}{t_{\text{total}}}$ &nbsp; Average velocity $\bar v = \dfrac{\Delta x}{t}$
+- Average speed $= \dfrac{d_{total}}{t_{total}}$ &nbsp; Average velocity $\bar v = \dfrac{\Delta x}{t}$
 - Acceleration: $a = \dfrac{\Delta v}{t} = \dfrac{v - v_{0}}{t}$
 
 > [!TIP] Position–time graph
@@ -111,12 +111,12 @@ S = scalar, V = vector.
 ## Forces
 
 - **Newton's 1st law:** an object keeps its motion unless a **net force** acts.
-- **Newton's 2nd law:** $a = \dfrac{F_{\text{net}}}{m}$ (acceleration is in the direction of the net force).
+- **Newton's 2nd law:** $a = \dfrac{F_{net}}{m}$ (acceleration is in the direction of the net force).
 - **Newton's 3rd law:** for every action there is an equal and opposite reaction (on two different objects).
-- **Net force:** $F_{\text{net}} = \sum F$ (add same direction, subtract opposite).
+- **Net force:** $F_{net} = \sum F$ (add same direction, subtract opposite).
 - **Weight:** $F_g = mg$, with $g = 9.8\ \mathrm{m/s^2}$ on Earth.
-- **Equilibrium:** $F_{\text{net}} = 0 \Rightarrow a = 0 \Rightarrow$ constant velocity (may be zero — at rest).
-- **Drag** increases with speed; at **terminal velocity** drag $=$ weight, so $F_{\text{net}} = 0$.
+- **Equilibrium:** $F_{net} = 0 \Rightarrow a = 0 \Rightarrow$ constant velocity (may be zero — at rest).
+- **Drag** increases with speed; at **terminal velocity** drag $=$ weight, so $F_{net} = 0$.
 
 $$1\ \mathrm{N} = 1\ \mathrm{kg\cdot \dfrac{m}{s^2}}$$
 

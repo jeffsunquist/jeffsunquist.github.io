@@ -1,4 +1,5 @@
 ---
+archetype: S-EXAMPLE
 zoom: 0.80
 
 LO:

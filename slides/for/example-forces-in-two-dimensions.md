@@ -1,9 +1,13 @@
 ---
+archetype: S-CONCEPT
 LO:
   - FOR-28
 ---
 
-## Example: Forces in Two Dimensions
+## Concept: Forces in Two Dimensions
+
+> [!NOTE]
+> Equilibrium requires the vertical forces to balance and the horizontal forces to balance independently.
 
 <center>
 
@@ -11,6 +15,5 @@ LO:
 
 </center>
 
-**Vertical** The floor pushes up and gravity pulls down.
-
-**Horizontal** The rope tension pulls right and friction pulls left.
+- **Vertical:** The floor pushes up and gravity pulls down.
+- **Horizontal:** The rope tension pulls right and friction pulls left.

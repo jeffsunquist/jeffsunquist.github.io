@@ -9,4 +9,4 @@ LO:
 > [!NOTE] Average Speed
 > Total distance divided by total time. This is useful when there is more than one motion interval with distances and times.
 
-$s_{\text{average}} = \frac{d_{\text{total}}}{t_{\text{total}}}$
+$s_{average} = \frac{d_{total}}{t_{total}}$

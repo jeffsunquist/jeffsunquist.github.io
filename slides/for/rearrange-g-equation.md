@@ -6,14 +6,14 @@ LO:
 
 ## Rearranging the g Equation
 
-$$g = \frac{GM}{R^2}$$
+$$g = \frac{Gm_1}{r^2}$$
 
 Solve for the planet's mass:
 
-$$M = \frac{gR^2}{G}$$
+$$m_1 = \frac{gr^2}{G}$$
 
-Solve for the planet's radius:
+Solve for the distance from the center:
 
-$$R = \sqrt{\frac{GM}{g}}$$
+$$r = \sqrt{\frac{Gm_1}{g}}$$
 
-- Convert $R$ to metres before calculating.
+- Convert $r$ to meters before calculating.

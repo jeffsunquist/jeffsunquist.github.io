@@ -1,4 +1,5 @@
 ---
+archetype: S-PRACTICE
 zoom: 0.9
 LO:
   - FOR-34

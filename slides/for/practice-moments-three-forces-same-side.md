@@ -1,4 +1,5 @@
 ---
+archetype: S-PRACTICE
 zoom: 0.74
 LO:
   - FOR-46
@@ -14,11 +15,11 @@ $F_1 = 6.0\ \mathrm{N}$ down at $0.40\ \mathrm{m}$ and $F_2 = 4.0\ \mathrm{N}$ d
 
 <v-click>
 
-**Answer**
+**Answer:**
 
-$\tau_{\text{CW}} = (6.0\ \mathrm{N})(0.40\ \mathrm{m}) + (4.0\ \mathrm{N})(0.60\ \mathrm{m}) = 4.8\ \mathrm{N\cdot m}$
+$\tau_{CW} = (6.0\ \mathrm{N})(0.40\ \mathrm{m}) + (4.0\ \mathrm{N})(0.60\ \mathrm{m}) = 4.8\ \mathrm{N\cdot m}$
 
-$\tau_{\text{CCW}} = (6.0\ \mathrm{N})d_3$
+$\tau_{CCW} = (6.0\ \mathrm{N})d_3$
 
 For balance, $(6.0\ \mathrm{N})d_3 = 4.8\ \mathrm{N\cdot m}$
 

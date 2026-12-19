@@ -1,4 +1,5 @@
 ---
+archetype: S-PRACTICE
 LO:
   - FOR-22
 ---
@@ -11,7 +12,7 @@ A $12\ \mathrm{kg}$ box rests on a table. Find the normal force on the box.
 
 <v-clicks>
 
-**Answer:** $\boxed{F_N = 117.6\ \mathrm{N\,up}}$
+**Answer:** $\boxed{F_N = 118\ \mathrm{N\,up}}$
 
 </v-clicks>
 

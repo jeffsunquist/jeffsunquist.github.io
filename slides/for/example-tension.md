@@ -1,4 +1,5 @@
 ---
+archetype: S-EXAMPLE
 zoom: 0.8
 
 LO:
@@ -19,7 +20,7 @@ A $\overset{m}{\underline{3\ \mathrm{kg}}}$ lamp hangs motionless from one cord.
 
 </center>
 
-$F_g=mg=(3\,\mathrm{kg})(-9.8\mathrm{\frac{m}{s^2}})=-29.4\,\mathrm{N}$
+$F_g=mg=(3\,\mathrm{kg})(-9.8\frac{\mathrm{m}}{\mathrm{s^2}})=-29.4\,\mathrm{N}$
 
 $\overset{0}{\cancel{F_{net}}} = F_T + F_g$
 

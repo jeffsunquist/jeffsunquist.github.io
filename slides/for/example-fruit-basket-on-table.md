@@ -1,9 +1,13 @@
 ---
+archetype: S-CONCEPT
 LO:
   - FOR-28
 ---
 
-## Example: A Basket of Fruit on a Table
+## Concept: A Basket of Fruit on a Table
+
+> [!NOTE]
+> The basket is in equilibrium: the normal force upward balances the total downward force from the basket and fruit.
 
 <center>
 

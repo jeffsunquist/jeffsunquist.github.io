@@ -12,7 +12,7 @@ $\Delta x = v_0 t + \frac{1}{2} a t^2$
 
 $v^2 = v_0^2 + 2a\Delta x$
 
-$a = \frac{F_{\text{net}}}{m}$
+$a = \frac{F_{net}}{m}$
 
 $|F_g| = mg$
 
@@ -52,10 +52,10 @@ $f = \frac{1}{T}$
 
 $v = \lambda f$
 
-$g = 9.8\ \mathrm{m/s^2}$
+$g = 9.8\ \frac{\mathrm{m}}{\mathrm{s^2}}$
 
-$G = 6.67 \times 10^{-11}\ \mathrm{N\cdot m^2/kg^2}$
+$G = 6.67 \times 10^{-11}\ \mathrm{N}\cdot\frac{\mathrm{m^2}}{\mathrm{kg^2}}$
 
-$k = 9.0 \times 10^9\ \mathrm{N\cdot m^2/C^2}$
+$k = 9.0 \times 10^9\ \mathrm{N}\cdot\frac{\mathrm{m^2}}{\mathrm{C^2}}$
 
 $e = 1.6 \times 10^{-19}\ \mathrm{C}$

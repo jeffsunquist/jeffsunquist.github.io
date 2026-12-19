@@ -1,9 +1,10 @@
 ---
+archetype: S-PRACTICE
 LO:
   - FOR-11
 ---
 
-## Example: Explaining Inertia
+## Practice: Explaining Inertia
 
 A tablecloth is pulled out from under a set of dishes.
 

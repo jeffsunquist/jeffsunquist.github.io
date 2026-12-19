@@ -1,4 +1,5 @@
 ---
+archetype: S-EXAMPLE
 LO:
   - FOR-07
   - MATH-01
@@ -7,7 +8,7 @@ LO:
 
 ## Example — Solve for Distance
 
-Two masses, $m_1 = 2.0\times10^{24}\ \mathrm{kg}$ and $m_2 = 3.0\times10^{22}\ \mathrm{kg}$, attract with $|F_G| = 1.0\times10^{20}\ \mathrm{N}$. Find the distance between their centers.
+Two masses, $\overset{m_1}{\underline{2.0\times10^{24}\ \mathrm{kg}}}$ and $\overset{m_2}{\underline{3.0\times10^{22}\ \mathrm{kg}}}$, attract with $\overset{|F_G|}{\underline{1.0\times10^{20}\ \mathrm{N}}}$. Find the distance between their centers.
 
 <v-clicks>
 

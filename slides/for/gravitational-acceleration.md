@@ -6,7 +6,7 @@ LO:
 ## Gravitational Acceleration
 
 > [!NOTE] Gravitational Acceleration
-> Also called *acceleration due to gravity*, or simply $\mathrm{g}$, is the acceleration an object has because of gravity. Its units are $\mathrm{\frac{m}{s^2}}$
+> Also called *acceleration due to gravity*, or simply $\mathrm{g}$, is the acceleration an object has because of gravity. Its units are $\frac{\mathrm{m}}{\mathrm{s^2}}$
 
 <center>
 

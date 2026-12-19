@@ -12,6 +12,6 @@ A worker pushes a crate with a force of $\overset{F}{\underline{50\ \mathrm{N}}}
 
 **Solution**
 
-$$W = Fd = (50\ \mathrm{N})(3.0\ \mathrm{m}) = \boxed{150\ \mathrm{J}}$$
+$W = Fd = (50\ \mathrm{N})(3.0\ \mathrm{m}) = \boxed{150\ \mathrm{J}}$
 
 </v-clicks>

@@ -1,4 +1,5 @@
 ---
+archetype: S-PRACTICE
 zoom: 0.8
 LO:
   - FOR-07
@@ -11,6 +12,8 @@ LO:
 Two masses, $m_1 = 2.0\times10^{24}\ \mathrm{kg}$ and $m_2 = 3.0\times10^{22}\ \mathrm{kg}$, attract with $\lvert F_G\rvert = 1.0\times10^{20}\ \mathrm{N}$. Find the distance between their centers.
 
 <v-click>
+
+**Answer:**
 
 $r = \sqrt{\dfrac{Gm_1m_2}{\lvert F_G\rvert}}$
 

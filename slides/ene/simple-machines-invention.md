@@ -1,4 +1,5 @@
 ---
+archetype: S-CONCEPT
 LO:
   - ENE-29
 ---

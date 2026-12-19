@@ -1,18 +1,21 @@
 ---
+archetype: S-PRACTICE
 LO:
   - FOR-07
   - MATH-01
   - MATH-02
 ---
 
-## Practice — Find a Planet's Radius
+## Practice — Find the Distance from the Center
 
-A planet has $M = 5.97\times10^{24}\ \mathrm{kg}$ and $g = 9.8\ \mathrm{m/s^2}$. Find its radius in km.
+A planet has $m_1 = 5.97\times10^{24}\ \mathrm{kg}$ and $g = 9.8\ \frac{\mathrm{m}}{\mathrm{s^2}}$. Find the distance from its center in km.
 
 <v-click>
 
-$R = \sqrt{\dfrac{GM}{g}} = \sqrt{\dfrac{(6.67\times10^{-11})(5.97\times10^{24})}{9.8}}$
+**Answer:**
 
-$R \approx 6.37\times10^6\ \mathrm{m} = 6.37\times10^3\ \mathrm{km}$
+$r = \sqrt{\dfrac{Gm_1}{g}} = \sqrt{\dfrac{(6.67\times10^{-11})(5.97\times10^{24})}{9.8}}$
+
+$r \approx 6.37\times10^6\ \mathrm{m} = 6.37\times10^3\ \mathrm{km}$
 
 </v-click>

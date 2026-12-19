@@ -7,7 +7,7 @@ LO:
 
 > [!IMPORTANT]
 > The SI unit of force is the **newton (N)**.
-> $1\ \mathrm{N} = 1\ \mathrm{kg}\cdot\mathrm{m/s^2}$
+> $1\ \mathrm{N} = 1\ \mathrm{kg}\cdot\frac{\mathrm{m}}{\mathrm{s^2}}$
 
 <center>
 
@@ -15,4 +15,4 @@ LO:
 
 </center>
 
-- A newton is the force needed to give a $1\ \mathrm{kg}$ mass an acceleration of $1\ \mathrm{m/s^2}$.
+- A newton is the force needed to give a $1\ \mathrm{kg}$ mass an acceleration of $1\ \frac{\mathrm{m}}{\mathrm{s^2}}$.

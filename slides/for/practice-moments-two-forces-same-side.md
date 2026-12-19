@@ -1,4 +1,5 @@
 ---
+archetype: S-PRACTICE
 zoom: 0.80
 LO:
   - FOR-46
@@ -17,9 +18,9 @@ The beam is balanced. Find $d_2$.
 
 <v-click>
 
-**Answer**
+**Answer:**
 
-$\tau_{\text{CW}} = (8.0\ \mathrm{N})(0.20\ \mathrm{m}) = 1.6\ \mathrm{N\cdot m}$
+$\tau_{CW} = (8.0\ \mathrm{N})(0.20\ \mathrm{m}) = 1.6\ \mathrm{N\cdot m}$
 
 For balance, $(5.0\ \mathrm{N})d_2 = 1.6\ \mathrm{N\cdot m}$
 

@@ -1,4 +1,5 @@
 ---
+archetype: S-PRACTICE
 LO:
   - ENE-28
 ---

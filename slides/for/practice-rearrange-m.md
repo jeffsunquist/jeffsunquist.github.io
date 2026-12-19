@@ -1,4 +1,5 @@
 ---
+archetype: S-PRACTICE
 zoom: 0.8
 LO:
   - FOR-07
@@ -11,6 +12,8 @@ LO:
 Two masses attract with $\lvert F_G\rvert = 1.0\times10^{20}\ \mathrm{N}$. They are $3.0\times10^5\ \mathrm{km}$ apart. One mass is $m_2 = 5.0\times10^{24}\ \mathrm{kg}$. Find $m_1$.
 
 <v-click>
+
+**Answer:**
 
 $m_1 = \dfrac{\lvert F_G\rvert r^2}{Gm_2}$
 

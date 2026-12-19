@@ -1,9 +1,10 @@
 ---
+archetype: S-PRACTICE
 LO:
   - FOR-19
 ---
 
-## Example: Identify the Forces
+## Practice: Identify the Forces
 
 A book rests on a table.
 
@@ -16,5 +17,7 @@ A book rests on a table.
 <v-click>
 
 - $\overset{F_N}{\underline{\text{normal force}}}$: contact; the table pushes the book **up**.
+
+**Answer:** weight downward and normal force upward.
 
 </v-click>

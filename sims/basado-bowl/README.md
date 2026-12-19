@@ -54,7 +54,7 @@ used) alongside the current threshold.
 
 ## Teams and order
 
-| Turn | Team | Colour | Look |
+| Turn | Team | Color | Look |
 |---|---|---|---|
 | 1 | **Blue** | Blue | Teal twin-tails |
 | 2 | **Red** | Red | Red drill twin-tails |
@@ -230,7 +230,7 @@ one-dimensional.
 | What | File |
 |---|---|
 | Question points, timer, round default, draft interval | `config.js` |
-| Team colours, names, characters | `config.js` → `teams` |
+| Team colors, names, characters | `config.js` → `teams` |
 | Items and descriptions | `config.js` → `spells` |
 | Characters and pixel sprites | `characters.js` |
 | Curated questions | `sims/questions/{sci,kin,for,ene}.js` |

@@ -1,4 +1,5 @@
 ---
+archetype: S-PRACTICE
 zoom: 0.78
 LO:
   - FOR-46
@@ -14,11 +15,11 @@ $F_1 = 4.0\ \mathrm{N}$ down at $0.50\ \mathrm{m}$ left and $F_2 = 3.0\ \mathrm{
 
 <v-click>
 
-**Answer**
+**Answer:**
 
-$\tau_{\text{CCW}} = (4.0\ \mathrm{N})(0.50\ \mathrm{m}) = 2.0\ \mathrm{N\cdot m}$
+$\tau_{CCW} = (4.0\ \mathrm{N})(0.50\ \mathrm{m}) = 2.0\ \mathrm{N\cdot m}$
 
-$\tau_{\text{CW}} = (3.0\ \mathrm{N})(0.40\ \mathrm{m}) + F_3(0.80\ \mathrm{m}) = 1.2 + 0.80F_3$
+$\tau_{CW} = (3.0\ \mathrm{N})(0.40\ \mathrm{m}) + F_3(0.80\ \mathrm{m}) = 1.2 + 0.80F_3$
 
 For balance: $1.2 + 0.80F_3 = 2.0$
 

@@ -50,7 +50,7 @@ src: ./slides/for/practice-friction-carpet.md
 ---
 
 ---
-src: ./slides/for/practice-friction-tyres.md
+src: ./slides/for/practice-friction-tires.md
 ---
 
 ---

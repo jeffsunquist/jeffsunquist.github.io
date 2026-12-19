@@ -10,7 +10,7 @@ $\Delta x = x - x_0$
 
 $a = \frac{\Delta v}{t} = \frac{v - v_0}{t}$
 
-$a = \frac{F_{\text{net}}}{m}$
+$a = \frac{F_{net}}{m}$
 
 $F_g = mg$
 
@@ -26,6 +26,6 @@ $E = K + U$
 
 $I = \frac{V}{R}$
 
-$g = 9.8\ \mathrm{m/s^2}$
+$g = 9.8\ \frac{\mathrm{m}}{\mathrm{s^2}}$
 
 $e = 1.6 \times 10^{-19}\ \mathrm{C}$

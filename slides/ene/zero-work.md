@@ -8,7 +8,7 @@ LO:
 
 ## When Is Work Zero?
 
-> [!NOTE] Zero work
+> [!NOTE] Zero Work
 > A force does zero work when the object does not move, or when the force is perpendicular to the displacement.
 
 - **No displacement:** pushing a wall that does not move.

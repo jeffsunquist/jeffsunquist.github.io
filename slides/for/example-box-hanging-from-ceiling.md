@@ -1,9 +1,13 @@
 ---
+archetype: S-CONCEPT
 LO:
   - FOR-28
 ---
 
-## Example: A Box Hanging from a Ceiling
+## Concept: A Box Hanging from a Ceiling
+
+> [!NOTE]
+> The box is in equilibrium: tension upward balances weight downward.
 
 <center>
 

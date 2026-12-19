@@ -1,4 +1,5 @@
 ---
+archetype: S-PRACTICE
 LO:
   - FOR-25
 ---
