@@ -88,7 +88,14 @@
       display: grid;
       grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr);
       gap: 1rem;
-      align-items: start;
+      align-items: stretch;
+    }
+
+    .reference-left {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
     }
 
     .ref-panel {
@@ -147,6 +154,72 @@
     }
 
     .ref-link:hover { text-decoration: underline; }
+
+    .solver-cta {
+      flex: 1 1 auto;
+      min-height: 10.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.35rem;
+      padding: 1.3rem 1.35rem 1.25rem;
+      border: 1px solid #0f766e;
+      border-radius: 1rem;
+      background: linear-gradient(135deg, #0f766e 0%, #0d9488 58%, #14b8a6 100%);
+      color: #fff;
+      text-decoration: none;
+      box-shadow: 0 6px 18px rgba(13, 148, 136, 0.18);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .solver-cta:hover {
+      color: #fff;
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(13, 148, 136, 0.26);
+    }
+
+    .solver-cta:focus-visible {
+      outline: 3px solid rgba(37, 99, 235, 0.65);
+      outline-offset: 3px;
+    }
+
+    .solver-cta-kicker {
+      font-size: 0.7rem;
+      font-weight: 750;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.82);
+    }
+
+    .solver-cta-title {
+      font-family: var(--hand);
+      font-weight: 400;
+      font-size: clamp(1.9rem, 2.5vw, 2.25rem);
+      line-height: 1.05;
+      color: #fff;
+    }
+
+    .solver-cta-copy {
+      max-width: 36ch;
+      font-size: 0.87rem;
+      line-height: 1.42;
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    .solver-cta-action {
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      margin-top: 0.55rem;
+      padding: 0.42rem 0.8rem;
+      border-radius: 999px;
+      background: #fff;
+      color: #0f766e;
+      font-size: 0.84rem;
+      font-weight: 700;
+      box-shadow: 0 1px 2px rgba(16, 24, 40, 0.12);
+    }
 
     .fbd-rule {
       margin: 0 0 0.8rem;
@@ -223,6 +296,8 @@
     @media (max-width: 460px) {
       .fbd-grid { grid-template-columns: 1fr; }
       .fbd-card svg { max-height: 120px; }
+      .solver-cta { padding: 1.1rem 1rem; }
+      .solver-cta-title { font-size: 1.75rem; }
     }
 
     /* --- Toolbar (grade filter) --- */
@@ -553,28 +628,37 @@
         <span class="rule"></span>
       </div>
       <div class="reference-grid">
-        <article class="ref-panel">
-          <h3>Four Problem-Solving Steps</h3>
-          <ol class="steps-list">
-            <li>
-              <span class="step-num" aria-hidden="true">1</span>
-              <span><strong>Annotate</strong> the problem to find the quantities.</span>
-            </li>
-            <li>
-              <span class="step-num" aria-hidden="true">2</span>
-              <span><strong>What equation</strong> connects the quantities?</span>
-            </li>
-            <li>
-              <span class="step-num" aria-hidden="true">3</span>
-              <span><strong>Plug in</strong> with units and solve.</span>
-            </li>
-            <li>
-              <span class="step-num" aria-hidden="true">4</span>
-              <span><strong>Check</strong> the units and direction (if applicable).</span>
-            </li>
-          </ol>
-          <a class="ref-link" href="/SCI-L04_Problem_Solving/">Open the Problem Solving lesson <span aria-hidden="true">→</span></a>
-        </article>
+        <div class="reference-left">
+          <article class="ref-panel">
+            <h3>Four Problem-Solving Steps</h3>
+            <ol class="steps-list">
+              <li>
+                <span class="step-num" aria-hidden="true">1</span>
+                <span><strong>Annotate</strong> the problem to find the quantities.</span>
+              </li>
+              <li>
+                <span class="step-num" aria-hidden="true">2</span>
+                <span><strong>What equation</strong> connects the quantities?</span>
+              </li>
+              <li>
+                <span class="step-num" aria-hidden="true">3</span>
+                <span><strong>Plug in</strong> with units and solve.</span>
+              </li>
+              <li>
+                <span class="step-num" aria-hidden="true">4</span>
+                <span><strong>Check</strong> the units and direction (if applicable).</span>
+              </li>
+            </ol>
+            <a class="ref-link" href="/SCI-L04_Problem_Solving/">Open the Problem Solving lesson <span aria-hidden="true">→</span></a>
+          </article>
+
+          <a class="solver-cta" href="/solver/">
+            <span class="solver-cta-kicker">Interactive practice</span>
+            <span class="solver-cta-title">FOR FRQ Problem Solver</span>
+            <span class="solver-cta-copy">Step through forces FRQs one click at a time, with free-body diagrams, equations, and speech-bubble explanations.</span>
+            <span class="solver-cta-action">Open the Solver <span aria-hidden="true">→</span></span>
+          </a>
+        </div>
 
         <article class="ref-panel">
           <h3>Free-Body Diagrams</h3>

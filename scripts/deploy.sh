@@ -57,6 +57,16 @@ if [ -d sims ]; then
   cp -r sims/. dist/sims/
 fi
 
+# FOR FRQ Problem Solver (static ES-module app at /solver/, linked from the
+# reference band on the landing page). Publish runtime files only; dev docs
+# and tools stay out of dist/.
+if [ -d solver ]; then
+  mkdir -p dist/solver/problems dist/solver/assets
+  cp solver/index.html solver/solver.css solver/app.js solver/engine.js solver/render.js dist/solver/
+  cp -r solver/problems/. dist/solver/problems/
+  cp -r solver/assets/. dist/solver/assets/
+fi
+
 # Games and demos are disabled: their source stays under sims/ and in
 # data/demos.csv, but they are neither rendered on the landing page nor
 # published. Drop their folders (and the shared question bank only they use)

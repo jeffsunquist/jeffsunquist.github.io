@@ -300,6 +300,10 @@ Read [`RULES.md`](./RULES.md) first, then:
    test; review the new screenshots against `RULES.md` (including 360 px
    overflow checks).
 
-Not yet wired up (next step after the prototype review): copying `solver/` into
-`dist/` from `scripts/deploy.sh` and linking `/solver/` from the basado.org
-landing page.
+## Deployment
+
+`scripts/deploy.sh` copies the runtime Solver files (`index.html`,
+`solver.css`, `app.js`, `engine.js`, `render.js`, `problems/`, and `assets/`)
+into `dist/solver/` for both full and `SKIP_DECKS=1` builds; dev docs and
+`tools/` are not published. The landing page’s Problem Solving & Free-Body
+Diagrams band links to `/solver/` from a large card in the lower-left corner.
