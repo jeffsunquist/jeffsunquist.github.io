@@ -455,6 +455,61 @@ async function verifyStep(page, problem, index, label, { mobile = false, shotNam
   return info;
 }
 
+/** Record scroll position on every animation frame across a forward transition. */
+async function installScrollSampler(page, durationMs = 520) {
+  await page.evaluate((durationMs) => {
+    window.__scrollSamples = [];
+    window.__scrollSampleEnd = undefined;
+    const read = () => {
+      if (window.matchMedia('(max-width: 959px)').matches) return window.scrollY;
+      return document.getElementById('stage-scroll')?.scrollTop ?? 0;
+    };
+    window.__scrollSamples.push(read());
+    const start = performance.now();
+    window.__scrollSampling = true;
+    const tick = () => {
+      window.__scrollSamples.push(read());
+      if (performance.now() - start < durationMs) {
+        window.requestAnimationFrame(tick);
+      } else {
+        window.__scrollSampleEnd = read();
+        window.__scrollSampling = false;
+      }
+    };
+    window.requestAnimationFrame(tick);
+  }, durationMs);
+}
+
+async function readScrollSamples(page) {
+  return page.evaluate(() => [...(window.__scrollSamples || []), ...(window.__scrollSampleEnd !== undefined ? [window.__scrollSampleEnd] : [])]);
+}
+
+async function readScrollPosition(page) {
+  return page.evaluate(() => {
+    if (window.matchMedia('(max-width: 959px)').matches) return window.scrollY;
+    return document.getElementById('stage-scroll')?.scrollTop ?? 0;
+  });
+}
+
+function checkForwardScrollSamples(samples, where) {
+  if (!samples || samples.length < 2) {
+    check(false, `${where}: no scroll samples captured`);
+    return;
+  }
+  const start = samples[0];
+  const end = samples[samples.length - 1];
+  let worstBack = 0;
+  for (let k = 1; k < samples.length; k += 1) {
+    worstBack = Math.max(worstBack, samples[k - 1] - samples[k]);
+  }
+  check(worstBack <= 1.5, `${where}: forward scroll jumped backwards by ${worstBack.toFixed(1)}px (start ${start.toFixed(1)}, end ${end.toFixed(1)})`);
+  check(end >= start - 1, `${where}: forward scroll ended above its start (${start.toFixed(1)} -> ${end.toFixed(1)})`);
+  if (end - start > 8) {
+    const intermediate = samples.filter((v) => v > start + 1 && v < end - 1).length;
+    check(intermediate >= 2, `${where}: scroll jumped to the target instead of animating smoothly (${start.toFixed(1)} -> ${end.toFixed(1)}, ${intermediate} intermediate samples)`);
+  }
+}
+
 /** Walk a whole problem forward, checking incremental state and recording FLIPs. */
 async function walkForward(page, problem, { label, mobile = false, shots = {}, after = null } = {}) {
   const total = problem.steps.length;
@@ -466,12 +521,16 @@ async function walkForward(page, problem, { label, mobile = false, shots = {}, a
     if (after) await after(page, i);
     if (i < total - 1) {
       await installBubbleRecorder(page);
+      await installScrollSampler(page);
       await page.locator('#btn-next').click();
       await waitForStep(page, i + 2, total);
       const anims = await readBubbleAnimations(page);
       if (anims.length) flipCount += 1;
       flips.push({ from: i + 1, to: i + 2, anims: anims.length, first: anims[0]?.first || '' });
-      await page.waitForTimeout(shots[i + 1] ? 320 : 430);
+      await page.waitForFunction(() => window.__scrollSampling === false, null, { timeout: 4000 });
+      const scrollSamples = await readScrollSamples(page);
+      checkForwardScrollSamples(scrollSamples, `${label} ${problem.id} step ${i + 1}->${i + 2}`);
+      await page.waitForTimeout(40);
     }
   }
   return { flipCount, flips };
@@ -1278,7 +1337,7 @@ async function desktopNewProblems(page, base) {
         const e = part('e');
         check(e?.lines === 9 && e.lineSources[7] === 'F_{s,\\max}=(0.60)(735\\ \\mathrm{N})=441\\ \\mathrm{N}' && e.lineSources[8] === 'F_{s,\\max}=\\boxed{441\\ \\mathrm{N}}', `coeff final: new maximum static friction wrong (${JSON.stringify(e?.lineSources.slice(7))})`);
         check(now.fboxCount === 5 && now.totalLines === 18, `coeff final: expected 18 math lines and 5 boxes, got ${now.totalLines}/${now.fboxCount}`);
-        check(/1\.5/.test(now.bubbleVisibleText) && /greater than the kinetic friction/i.test(now.bubbleVisibleText), `coeff final: bubble should check the 1.5 factor and ordering (${now.bubbleVisibleText})`);
+        check(/1\.5/.test(now.bubbleVisibleText) && /greater than kinetic friction/i.test(now.bubbleVisibleText), `coeff final: bubble should check the 1.5 factor and ordering (${now.bubbleVisibleText})`);
         check(noBannedNormalRoute(), 'coeff final: F_net,y and F_N=mg must not appear anywhere in the friction-coefficients solution');
       }
     },
@@ -1347,7 +1406,7 @@ async function desktopNewProblems(page, base) {
       if (i === 7) {
         const b = part('b');
         check(now.bubbleSide && now.bubbleSectionPart === 'b' && b?.lines === 1 && now.fboxCount === 1, 'grav step 8: side question should sit inside part (b) after its first work beat and add no work');
-        check(/inversely proportional/i.test(now.bubbleVisibleText) && /square/i.test(now.bubbleVisibleText), `grav step 8: side question should explain inverse-square dependence (${now.bubbleVisibleText})`);
+        check(/inverse-square law/i.test(now.bubbleVisibleText) && /halving the distance/i.test(now.bubbleVisibleText), `grav step 8: side question should explain inverse-square dependence (${now.bubbleVisibleText})`);
       }
       if (i === 8) {
         const b = part('b');
@@ -1447,7 +1506,7 @@ async function desktopNewProblems(page, base) {
       if (i === 11) {
         const b = part('b');
         check(b?.lines === 6 && b.lineSources[5] === "d_2'=\\boxed{0.60\\ \\mathrm{m}}" && now.fboxCount === 2 && now.totalLines === 13, `moments final: expected 13 lines, 2 boxes, and d_2' = 0.60 m, got ${now.totalLines}/${now.fboxCount}/${b?.lineSources[5]}`);
-        check(/equal in magnitude/i.test(now.bubbleVisibleText) && /zero/i.test(now.bubbleVisibleText), `moments final: bubble should check balanced moments (${now.bubbleVisibleText})`);
+        check(/equal magnitudes/i.test(now.bubbleVisibleText) && /zero/i.test(now.bubbleVisibleText), `moments final: bubble should check balanced moments (${now.bubbleVisibleText})`);
       }
     },
   });
@@ -1885,7 +1944,24 @@ async function responsivePass(browser, base) {
     await shot(page, c.shot);
   }
 
-  // Reduced motion: navigation still works and the bubble does not animate.
+  // Rapid Next: a second forward step during an active smooth scroll must stay monotonic.
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(`${base}/solver/#/friction-coefficients/4`, { waitUntil: 'networkidle' });
+  await waitForProblem(page, 'friction-coefficients');
+  await waitForStep(page, 4, 18);
+  await page.waitForTimeout(450);
+  await installScrollSampler(page, 1100);
+  await page.locator('#btn-next').click();
+  await page.waitForTimeout(90);
+  await page.locator('#btn-next').click();
+  await waitForStep(page, 6, 18);
+  await page.waitForFunction(() => window.__scrollSampling === false, null, { timeout: 5000 });
+  const rapidSamples = await readScrollSamples(page);
+  checkForwardScrollSamples(rapidSamples, 'rapid Next friction-coefficients step 4->6');
+  await verifyStep(page, COEFF, 5, 'rapid-next');
+
+  // Reduced motion: navigation still works, bubble/scroll animations are skipped,
+  // and forward scroll targets still never move backwards.
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(`${base}/solver/#/lifted-crate`, { waitUntil: 'networkidle' });
@@ -1914,6 +1990,18 @@ async function responsivePass(browser, base) {
     'reduced motion: Next did not advance cleanly from the unannotated statement to the annotated statement',
   );
   check(reducedInfo.katexErrors === 0, 'reduced motion: KaTeX errors');
+
+  const reducedPositions = [];
+  for (let step = 3; step <= 6; step += 1) {
+    await page.locator('#btn-next').click();
+    await waitForStep(page, step, 15);
+    await page.waitForTimeout(80);
+    reducedPositions.push(await readScrollPosition(page));
+  }
+  check(
+    reducedPositions.every((pos, idx) => idx === 0 || pos >= reducedPositions[idx - 1] - 1),
+    `reduced motion: forward navigation moved scroll backwards (${reducedPositions.map((v) => v.toFixed(1)).join(' -> ')})`,
+  );
 
   await context.close();
   return errors;

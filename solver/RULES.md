@@ -239,8 +239,13 @@ review. Section 7 maps the rules to the layer that enforces them.
 - **UI-03 — Navigation stays consistent.** Previous/Next (and Finish on the
   last beat), keyboard ←/→ and Space, clickable outline jumps, hash deep
   links, finish dialog with focus trap, saved completion, `prefers-reduced-
-  motion`, and responsive layouts down to 360 px. The active bubble and newest
-  work stay visible; nothing overflows horizontally.
+  motion`, and responsive layouts down to 360 px. **Forward navigation scrolls
+  smoothly** (one eased 420 ms controller aligned with the bubble FLIP) to keep
+  the active bubble and newest work visible, and **never moves the scroll
+  position backwards** — even when a shorter bubble replaces a long one or Next
+  is clicked rapidly. Previous, outline jumps, replay, and deep-link loads still
+  restore their view immediately. Manual wheel/touch input cancels programmatic
+  scrolling. Nothing overflows horizontally.
 - **UI-04 — Grade-neutral library.** Cards show topic, points, step count,
   side question count, and saved solved state. Walkthroughs are not labelled
   Grade 6 or Grade 7 and there are no grade badges, chips, or grade filters:
@@ -306,7 +311,7 @@ walkthrough:
 | Layer | Enforces |
 |---|---|
 | `solver/tools/validate.mjs` | ANN-01/02/04/05 (keys, raw/label/plain, no authored colors/underline, `part: null`), PART-01/03/04, PLACEHOLDER uniqueness across stem + prompts, WORK-01 (only math, concise written answers, or FBD), WORK-02 (FBD `object: true` first, arrows in later beats), WORK-04 (no leading `+`), SIDE-03 (side question must follow work in its own part and the bubble anchor must stay in the current part), STMT/source grounding, statement-figure alt/svg, no `grade` metadata, no arrows/arrowheads in problem icons (UI-04), shared notation/unit/spelling checks, engine state invariants. |
-| `solver/tools/smoke.mjs` | Every beat of all eight walkthroughs on desktop and mobile: clean unannotated start, correct annotation locations (including constraints, unknowns, rope tension, and the new force \(F_2\)), all headings visible, square FBD objects with every arrow attached and axis-aligned (all three rope tensions vertical on the object’s top edge), exact expected work-line sequence (path choice → rearrange → substitute → solve/answer → check), statement figures, bubbles sitting inside the correct part, bubble statement→work glides, no overflow/clipping at 360 px and tablet widths, keyboard/drawer/finish/replay, no grade labels or grade filters, reduced motion. Also verifies NET-01 direct/indirect path reasoning and the simplified friction/gravitation/moments flows. |
+| `solver/tools/smoke.mjs` | Every beat of all eight walkthroughs on desktop and mobile: clean unannotated start, correct annotation locations (including constraints, unknowns, rope tension, and the new force \(F_2\)), all headings visible, square FBD objects with every arrow attached and axis-aligned (all three rope tensions vertical on the object’s top edge), exact expected work-line sequence (path choice → rearrange → substitute → solve/answer → check), statement figures, bubbles sitting inside the correct part, bubble statement→work glides, smooth forward scroll sampled every frame to assert it never jumps backwards (including rapid Next and reduced motion), no overflow/clipping at 360 px and tablet widths, keyboard/drawer/finish/replay, no grade labels or grade filters, reduced motion. Also verifies NET-01 direct/indirect path reasoning and the simplified friction/gravitation/moments flows. |
 | Review (human/agent) | STMT-01/02 content fidelity, reasoning quality, exact wording of prompts against source FRQs, visual cleanliness (UI-01), whether a side question earns its place, and whether arrow lengths reflect relative magnitudes. |
 
 ## 8. Current walkthroughs

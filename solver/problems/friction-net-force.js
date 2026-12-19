@@ -144,7 +144,7 @@ export default {
       part: 'b',
       phase: 'equation',
       title: 'Choose the indirect path: vector sum',
-      say: raw`We want the friction force. No mass or acceleration is given, so the direct path \(F_{net}=ma\) is unavailable — and the net force is already given anyway. Take the indirect path: add the individual forces on the free-body diagram. With right positive, \(F_{net}=F_{push}+F_f\); leftward forces will enter as negative values.`,
+      say: raw`We want friction. No mass or acceleration is given, so the direct path \(F_{net}=ma\) is unavailable — and net force is already given. Take the indirect path: add the forces on the free-body diagram. With right positive, \(F_{net}=F_{push}+F_f\); leftward forces are negative.`,
       work: [{ type: 'math', tex: raw`F_{net}=F_{push}+F_f` }],
     },
     {

@@ -142,7 +142,7 @@ export default {
       part: 'c',
       phase: 'solve',
       title: 'Cancel the mass and compare the accelerations',
-      say: raw`Use Newton's second law on the left and weight on the right: \(ma=mg\). Divide both sides by \(m\); the mass cancels, leaving \(a=g\) on its own line. Both balls have the same acceleration, \(9.8\ \dfrac{\mathrm{m}}{\mathrm{s^2}}\) downward. The 10 kg ball has more weight, but it also has more inertia.`,
+      say: raw`Use Newton's second law on the left and weight on the right: \(ma=mg\). Divide both sides by \(m\); the mass cancels, leaving \(a=g\) on its own line. Both balls have the same acceleration, \(9.8\ \dfrac{\mathrm{m}}{\mathrm{s^2}}\) downward.`,
       work: [
         { type: 'math', tex: raw`ma=mg` },
         { type: 'math', tex: raw`a=g` },
@@ -157,7 +157,7 @@ export default {
       part: 'd',
       phase: 'explain',
       title: 'Explain why the passenger lurches forward',
-      say: raw`The passenger is moving forward with the bus. When the bus stops, no net horizontal force acts on the passenger, so by inertia they keep moving forward at the original velocity. The bus slows down beneath them; a seatbelt or friction is needed to slow the passenger too.`,
+      say: raw`The passenger moves forward with the bus. When the bus stops, no net horizontal force acts on the passenger, so inertia keeps them moving forward at the original velocity. A seatbelt or friction is needed to slow the passenger too.`,
       work: [
         {
           type: 'text',

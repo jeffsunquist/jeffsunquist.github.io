@@ -113,7 +113,7 @@ export default {
       part: 'a',
       phase: 'solve',
       title: 'Calculate the clockwise and counterclockwise moments',
-      say: raw`The \(10\ \mathrm{N}\) force on the left is \(0.30\ \mathrm{m}\) from the pivot, producing a counterclockwise moment: \(\tau_{CCW}=F_1d_1=(10\ \mathrm{N})(0.30\ \mathrm{m})=3.0\ \mathrm{N\cdot m}\). The \(5\ \mathrm{N}\) force on the right is \(0.20\ \mathrm{m}\) from the pivot, producing a clockwise moment. With counterclockwise positive, the clockwise moment is negative: \(\tau_{CW}=-(5\ \mathrm{N})(0.20\ \mathrm{m})=-1.0\ \mathrm{N\cdot m}\).`,
+      say: raw`Left force: counterclockwise, \(\tau_{CCW}=F_1d_1=(10\ \mathrm{N})(0.30\ \mathrm{m})=3.0\ \mathrm{N\cdot m}\). Right force: clockwise, so with counterclockwise positive, \(\tau_{CW}=-(5\ \mathrm{N})(0.20\ \mathrm{m})=-1.0\ \mathrm{N\cdot m}\).`,
       work: [
         { type: 'math', tex: raw`\tau_{CCW}=F_1d_1=(10\ \mathrm{N})(0.30\ \mathrm{m})=3.0\ \mathrm{N\cdot m}` },
         { type: 'math', tex: raw`\tau_{CW}=-(5\ \mathrm{N})(0.20\ \mathrm{m})=-1.0\ \mathrm{N\cdot m}` },
@@ -157,7 +157,7 @@ export default {
       part: 'b',
       phase: 'equation',
       title: 'Set the net moment to zero for balance',
-      say: raw`A balanced beam is in rotational equilibrium, so its net moment is zero: \(\tau_{net}=\tau_{CCW}+\tau_{CW}=0\ \mathrm{N\cdot m}\). The new distance \(d_2'\) is still to the right, so its moment is clockwise and negative; for balance the counterclockwise and clockwise magnitudes must match: \(F_1d_1=F_2d_2'\).`,
+      say: raw`A balanced beam has zero net moment: \(\tau_{net}=\tau_{CCW}+\tau_{CW}=0\ \mathrm{N\cdot m}\). The new \(d_2'\) is still right of the pivot, so its clockwise moment is negative and must match \(F_1d_1\): \(F_1d_1=F_2d_2'\).`,
       work: [
         { type: 'math', tex: raw`\tau_{net}=\tau_{CCW}+\tau_{CW}=0\ \mathrm{N\cdot m}` },
         { type: 'math', tex: raw`F_1d_1=F_2d_2'` },
@@ -190,7 +190,7 @@ export default {
       part: 'b',
       phase: 'check',
       title: 'State and check the balanced distance',
-      say: raw`The new distance is \(0.60\ \mathrm{m}\) to the right of the pivot. Check: the counterclockwise moment is \(F_1d_1=(10\ \mathrm{N})(0.30\ \mathrm{m})=3.0\ \mathrm{N\cdot m}\), and the clockwise moment is \(F_2d_2'=(5\ \mathrm{N})(0.60\ \mathrm{m})=3.0\ \mathrm{N\cdot m}\). The moments are equal in magnitude and opposite in sign, so the net moment is zero.`,
+      say: raw`The new distance is \(0.60\ \mathrm{m}\) to the right of the pivot. Check: \(F_1d_1=(10\ \mathrm{N})(0.30\ \mathrm{m})=3.0\ \mathrm{N\cdot m}\) and \(F_2d_2'=(5\ \mathrm{N})(0.60\ \mathrm{m})=3.0\ \mathrm{N\cdot m}\); equal magnitudes and opposite signs give zero net moment.`,
       work: [{ type: 'math', tex: raw`d_2'=\boxed{0.60\ \mathrm{m}}` }],
     },
   ],

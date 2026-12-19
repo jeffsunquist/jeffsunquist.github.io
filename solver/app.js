@@ -45,8 +45,40 @@ function saveCompleted(set) {
   }
 }
 
-function scrollBehavior(animate) {
-  return animate && !mqReducedMotion.matches ? 'smooth' : 'auto';
+const SCROLL_MS = 420;
+let activeScrollRaf = 0;
+
+function cancelScrollAnimation() {
+  if (activeScrollRaf) {
+    window.cancelAnimationFrame(activeScrollRaf);
+    activeScrollRaf = 0;
+  }
+}
+
+function animateScrollTo(ctx, targetY, { animate = false } = {}) {
+  cancelScrollAnimation();
+  const startY = ctx.position();
+  const delta = targetY - startY;
+  if (Math.abs(delta) < 1) return;
+
+  if (!animate || mqReducedMotion.matches) {
+    ctx.setPosition(targetY);
+    return;
+  }
+
+  const start = performance.now();
+  const tick = (now) => {
+    const t = Math.min(1, Math.max(0, (now - start) / SCROLL_MS));
+    const eased = 1 - Math.pow(1 - t, 3);
+    ctx.setPosition(startY + delta * eased);
+    if (t < 1) {
+      activeScrollRaf = window.requestAnimationFrame(tick);
+    } else {
+      activeScrollRaf = 0;
+      ctx.setPosition(targetY);
+    }
+  };
+  activeScrollRaf = window.requestAnimationFrame(tick);
 }
 
 function canonicalHash(problemId, index) {
@@ -97,6 +129,7 @@ function route() {
 // ---------------------------------------------------------------------------
 
 function showLibrary({ scrollTop = true } = {}) {
+  cancelScrollAnimation();
   state.view = 'library';
   state.problem = null;
   state.problemIndex = -1;
@@ -118,6 +151,7 @@ function showLibrary({ scrollTop = true } = {}) {
 // ---------------------------------------------------------------------------
 
 function mountWalkthrough(problem, index) {
+  cancelScrollAnimation();
   const clamped = Math.max(0, Math.min(problem.steps.length - 1, index));
   const view = buildView(problem, clamped);
 
@@ -230,6 +264,10 @@ function applyView(view, prevView, { animate = false, initial = false } = {}) {
   if (!state.els || !state.problem) return;
   const els = state.els;
   const problem = state.problem;
+  const forward = animate && !initial;
+
+  cancelScrollAnimation();
+  const forwardFrom = forward ? getScrollContext().position() : null;
 
   state.viewState = view;
   state.stepIndex = view.index;
@@ -246,6 +284,19 @@ function applyView(view, prevView, { animate = false, initial = false } = {}) {
 
   // The whole clean sheet is derived from beats 0..N.
   els.sheet.innerHTML = R.renderSheet(problem, view, prevView, { animate });
+  els.sheet.style.minHeight = '';
+
+  // If a shorter bubble would shrink the sheet below the reader's current
+  // position, temporarily hold the previous scrollable height. This prevents
+  // the browser from clamping scrollTop upward during a forward transition.
+  if (forward && forwardFrom !== null) {
+    const ctxAfter = getScrollContext();
+    const overflow = forwardFrom - ctxAfter.max();
+    if (overflow > 0) {
+      els.sheet.style.minHeight = `${Math.ceil(els.sheet.offsetHeight + overflow + 2)}px`;
+    }
+    ctxAfter.setPosition(forwardFrom);
+  }
 
   const newBubble = els.sheet.querySelector('#bubble');
   if (newBubble && animate && oldBubbleTop !== null && !mqReducedMotion.matches && typeof newBubble.animate === 'function') {
@@ -272,7 +323,12 @@ function applyView(view, prevView, { animate = false, initial = false } = {}) {
   els.progressBar.setAttribute('aria-valuenow', String(view.index + 1));
   els.progressBar.setAttribute('aria-valuemax', String(view.total));
 
-  scrollAfterView(view, prevView, { animate, initial });
+  scrollAfterView(view, prevView, {
+    animate,
+    initial,
+    forward,
+    previousScroll: forwardFrom,
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -318,9 +374,10 @@ function getScrollContext() {
       bottomInset: 82,
       viewportHeight: () => window.innerHeight,
       max: () => Math.max(0, document.documentElement.scrollHeight - window.innerHeight),
+      position: () => window.scrollY,
+      setPosition: (y) => window.scrollTo(0, y),
       offsetTopOf: (el) => window.scrollY + el.getBoundingClientRect().top,
       offsetBottomOf: (el) => window.scrollY + el.getBoundingClientRect().bottom,
-      scrollTo: (y, behavior) => window.scrollTo({ top: y, behavior }),
     };
   }
 
@@ -330,26 +387,24 @@ function getScrollContext() {
     bottomInset: 24,
     viewportHeight: () => scroller.clientHeight,
     max: () => Math.max(0, scroller.scrollHeight - scroller.clientHeight),
+    position: () => scroller.scrollTop,
+    setPosition: (y) => {
+      scroller.scrollTop = y;
+    },
     offsetTopOf: (el) => scroller.scrollTop + el.getBoundingClientRect().top - scroller.getBoundingClientRect().top,
     offsetBottomOf: (el) => scroller.scrollTop + el.getBoundingClientRect().bottom - scroller.getBoundingClientRect().top,
-    scrollTo: (y, behavior) => scroller.scrollTo({ top: y, behavior }),
   };
 }
 
-function scrollToSheetTop(behavior = 'auto') {
-  if (!state.els) return;
-  if (isStacked()) window.scrollTo({ top: 0, behavior });
-  else state.els.stageScroll.scrollTo({ top: 0, behavior });
-}
-
-function scrollAfterView(view, prevView, { animate = false, initial = false } = {}) {
+function scrollAfterView(view, prevView, { animate = false, initial = false, forward = false, previousScroll = null } = {}) {
   if (!state.els) return;
   const els = state.els;
-  const behavior = animate && !initial ? scrollBehavior(true) : 'auto';
   const bubble = els.sheet.querySelector('#bubble');
+  const ctx = getScrollContext();
 
   if (initial && view.index === 0) {
-    scrollToSheetTop(behavior);
+    cancelScrollAnimation();
+    ctx.setPosition(0);
     return;
   }
 
@@ -379,7 +434,6 @@ function scrollAfterView(view, prevView, { animate = false, initial = false } = 
 
   if (!startEl || !bubble) return;
 
-  const ctx = getScrollContext();
   const startTop = ctx.offsetTopOf(startEl);
   const endBottom = ctx.offsetBottomOf(endEl || bubble);
   const available = ctx.viewportHeight() - ctx.topInset - ctx.bottomInset;
@@ -388,8 +442,9 @@ function scrollAfterView(view, prevView, { animate = false, initial = false } = 
   if (endBottom - startTop <= available + 2) target = startTop - ctx.topInset;
   else target = endBottom - (ctx.viewportHeight() - ctx.bottomInset);
 
+  if (forward) target = Math.max(target, previousScroll ?? 0, ctx.position());
   target = Math.max(0, Math.min(ctx.max(), target));
-  ctx.scrollTo(target, behavior);
+  animateScrollTo(ctx, target, { animate: animate && !initial });
 }
 
 // ---------------------------------------------------------------------------
@@ -519,6 +574,14 @@ function trapModalFocus(event) {
 // ---------------------------------------------------------------------------
 // Global keyboard support
 // ---------------------------------------------------------------------------
+
+// Manual scrolling interrupts programmatic step scrolling.
+window.addEventListener('wheel', cancelScrollAnimation, { passive: true });
+window.addEventListener('touchstart', cancelScrollAnimation, { passive: true });
+window.addEventListener('pointerdown', cancelScrollAnimation, { capture: true, passive: true });
+window.addEventListener('keydown', (event) => {
+  if (['PageUp', 'PageDown', 'Home', 'End'].includes(event.key)) cancelScrollAnimation();
+});
 
 document.addEventListener('keydown', (event) => {
   if (state.view !== 'walkthrough' || !state.els) return;

@@ -125,7 +125,7 @@ export default {
       part: 'b',
       phase: 'equation',
       title: 'Use the inverse-square law',
-      say: raw`The same two asteroids have the same \(Gm_1m_2\), so that product stays constant. Newton's law of gravitation, \(|F_G|=G\dfrac{m_1m_2}{r^2}\), makes the force inversely proportional to the square of the distance. Label the initial state 1 and the new state 2: \(F_1r_1^2=F_2r_2^2\).`,
+      say: raw`Since the asteroids are the same, \(Gm_1m_2\) is constant. By \(|F_G|=G\dfrac{m_1m_2}{r^2}\), the force is inversely proportional to the square of the distance. Label the initial state 1 and the new state 2: \(F_1r_1^2=F_2r_2^2\).`,
       work: [{ type: 'math', tex: raw`F_1r_1^2=F_2r_2^2` }],
     },
     {
@@ -134,7 +134,7 @@ export default {
       part: 'b',
       phase: 'explain',
       title: 'Why does moving the asteroids closer increase the force?',
-      say: raw`Gravitational force is inversely proportional to the square of the distance: \(F_G\propto\dfrac{1}{r^2}\). If the distance is halved, the force becomes four times larger. Here the force grows from \(1.0\times10^{-3}\ \mathrm{N}\) to \(2.5\times10^{-3}\ \mathrm{N}\), so the distance must decrease by a factor of \(\sqrt{2.5}\approx1.58\).`,
+      say: raw`By the inverse-square law, \(F_G\propto\dfrac{1}{r^2}\): halving the distance makes the force four times larger. Here the force rises from \(1.0\times10^{-3}\ \mathrm{N}\) to \(2.5\times10^{-3}\ \mathrm{N}\), so the distance decreases by a factor of \(\sqrt{2.5}\approx1.58\).`,
     },
     {
       id: 'b-rearrange',
@@ -168,7 +168,7 @@ export default {
       part: 'b',
       phase: 'check',
       title: 'Solve and check the new distance',
-      say: raw`Evaluating gives about \(253\ \mathrm{m}\), which rounds to \(250\ \mathrm{m}\) to two significant figures. Check: the force is \(2.5\) times larger, so by the inverse-square law the distance is smaller by a factor of \(\sqrt{2.5}\approx1.58\); \(4.0\times10^2\ \mathrm{m}\div1.58\approx250\ \mathrm{m}\).`,
+      say: raw`Evaluating gives about \(253\ \mathrm{m}\), which rounds to \(250\ \mathrm{m}\) to two significant figures. Check: the force is \(2.5\) times larger, so by the inverse-square law the distance is smaller by a factor of \(\sqrt{2.5}\approx1.58\).`,
       work: [{ type: 'math', tex: raw`r_2\approx\boxed{250\ \mathrm{m}}` }],
     },
   ],

@@ -175,10 +175,13 @@ for validation. The Hanging Sign source FRQ calls the supports
   the student’s weight?*, *Why don’t the coefficients of friction change?*,
   *Why does moving the asteroids closer increase the force?*, and *Which way
   does each force turn the beam?*.
-- **Steps drawer.** Closed by default; **Steps** opens the outline (Annotate,
-  parts, sub-steps, side questions). Previous/Next, keyboard arrows/Space, and
-  deep links such as `#/lifted-crate/9` work. Solved problems are stored in
-  `localStorage` under `solver:completed:v1`.
+- **Steps drawer and scrolling.** Closed by default; **Steps** opens the
+  outline (Annotate, parts, sub-steps, side questions). Previous/Next, keyboard
+  arrows/Space, and deep links such as `#/lifted-crate/9` work. Forward
+  navigation uses one eased 420 ms scroll controller and never scrolls upwards
+  on Next—even with rapid clicks or when a shorter bubble replaces a long one;
+  wheel/touch input cancels programmatic scrolling. Solved problems are stored
+  in `localStorage` under `solver:completed:v1`.
 
 ## Preview locally
 
@@ -204,8 +207,10 @@ node solver/tools/smoke.mjs      # Playwright: every beat of all eight problems 
 runtime / KaTeX / overflow errors, verifies incremental FBD and work-line state
 at every beat (including object-boundary arrow attachment, vertical rope
 tensions, direct/indirect path choice, and rearrange-before-substitute order),
-confirms the bubble glides from statement to work, asserts the library has no
-grade labels or grade filters, and writes screenshots to `SOLVER_SHOTS` or
+confirms the bubble glides from statement to work, samples forward scrolling on
+every animation frame to verify smooth, non-backward motion (including rapid
+Next clicks and reduced motion), asserts the library has no grade labels or
+grade filters, and writes screenshots to `SOLVER_SHOTS` or
 `<tmp>/solver-shots`.
 
 ## How it is put together

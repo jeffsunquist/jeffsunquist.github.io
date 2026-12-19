@@ -148,7 +148,7 @@ export default {
       part: 'a',
       phase: 'diagram',
       title: 'Draw the weight longer than one tension',
-      say: raw`Earth pulls down on the sign with its weight \(F_g\). The three identical ropes share that load equally, so one tension arrow is shorter than the weight arrow. Attach the weight arrow to the bottom edge of the square, pointing straight down, longer than a single tension arrow, and label it \(F_g\).`,
+      say: raw`Gravity pulls down on the sign with weight \(F_g\). The three identical ropes share that load equally, so one tension arrow is shorter than the weight arrow. Attach \(F_g\) to the bottom edge, pointing down, longer than a single tension arrow, and label it \(F_g\).`,
       work: [
         {
           type: 'fbd',

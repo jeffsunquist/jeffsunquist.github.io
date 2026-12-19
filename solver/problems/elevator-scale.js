@@ -94,7 +94,7 @@ export default {
       part: 'a',
       phase: 'solve',
       title: 'Substitute and solve for weight',
-      say: raw`Substitute \(70\ \mathrm{kg}\) and \(9.8\ \dfrac{\mathrm{m}}{\mathrm{s^2}}\): \((70)(9.8)=686\ \mathrm{N}\). Weight points toward Earth, so it is \(686\ \mathrm{N}\) downward. Taking up as positive, \(F_g=-686\ \mathrm{N}\). Check: \(\mathrm{kg}\cdot\dfrac{\mathrm{m}}{\mathrm{s^2}}\) gives newtons.`,
+      say: raw`Substitute \(70\ \mathrm{kg}\) and \(9.8\ \dfrac{\mathrm{m}}{\mathrm{s^2}}\): \(F_g=(70)(9.8)=686\ \mathrm{N}\) downward, so with up positive \(F_g=-686\ \mathrm{N}\). Check: \(\mathrm{kg}\cdot\dfrac{\mathrm{m}}{\mathrm{s^2}}\) gives newtons.`,
       work: [
         { type: 'math', tex: raw`F_g=(70\ \mathrm{kg})\left(9.8\ \frac{\mathrm{m}}{\mathrm{s^2}}\right)` },
         { type: 'math', tex: raw`F_g=\boxed{686\ \mathrm{N}\ \text{downward}}` },
@@ -142,7 +142,7 @@ export default {
       part: 'c',
       phase: 'explain',
       title: "Why does the scale read more than the student's weight?",
-      say: raw`The scale reads the normal force between the student and the scale. The student accelerates upward, so the net force must point upward. The floor must push up harder than gravity pulls down, so the normal force is greater than the student's \(686\ \mathrm{N}\) weight.`,
+      say: raw`The scale reads the normal force on the student. The acceleration is upward, so the net force is upward: the floor pushes up harder than gravity pulls down, so the normal force is greater than the \(686\ \mathrm{N}\) weight.`,
     },
     {
       id: 'c-rearrange',
@@ -171,7 +171,7 @@ export default {
       part: 'c',
       phase: 'check',
       title: "Solve and apply Newton's third law",
-      say: raw`The scale pushes up on the student with \(770\ \mathrm{N}\). By Newton's third law, the student pushes down on the elevator floor with the same magnitude: \(770\ \mathrm{N}\) downward. Check: \(770\ \mathrm{N}\) is greater than the \(686\ \mathrm{N}\) weight, as expected when the acceleration is upward.`,
+      say: raw`The scale pushes up on the student with \(770\ \mathrm{N}\). By Newton's third law, the student pushes down on the floor with the same magnitude, \(770\ \mathrm{N}\) downward. Check: \(770\ \mathrm{N}\) exceeds the \(686\ \mathrm{N}\) weight.`,
       work: [
         { type: 'math', tex: raw`F_N=84\ \mathrm{N}+686\ \mathrm{N}=770\ \mathrm{N}\ \text{upward}` },
         { type: 'math', tex: raw`\boxed{770\ \mathrm{N}\ \text{downward on the floor}}` },

@@ -192,7 +192,7 @@ export default {
       part: 'e',
       phase: 'equation',
       title: 'Find the signed weight for the 75 kg crate',
-      say: raw`The crate still stays on the level floor, so the normal force balances the new weight. The coefficients describe the concrete and crate surfaces, so they do not change: \(\mu_k=0.50\) and \(\mu_s=0.60\). First find the signed weight with upward positive: \(F_g=-(75\ \mathrm{kg})\left(9.8\ \dfrac{\mathrm{m}}{\mathrm{s^2}}\right)=-735\ \mathrm{N}\).`,
+      say: raw`The crate stays on the level floor, so the normal force balances the new weight. The coefficients do not change: \(\mu_k=0.50\), \(\mu_s=0.60\). With upward positive, \(F_g=-(75\ \mathrm{kg})\left(9.8\ \dfrac{\mathrm{m}}{\mathrm{s^2}}\right)=-735\ \mathrm{N}\).`,
       work: [
         {
           type: 'math',
@@ -224,7 +224,7 @@ export default {
       part: 'e',
       phase: 'explain',
       title: "Why don't the coefficients of friction change?",
-      say: raw`The coefficients \(\mu_k\) and \(\mu_s\) describe the two surfaces sliding or about to slide past each other, not how hard they press together. Adding 25 kg increases the normal force and both friction forces by the same factor, so \(\mu_k\) stays 0.50 and \(\mu_s\) stays 0.60.`,
+      say: raw`The coefficients describe the surfaces, not how hard they press together. Adding 25 kg increases \(F_N\) and both friction forces by the same factor, so \(\mu_k\) stays 0.50 and \(\mu_s\) stays 0.60.`,
     },
     {
       id: 'e-kinetic-eq',
@@ -262,7 +262,7 @@ export default {
       part: 'e',
       phase: 'check',
       title: 'Calculate and check the new maximum static friction',
-      say: raw`Substitute \(\mu_s=0.60\) and \(F_N=735\ \mathrm{N}\): \(F_{s,\max}=(0.60)(735\ \mathrm{N})=441\ \mathrm{N}\). Check: the normal force increased by a factor of \(\dfrac{735}{490}=1.5\), so both friction forces increase by \(1.5\): \(1.5(245\ \mathrm{N})=367.5\ \mathrm{N}\) and \(1.5(294\ \mathrm{N})=441\ \mathrm{N}\). The maximum static friction is still greater than the kinetic friction.`,
+      say: raw`Substitute \(\mu_s=0.60\) and \(F_N=735\ \mathrm{N}\): \(F_{s,\max}=(0.60)(735\ \mathrm{N})=441\ \mathrm{N}\). Check: \(F_N\) grew by \(735\div490=1.5\), so both friction forces grew by the same factor; maximum static friction is still greater than kinetic friction.`,
       work: [
         { type: 'math', tex: raw`F_{s,\max}=(0.60)(735\ \mathrm{N})=441\ \mathrm{N}` },
         { type: 'math', tex: raw`F_{s,\max}=\boxed{441\ \mathrm{N}}` },
