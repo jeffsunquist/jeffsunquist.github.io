@@ -1,8 +1,8 @@
-# FOR FRQ Problem Solver — Universal Rules
+# Physics FRQ Problem Solver — Universal Rules
 
-These rules govern **every** walkthrough in `solver/`, including any new FOR
-FRQs added later. They come from the walkthrough reviews and are written to
-agree with the existing course standards in `physics/standards/`
+These rules govern **every** walkthrough in `solver/`, including any new forces
+(`FOR`) or kinematics (`KIN`) FRQs added later. They come from the walkthrough
+reviews and are written to agree with the existing course standards in `physics/standards/`
 (`notation.yaml`, `formulas.yaml`, `conventions.yaml`, `rules/slides.yaml`,
 `rules/handouts.yaml`).
 
@@ -209,6 +209,13 @@ review. Section 7 maps the rules to the layer that enforces them.
   narration in the course voice. It supplies the reasoning, including the
   NET-01 path choice, sign conventions, and checks that are deliberately
   absent from the work area.
+- **BUB-03 — Do not repeat the work on the sheet.** Speech bubbles offer
+  helpful information: why an equation or path is chosen, how to read a graph,
+  what a sign or unit means, or how to judge plausibility. They never re-display
+  a full worked equation, a substituted numerical chain, or a boxed result
+  already shown in the work area. Short symbolic relations are fine only when
+  they explain a choice (for example NET-01 \(F_{net}=ma\) vs. the individual
+  force sum, the average-velocity relation, or the inverse-square relation).
 - **SIDE-01 — Side questions are bubble-only clarifications.** Labeled *Side
   question* / Clarify, they add no work, create no section, and never become a
   question part. Use them only for genuine sticking points or reasoning the
@@ -247,7 +254,7 @@ review. Section 7 maps the rules to the layer that enforces them.
   restore their view immediately. Manual wheel/touch input cancels programmatic
   scrolling. Nothing overflows horizontally.
 - **UI-04 — Grade-neutral library.** Cards show topic, points, step count,
-  side question count, and saved solved state. Walkthroughs are not labelled
+  side question count, and saved solved state. Walkthroughs are not labeled
   Grade 6 or Grade 7 and there are no grade badges, chips, or grade filters:
   every problem is available to every student. **Problem icons contain no
   arrows or arrowheads** — in physics, arrows represent vectors (force
@@ -276,8 +283,29 @@ walkthrough:
   \(G\) symbolic in stems (never restate its numeric value) — substitute its
   value only in worked solution lines with its unit
   \(\mathrm{N}\cdot\frac{\mathrm{m^2}}{\mathrm{kg^2}}\).
+- **Kinematics notation and equations.** Position is \(x\), initial position
+  \(x_0\), displacement \(\Delta x=x-x_0\), distance \(d\), elapsed time \(t\)
+  (never \(\Delta t\) or \(t_0\)), speed \(s\), velocity \(v\), initial
+  velocity \(v_0\), change in velocity \(\Delta v=v-v_0\), average velocity
+  \(\bar v=\frac{\Delta x}{t}\), and acceleration \(a=\frac{\Delta v}{t}\).
+  Use the canonical equations \(s=\frac{d}{t}\),
+  \(\Delta x=v_0t+\frac{1}{2}at^2\), \(v=v_0+at\), and
+  \(v^2=v_0^2+2a\Delta x\). State the positive direction before using signed
+  velocities, accelerations, or displacements; interpret a negative result at
+  the end as magnitude + opposite direction. In free fall, choose downward or
+  upward positive explicitly and use \(g=9.8\ \frac{\mathrm{m}}{\mathrm{s^2}}\).
+- **Kinematics graphs.** Use \(x\)-axis “Time (s)” and \(y\)-axis “Position (m)”
+  or “Velocity (\(\frac{\mathrm{m}}{\mathrm{s}}\))”. Graph axes, ticks, and grid
+  lines are plain lines: **no arrowheads** (arrows are reserved for force
+  diagrams). On a position-time graph, slope is velocity and steepness is
+  speed; on a velocity-time graph, slope is acceleration and signed area is
+  displacement. KIN graph walkthroughs use nonnegative velocity-time segments
+  only, so area adds directly as eastward displacement. Graph answers for
+  conceptual intervals are concise written lines; calculated distance or
+  displacement uses equation lines with a boxed final answer.
 - **Signs and direction.** State the positive direction before using signs.
-  Vector answers give magnitude and direction using the allowed direction
+  Scalars are described by **magnitude** only (say magnitude, never “size”);
+  vector answers give **magnitude and direction** using the allowed direction
   words (up, down, left, right, North, South, East, West). Moments use
   counterclockwise/clockwise, with counterclockwise positive and clockwise
   negative.
@@ -303,31 +331,41 @@ walkthrough:
   grade-appropriate; each part asks one direct question; all parts share the
   scenario and givens; every worked answer is checked against the approved
   source FRQ key. Walkthroughs are grounded in approved FRQ fragments in
-  `handouts_builder/content/questions/frq/FOR/`; the validator checks source
-  existence, approval, point total, and annotation not altering source facts.
+  `handouts_builder/content/questions/frq/FOR/` or
+  `handouts_builder/content/questions/frq/KIN/`; the validator resolves the
+  path from the source code prefix and checks source existence, approval, point
+  total, and annotation not altering source facts. KIN questions stay
+  middle-school appropriate: no hard negative-velocity graph segments and no
+  overly algebraic invented scenarios.
 
 ## 7. How the rules are enforced
 
 | Layer | Enforces |
 |---|---|
-| `solver/tools/validate.mjs` | ANN-01/02/04/05 (keys, raw/label/plain, no authored colors/underline, `part: null`), PART-01/03/04, PLACEHOLDER uniqueness across stem + prompts, WORK-01 (only math, concise written answers, or FBD), WORK-02 (FBD `object: true` first, arrows in later beats), WORK-04 (no leading `+`), SIDE-03 (side question must follow work in its own part and the bubble anchor must stay in the current part), STMT/source grounding, statement-figure alt/svg, no `grade` metadata, no arrows/arrowheads in problem icons (UI-04), shared notation/unit/spelling checks, engine state invariants. |
-| `solver/tools/smoke.mjs` | Every beat of all eight walkthroughs on desktop and mobile: clean unannotated start, correct annotation locations (including constraints, unknowns, rope tension, and the new force \(F_2\)), all headings visible, square FBD objects with every arrow attached and axis-aligned (all three rope tensions vertical on the object’s top edge), exact expected work-line sequence (path choice → rearrange → substitute → solve/answer → check), statement figures, bubbles sitting inside the correct part, bubble statement→work glides, smooth forward scroll sampled every frame to assert it never jumps backwards (including rapid Next and reduced motion), no overflow/clipping at 360 px and tablet widths, keyboard/drawer/finish/replay, no grade labels or grade filters, reduced motion. Also verifies NET-01 direct/indirect path reasoning and the simplified friction/gravitation/moments flows. |
+| `solver/tools/validate.mjs` | ANN-01/02/04/05 (keys, raw/label/plain, no authored colors/underline, `part: null`), PART-01/03/04, PLACEHOLDER uniqueness across stem + prompts, WORK-01 (only math, concise written answers, or FBD), WORK-02 (FBD `object: true` first, arrows in later beats), WORK-04 (no leading `+`), SIDE-03 (side question must follow work in its own part and the bubble anchor must stay in the current part), STMT/source grounding (FOR/ or KIN/ resolved by source-code prefix), statement-figure alt/svg, no `grade` metadata, no arrows/arrowheads/polygons in problem icons (UI-04), shared notation/unit/spelling checks including \(\Delta t\), \(t_0\), \(\Delta d\), and \(v_{avg}\) bans, engine state invariants. |
+| `solver/tools/smoke.mjs` | Every beat of all 14 walkthroughs on desktop and mobile: clean unannotated start, correct annotation locations (including constraints, unknowns, rope tension, the new force \(F_2\), at-rest condition, and graph unknowns), all headings visible, square FBD objects with every arrow attached and axis-aligned (all three rope tensions vertical on the object’s top edge), exact expected work-line sequence (path choice → rearrange → substitute → solve/answer → check), statement figures for the Moments beam and the two KIN graphs, bubbles sitting inside the correct part, bubble statement→work glides, smooth forward scroll sampled every frame to assert it never jumps backwards (including rapid Next and reduced motion), no overflow/clipping at 360 px and tablet widths, keyboard/drawer/finish/replay, no grade labels or grade filters, reduced motion. Also verifies NET-01 direct/indirect path reasoning and the simplified friction/gravitation/moments and six kinematics flows. |
 | Review (human/agent) | STMT-01/02 content fidelity, reasoning quality, exact wording of prompts against source FRQs, visual cleanliness (UI-01), whether a side question earns its place, and whether arrow lengths reflect relative magnitudes. |
 
 ## 8. Current walkthroughs
 
 | Problem | Source FRQ | Beats | Solving parts | Side questions |
 |---|---|---|---:|---:|
-| Lifted Crate | `FOR-R03-G6_q1_lifted_crate` | 15 | (a) FBD · (b) weight · (c) net force · (d) tension | 2 |
-| Friction from Net Force | `FOR-25_friction_from_net_force_g6` | 13 | (a) FBD · (b) find friction force (magnitude & direction) | 1 |
-| Mass, Weight & Inertia | `FOR-R03-G6_q2_mass_weight` | 9 | (a) weight · (b) mass vs. weight · (c) compare free-fall accelerations · (d) explain the bus passenger | 1 |
-| Hanging Sign | `FOR-T04-G6_q1_three_cable_sign` | 15 | (a) FBD · (b) weight · (c) tension in each rope | 1 |
-| Elevator Scale | `FOR-R02-G7_q3_elevator_scale` | 11 | (a) weight · (b) net force · (c) normal force on the elevator floor | 1 |
-| Friction Coefficients | `FOR-T01-G7_q2_friction_coefficients` | 18 | (a) static vs. kinetic · (b) normal force · (c) \(\mu_k\) · (d) \(\mu_s\) · (e) new maximum static and kinetic friction after 25 kg is added | 1 |
-| Universal Gravitation | `FOR-07_solve_mass_then_distance` | 11 | (a) smaller asteroid mass · (b) new separation by the inverse-square law | 1 |
+| Velocity-Time Graph | `KIN-R01_q6_velocity_time_graph` | 10 | (a) speeding up · (b) slowing down · (c) constant velocity · (d) acceleration from slope · (e) displacement from area | 1 |
+| Position-Time Graph | `KIN-R01_q5_position_time_graph` | 9 | (a) at rest · (b) greatest speed · (c) turnaround · (d) total distance · (e) total displacement | 1 |
+| Reaction Time & Braking Distance | `KIN-R01_q4_reaction_braking` | 10 | (a) reaction displacement · (b) braking displacement · (c) total displacement | 1 |
+| Free-Fall Drop | `KIN-R01_q3_free_fall_drop` | 8 | (a) ground velocity · (b) drop height for a target velocity | 0 |
+| Go-Kart Slowing Down | `KIN-R01_q2_gokart_motion` | 8 | (a) signed acceleration · (b) speeding up or slowing down · (c) distance with direction | 1 |
+| Three Intervals Cyclist Trip | `KIN-R01_q1_three_leg_cyclist` | 14 | (a) distance · (b) average speed · (c) displacement · (d) average velocity · (e) scalars vs. vectors | 1 |
 | Moments Balance | `FOR-T03_q3_moments_balance` | 12 | (a) net moment · (b) new \(d_2\) for balance | 1 |
+| Universal Gravitation | `FOR-07_solve_mass_then_distance` | 11 | (a) smaller asteroid mass · (b) new separation by the inverse-square law | 1 |
+| Friction Coefficients | `FOR-T01-G7_q2_friction_coefficients` | 18 | (a) static vs. kinetic · (b) normal force · (c) \(\mu_k\) · (d) \(\mu_s\) · (e) new maximum static and kinetic friction after 25 kg is added | 1 |
+| Elevator Scale | `FOR-R02-G7_q3_elevator_scale` | 11 | (a) weight · (b) net force · (c) normal force on the elevator floor | 1 |
+| Hanging Sign | `FOR-T04-G6_q1_three_cable_sign` | 15 | (a) FBD · (b) weight · (c) tension in each rope | 1 |
+| Mass, Weight & Inertia | `FOR-R03-G6_q2_mass_weight` | 9 | (a) weight · (b) mass vs. weight · (c) compare free-fall accelerations · (d) explain the bus passenger | 1 |
+| Friction from Net Force | `FOR-25_friction_from_net_force_g6` | 13 | (a) FBD · (b) find friction force (magnitude & direction) | 1 |
+| Lifted Crate | `FOR-R03-G6_q1_lifted_crate` | 15 | (a) FBD · (b) weight · (c) net force · (d) tension | 2 |
 
-All eight run through read → annotate → solve. Lifted Crate picks the direct
+All 14 run through read → annotate → solve. Lifted Crate picks the direct
 path \(F_{net}=ma\) in part (c) and then uses the individual forces
 \(F_{net}=F_T+F_g\) to isolate tension in part (d). Friction from Net Force
 picks the indirect vector sum \(F_{net}=F_{push}+F_f\) and rearranges for
@@ -349,10 +387,52 @@ part (e) are solver adaptations per review; all five parts are 1 pt so the
 total remains the source FRQ’s 5 pts.)
 Universal Gravitation rearranges before substituting and keeps \(G\) symbolic
 in the stem; part (b) uses the inverse-square relation
-\(F_1r_1^2=F_2r_2^2\) with the new force labelled \(F_2\), giving
+\(F_1r_1^2=F_2r_2^2\) with the new force labeled \(F_2\), giving
 \(r_2\approx\boxed{250\ \mathrm{m}}\). Moments Balance uses the statement beam
 figure (“A beam…”, not “A light beam”), signed moments
 \(\tau_{net}=\tau_{CCW}+\tau_{CW}\) with counterclockwise positive and
 \(\tau_{CW}=-1.0\ \mathrm{N\cdot m}\), and sets the net moment to zero for
-balance. Side questions always sit inside their own part after work begins.
-The library is grade-neutral; no walkthrough is labelled Grade 6 or Grade 7.
+balance.
+
+The six KIN walkthroughs adapt the approved old middle-school KIN test/retake
+FRQs into new grounded `KIN-R01` source fragments and stay at the same level:
+Three Intervals Cyclist Trip adds scalar distance and speed
+(\(120+75+45=240\ \mathrm{m}\), \(s=\frac{240}{60}=4.0\ \frac{\mathrm{m}}{\mathrm{s}}\))
+alongside signed vector displacement and average velocity
+(\((120)+(-75)+45=90\ \mathrm{m}\) east,
+\(\bar v=\frac{90}{60}=1.5\ \frac{\mathrm{m}}{\mathrm{s}}\) east); it
+substitutes the signed displacements directly into the sum rather than listing
+each \(\Delta x\) separately.
+Go-Kart Slowing Down starts from
+\(a=\frac{\Delta v}{t}=\frac{v-v_0}{t}\) and substitutes \(v\), \(v_0\), and
+\(t\) directly on the next line for
+\(a=-2.0\ \frac{\mathrm{m}}{\mathrm{s^2}}\) (2.0 \(\frac{\mathrm{m}}{\mathrm{s^2}}\)
+west), decides slowing because acceleration opposes velocity, and uses the
+average-velocity form \(\Delta x=\frac{v+v_0}{2}t\) to get
+\(28\ \mathrm{m}\) east. Free-Fall Drop takes downward as negative:
+\(v_0=0\), \(a=-9.8\ \frac{\mathrm{m}}{\mathrm{s^2}}\), and
+\(\Delta x=-40\ \mathrm{m}\) give
+\(v=-\sqrt{v_0^2+2a\Delta x}=-28\ \frac{\mathrm{m}}{\mathrm{s}}\), boxed as
+\(28\ \frac{\mathrm{m}}{\mathrm{s}}\) downward. Part (b) takes signed
+\(v=-40\ \frac{\mathrm{m}}{\mathrm{s}}\), rearranges
+\(\Delta x=\frac{v^2-v_0^2}{2a}\approx-81.6\ \mathrm{m}\), and boxes the
+height as \(81.6\ \mathrm{m}\); the former mass side question is removed.
+Reaction Time & Braking Distance asks for reaction displacement
+(\(\Delta x_1=v_0t=20\ \mathrm{m}\) east during the 0.80 s reaction time),
+braking displacement
+(\(\Delta x_2=\frac{v^2-v_0^2}{2a}=62.5\ \mathrm{m}\) east with
+\(a=-5.0\ \frac{\mathrm{m}}{\mathrm{s^2}}\)), and total displacement
+(\(82.5\ \mathrm{m}\) east).
+Position-Time Graph reads rest (0–2 s), steepest slope (6–9 s), and turnaround
+(6.0 s) from the statement graph, then adds segment distances for 10 m and
+computes \(\Delta x=0-2.0=-2.0\ \mathrm{m}\), boxed as 2.0 m west.
+Velocity-Time Graph reads speeding up (0–2 s), slowing down (5–7 s), and
+constant velocity (2–5 s), finds slope
+\(a=\frac{4.0-0}{2.0}=2.0\ \frac{\mathrm{m}}{\mathrm{s^2}}\) east, and uses the
+trapezoid area from 0 s to 7 s,
+\(\Delta x=\frac{1}{2}(7.0+3.0)(4.0)=20\ \mathrm{m}\) east, with the rest
+segment adding zero area. Both graph walkthroughs
+render plain-axis, arrow-free SVG figures in the statement and annotate the
+graph unknowns in the prompts. Side questions always sit inside their own part
+after work begins. The library is grade-neutral; no walkthrough is labeled
+Grade 6 or Grade 7.

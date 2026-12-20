@@ -1,4 +1,4 @@
-// FOR FRQ Problem Solver — router, step controller, bubble movement, and
+// Physics FRQ Problem Solver - router, step controller, bubble movement, and
 // interactions for the clean single-sheet walkthrough.
 
 import problems from './problems/index.js';
@@ -139,7 +139,7 @@ function showLibrary({ scrollTop = true } = {}) {
   state.els = null;
   state.completed = loadCompleted();
 
-  document.title = 'FOR FRQ Problem Solver';
+  document.title = 'Physics FRQ Problem Solver';
   app.className = 'app view-library';
   app.innerHTML = R.renderLibrary(problems, state.completed);
 
@@ -163,7 +163,7 @@ function mountWalkthrough(problem, index) {
   state.modalOpen = false;
   state.railOpen = false;
   state.lastFocusBeforeModal = null;
-  document.title = `${problem.title} — FOR FRQ Problem Solver`;
+  document.title = `${problem.title} — Physics FRQ Problem Solver`;
 
   app.className = 'app view-walkthrough';
   app.innerHTML = R.renderWalkthroughShell(problem, view);

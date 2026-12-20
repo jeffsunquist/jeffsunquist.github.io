@@ -97,7 +97,7 @@ export default {
       part: 'a',
       phase: 'solve',
       title: 'Substitute and solve for weight',
-      say: raw`Substitute \(60\ \mathrm{kg}\) and \(9.8\ \dfrac{\mathrm{m}}{\mathrm{s^2}}\): \((60)(9.8)=588\ \mathrm{N}\). Weight points toward Earth, so it is \(588\ \mathrm{N}\) downward. Check: \(\mathrm{kg}\cdot\dfrac{\mathrm{m}}{\mathrm{s^2}}\) gives newtons.`,
+      say: raw`Substitute the mass and \(g\). Weight points toward Earth, so it is \(588\ \mathrm{N}\) downward. Check: \(\mathrm{kg}\cdot\dfrac{\mathrm{m}}{\mathrm{s^2}}\) gives newtons.`,
       work: [
         { type: 'math', tex: raw`F_g=(60\ \mathrm{kg})\left(9.8\ \frac{\mathrm{m}}{\mathrm{s^2}}\right)` },
         { type: 'math', tex: raw`F_g=\boxed{588\ \mathrm{N}\ \text{downward}}` },
@@ -111,7 +111,7 @@ export default {
       part: 'b',
       phase: 'explain',
       title: 'Explain mass vs. weight',
-      say: raw`Mass is the amount of matter in an object. It is measured in kilograms and does not depend on location. Weight is the gravitational force on the object, \(F_g=mg\). It is measured in newtons and changes when \(g\) changes.`,
+      say: raw`Mass is the amount of matter in an object. It is measured in kilograms and does not depend on location. Weight is the gravitational force on the object. It is measured in newtons and changes when \(g\) changes.`,
       work: [
         { type: 'text', html: raw`Mass is the amount of matter (kg); it stays the same everywhere.` },
         { type: 'text', html: raw`Weight is the gravitational force \(F_g=mg\) (N); it depends on \(g\).` },
@@ -125,7 +125,7 @@ export default {
       part: 'c',
       phase: 'equation',
       title: 'Choose the indirect path: only gravity acts',
-      say: raw`Both balls are in free fall, so gravity is the only force on each one. Acceleration is still unknown, so use the indirect path: add the individual forces on the ball. With downward positive, the net force equals the weight: \(F_{net}=F_g\).`,
+      say: raw`Both balls are in free fall, so gravity is the only force on each one. Acceleration is still unknown, so use the indirect path: add the individual forces on the ball. With downward positive, the weight is the net force.`,
       work: [{ type: 'math', tex: raw`F_{net}=F_g` }],
     },
     {
@@ -142,7 +142,7 @@ export default {
       part: 'c',
       phase: 'solve',
       title: 'Cancel the mass and compare the accelerations',
-      say: raw`Use Newton's second law on the left and weight on the right: \(ma=mg\). Divide both sides by \(m\); the mass cancels, leaving \(a=g\) on its own line. Both balls have the same acceleration, \(9.8\ \dfrac{\mathrm{m}}{\mathrm{s^2}}\) downward.`,
+      say: raw`Use Newton's second law on the left and weight on the right. Divide both sides by the mass; the mass cancels, so both balls have the same acceleration, \(9.8\ \dfrac{\mathrm{m}}{\mathrm{s^2}}\) downward.`,
       work: [
         { type: 'math', tex: raw`ma=mg` },
         { type: 'math', tex: raw`a=g` },

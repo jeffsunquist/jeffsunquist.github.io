@@ -1,4 +1,4 @@
-/* FOR FRQ Problem Solver — prototype styles.
+/* Physics FRQ Problem Solver — prototype styles.
    Walkthrough styling follows the Slidev worked-example slides: one clean
    sheet, inline overset/underline annotations, plain line-art FBDs, boxed
    answers in the math, and one speech bubble that moves from statement to work. */
@@ -1911,6 +1911,10 @@ button {
 }
 
 @media (max-width: 380px) {
+  .view-walkthrough .topbar-problem {
+    font-size: 1.08rem;
+  }
+
   .work-line {
     font-size: 0.97rem;
   }

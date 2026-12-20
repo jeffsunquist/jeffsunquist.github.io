@@ -6,17 +6,30 @@ import elevatorScale from './elevator-scale.js';
 import frictionCoefficients from './friction-coefficients.js';
 import universalGravitation from './universal-gravitation.js';
 import momentsBalance from './moments-balance.js';
+import threeLegCyclist from './three-leg-cyclist.js';
+import gokartMotion from './gokart-motion.js';
+import freeFallDrop from './free-fall-drop.js';
+import reactionBraking from './reaction-braking.js';
+import positionTimeGraph from './position-time-graph.js';
+import velocityTimeGraph from './velocity-time-graph.js';
 
-// Order here is the order shown in the library and used for "Next problem".
+// Order here is the order shown in the library and used for "Next problem":
+// newest first (reverse chronological).
 const problems = [
-  liftedCrate,
-  frictionNetForce,
-  massWeightInertia,
-  hangingSign,
-  elevatorScale,
-  frictionCoefficients,
-  universalGravitation,
+  velocityTimeGraph,
+  positionTimeGraph,
+  reactionBraking,
+  freeFallDrop,
+  gokartMotion,
+  threeLegCyclist,
   momentsBalance,
+  universalGravitation,
+  frictionCoefficients,
+  elevatorScale,
+  hangingSign,
+  massWeightInertia,
+  frictionNetForce,
+  liftedCrate,
 ];
 
 export default problems;

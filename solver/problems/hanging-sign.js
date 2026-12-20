@@ -118,7 +118,7 @@ export default {
       part: 'a',
       phase: 'diagram',
       title: 'Draw the left tension arrow',
-      say: raw`The left rope pulls upward too. The ropes are identical and evenly spaced, so its tension is the same size: attach an equal-length arrow to the top edge on the left, pointing straight up, and label it \(F_T\).`,
+      say: raw`The left rope pulls upward too. The ropes are identical and evenly spaced, so its tension has the same magnitude: attach an equal-length arrow to the top edge on the left, pointing straight up, and label it \(F_T\).`,
       work: [
         {
           type: 'fbd',
@@ -174,7 +174,7 @@ export default {
       part: 'b',
       phase: 'solve',
       title: 'Substitute and solve for weight',
-      say: raw`Substitute \(30\ \mathrm{kg}\) and \(9.8\ \dfrac{\mathrm{m}}{\mathrm{s^2}}\): \((30)(9.8)=294\ \mathrm{N}\). Weight points downward, so it is \(294\ \mathrm{N}\) downward. Check: \(\mathrm{kg}\cdot\dfrac{\mathrm{m}}{\mathrm{s^2}}\) gives newtons.`,
+      say: raw`Substitute the mass and \(g\). Weight points downward, so it is \(294\ \mathrm{N}\) downward. Check: \(\mathrm{kg}\cdot\dfrac{\mathrm{m}}{\mathrm{s^2}}\) gives newtons.`,
       work: [
         { type: 'math', tex: raw`F_g=(30\ \mathrm{kg})\left(9.8\ \frac{\mathrm{m}}{\mathrm{s^2}}\right)` },
         { type: 'math', tex: raw`F_g=\boxed{294\ \mathrm{N}\ \text{downward}}` },
@@ -188,7 +188,7 @@ export default {
       part: 'c',
       phase: 'equation',
       title: 'Choose the direct path for net force',
-      say: raw`The sign hangs at rest, so its acceleration is zero. Mass and acceleration are both known, so take the direct path for the net force: \(F_{net}=ma=0\ \mathrm{N}\).`,
+      say: raw`The sign hangs at rest, so its acceleration is zero. Mass and acceleration are both known, so take the direct path for the net force: Newton's second law gives zero net force.`,
       work: [{ type: 'math', tex: raw`F_{net}=ma=0\ \mathrm{N}` }],
     },
     {
@@ -197,7 +197,7 @@ export default {
       part: 'c',
       phase: 'equation',
       title: 'Use the individual forces on the FBD',
-      say: raw`Now use the individual forces on the free-body diagram to find an unknown force. Three identical ropes give three equal upward tensions \(F_T\), and with upward positive the weight is \(F_g=-294\ \mathrm{N}\). So \(F_{net}=3F_T+F_g\).`,
+      say: raw`Now use the individual forces on the free-body diagram to find an unknown force. Three identical ropes give three equal upward tensions \(F_T\), and with upward positive the weight is \(F_g=-294\ \mathrm{N}\).`,
       work: [{ type: 'math', tex: raw`F_{net}=3F_T+F_g` }],
     },
     {
@@ -218,7 +218,7 @@ export default {
       part: 'c',
       phase: 'solve',
       title: 'Substitute signed values',
-      say: raw`Substitute \(F_{net}=0\ \mathrm{N}\) and \(F_g=-294\ \mathrm{N}\), keeping the negative sign in parentheses: \((0\ \mathrm{N})-(-294\ \mathrm{N})=294\ \mathrm{N}\), so the numerator is \(294\ \mathrm{N}\).`,
+      say: raw`Substitute the net force and the signed weight, keeping the negative sign in parentheses. Subtracting a negative makes the numerator positive.`,
       work: [{ type: 'math', tex: raw`F_T=\frac{(0\ \mathrm{N})-(-294\ \mathrm{N})}{3}` }],
     },
     {
@@ -227,7 +227,7 @@ export default {
       part: 'c',
       phase: 'check',
       title: 'Solve and check each tension',
-      say: raw`Divide by 3: \(F_T=98\ \mathrm{N}\) upward. Check: the three ropes pull up with \(3(98\ \mathrm{N})=294\ \mathrm{N}\), which balances the \(294\ \mathrm{N}\) weight. The net force is zero, so the sign stays at rest.`,
+      say: raw`Divide by 3 to get \(98\ \mathrm{N}\) upward for each rope. Check: the three upward tensions give a total upward force that balances the \(294\ \mathrm{N}\) weight, so the net force is zero and the sign stays at rest.`,
       work: [
         {
           type: 'math',

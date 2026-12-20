@@ -112,7 +112,7 @@ export default {
       part: 'b',
       phase: 'equation',
       title: 'Find the signed weight',
-      say: raw`The crate stays on the level floor, so the normal force balances the weight. First find the signed weight. Take upward as positive; the weight points down: \(F_g=-mg=-(50\ \mathrm{kg})\left(9.8\ \dfrac{\mathrm{m}}{\mathrm{s^2}}\right)=-490\ \mathrm{N}\).`,
+      say: raw`The crate stays on the level floor, so the normal force balances the weight. First find the signed weight. Take upward as positive; the weight points down, so it is negative.`,
       work: [
         {
           type: 'math',
@@ -135,7 +135,7 @@ export default {
       part: 'b',
       phase: 'solve',
       title: 'Substitute the signed weight for the normal force',
-      say: raw`Substitute \(F_g=-490\ \mathrm{N}\), keeping the negative sign in parentheses: \(F_N=-(-490\ \mathrm{N})=490\ \mathrm{N}\). The normal force is \(490\ \mathrm{N}\) upward. Check: it balances the \(490\ \mathrm{N}\) weight.`,
+      say: raw`Substitute the signed weight, keeping the negative sign in parentheses. The normal force is positive, so it points upward and balances the weight.`,
       work: [{ type: 'math', tex: raw`F_N=-(-490\ \mathrm{N})=\boxed{490\ \mathrm{N}\ \text{upward}}` }],
     },
 
@@ -146,7 +146,7 @@ export default {
       part: 'c',
       phase: 'equation',
       title: 'Choose the kinetic friction coefficient equation',
-      say: raw`Use the normal force from part (b): \(F_N=490\ \mathrm{N}\). The coefficient of kinetic friction is the ratio of the kinetic friction force to the normal force: \(\mu_k=\dfrac{F_k}{F_N}\).`,
+      say: raw`Use the normal force from part (b). The coefficient of kinetic friction is the ratio of the kinetic friction force to the normal force.`,
       work: [{ type: 'math', tex: raw`\mu_k=\frac{F_k}{F_N}` }],
     },
     {
@@ -155,7 +155,7 @@ export default {
       part: 'c',
       phase: 'solve',
       title: 'Substitute and solve for the kinetic coefficient',
-      say: raw`Substitute \(F_k=245\ \mathrm{N}\) and \(F_N=490\ \mathrm{N}\): \(\mu_k=\dfrac{245\ \mathrm{N}}{490\ \mathrm{N}}=0.50\). Coefficients of friction have no units. Check: \(0.50\times490\ \mathrm{N}=245\ \mathrm{N}\), matching the given kinetic friction.`,
+      say: raw`Substitute the kinetic friction force and the normal force. Coefficients of friction have no units. Check: multiplying the coefficient by the normal force returns the given kinetic friction force.`,
       work: [
         { type: 'math', tex: raw`\mu_k=\frac{245\ \mathrm{N}}{490\ \mathrm{N}}` },
         { type: 'math', tex: raw`\mu_k=\boxed{0.50}` },
@@ -169,7 +169,7 @@ export default {
       part: 'd',
       phase: 'equation',
       title: 'Choose the maximum static friction coefficient equation',
-      say: raw`The normal force is still \(F_N=490\ \mathrm{N}\). The coefficient of maximum static friction is \(\mu_s=\dfrac{F_{s,\max}}{F_N}\).`,
+      say: raw`The normal force is unchanged. The coefficient of maximum static friction is the ratio of the maximum static friction force to the normal force.`,
       work: [{ type: 'math', tex: raw`\mu_s=\frac{F_{s,\max}}{F_N}` }],
     },
     {
@@ -178,7 +178,7 @@ export default {
       part: 'd',
       phase: 'solve',
       title: 'Substitute and solve for the static coefficient',
-      say: raw`Substitute \(F_{s,\max}=294\ \mathrm{N}\) and \(F_N=490\ \mathrm{N}\): \(\mu_s=\dfrac{294\ \mathrm{N}}{490\ \mathrm{N}}=0.60\). Check: \(0.60\times490\ \mathrm{N}=294\ \mathrm{N}\), matching the given maximum static friction. Also \(\mu_s>\mu_k\), as expected.`,
+      say: raw`Substitute the maximum static friction force and the normal force. Check: multiplying the coefficient by the normal force returns the given maximum static friction force. Also, static friction should have the larger coefficient, and it does.`,
       work: [
         { type: 'math', tex: raw`\mu_s=\frac{294\ \mathrm{N}}{490\ \mathrm{N}}` },
         { type: 'math', tex: raw`\mu_s=\boxed{0.60}` },
@@ -192,7 +192,7 @@ export default {
       part: 'e',
       phase: 'equation',
       title: 'Find the signed weight for the 75 kg crate',
-      say: raw`The crate stays on the level floor, so the normal force balances the new weight. The coefficients do not change: \(\mu_k=0.50\), \(\mu_s=0.60\). With upward positive, \(F_g=-(75\ \mathrm{kg})\left(9.8\ \dfrac{\mathrm{m}}{\mathrm{s^2}}\right)=-735\ \mathrm{N}\).`,
+      say: raw`The crate stays on the level floor, so the normal force balances the new weight. The coefficients do not change. With upward positive, the weight points down, so it is negative.`,
       work: [
         {
           type: 'math',
@@ -206,7 +206,7 @@ export default {
       part: 'e',
       phase: 'equation',
       title: 'Set the normal force to balance the new weight',
-      say: raw`The normal force balances the weight, so \(F_N=-F_g\).`,
+      say: raw`The normal force balances the weight, so it has the same magnitude and points opposite the signed weight.`,
       work: [{ type: 'math', tex: raw`F_N=-F_g` }],
     },
     {
@@ -215,7 +215,7 @@ export default {
       part: 'e',
       phase: 'solve',
       title: 'Substitute the signed weight for the new normal force',
-      say: raw`Substitute \(F_g=-735\ \mathrm{N}\), keeping the negative sign in parentheses: \(F_N=-(-735\ \mathrm{N})=735\ \mathrm{N}\). The normal force is \(735\ \mathrm{N}\) upward.`,
+      say: raw`Substitute the signed weight, keeping the negative sign in parentheses. The normal force is positive, so it points upward.`,
       work: [{ type: 'math', tex: raw`F_N=-(-735\ \mathrm{N})=735\ \mathrm{N}\ \text{upward}` }],
     },
     {
@@ -232,7 +232,7 @@ export default {
       part: 'e',
       phase: 'equation',
       title: 'Choose the kinetic friction equation',
-      say: raw`Use the unchanged kinetic coefficient \(\mu_k=0.50\) and the new normal force \(F_N=735\ \mathrm{N}\): \(F_k=\mu_kF_N\).`,
+      say: raw`Use the unchanged kinetic coefficient and the new normal force.`,
       work: [{ type: 'math', tex: raw`F_k=\mu_kF_N` }],
     },
     {
@@ -241,7 +241,7 @@ export default {
       part: 'e',
       phase: 'solve',
       title: 'Calculate the new kinetic friction',
-      say: raw`Substitute \(\mu_k=0.50\) and \(F_N=735\ \mathrm{N}\): \(F_k=(0.50)(735\ \mathrm{N})=367.5\ \mathrm{N}\). Rounding once at the end gives \(368\ \mathrm{N}\).`,
+      say: raw`Substitute the kinetic coefficient and the new normal force. Round once at the end.`,
       work: [
         { type: 'math', tex: raw`F_k=(0.50)(735\ \mathrm{N})=367.5\ \mathrm{N}` },
         { type: 'math', tex: raw`F_k\approx\boxed{368\ \mathrm{N}}` },
@@ -253,7 +253,7 @@ export default {
       part: 'e',
       phase: 'equation',
       title: 'Choose the maximum static friction equation',
-      say: raw`Use the unchanged static coefficient \(\mu_s=0.60\) and the same new normal force \(F_N=735\ \mathrm{N}\): \(F_{s,\max}=\mu_sF_N\).`,
+      say: raw`Use the unchanged static coefficient and the same new normal force.`,
       work: [{ type: 'math', tex: raw`F_{s,\max}=\mu_sF_N` }],
     },
     {
@@ -262,7 +262,7 @@ export default {
       part: 'e',
       phase: 'check',
       title: 'Calculate and check the new maximum static friction',
-      say: raw`Substitute \(\mu_s=0.60\) and \(F_N=735\ \mathrm{N}\): \(F_{s,\max}=(0.60)(735\ \mathrm{N})=441\ \mathrm{N}\). Check: \(F_N\) grew by \(735\div490=1.5\), so both friction forces grew by the same factor; maximum static friction is still greater than kinetic friction.`,
+      say: raw`Substitute the static coefficient and the new normal force. Check: the normal force grew by a factor of 1.5, so both friction forces grew by the same factor; maximum static friction is still greater than kinetic friction.`,
       work: [
         { type: 'math', tex: raw`F_{s,\max}=(0.60)(735\ \mathrm{N})=441\ \mathrm{N}` },
         { type: 'math', tex: raw`F_{s,\max}=\boxed{441\ \mathrm{N}}` },

@@ -113,7 +113,7 @@ export default {
       part: 'a',
       phase: 'solve',
       title: 'Calculate the clockwise and counterclockwise moments',
-      say: raw`Left force: counterclockwise, \(\tau_{CCW}=F_1d_1=(10\ \mathrm{N})(0.30\ \mathrm{m})=3.0\ \mathrm{N\cdot m}\). Right force: clockwise, so with counterclockwise positive, \(\tau_{CW}=-(5\ \mathrm{N})(0.20\ \mathrm{m})=-1.0\ \mathrm{N\cdot m}\).`,
+      say: raw`The left force turns the beam counterclockwise, so its moment is positive. The right force turns the beam clockwise, so with counterclockwise positive its moment is negative.`,
       work: [
         { type: 'math', tex: raw`\tau_{CCW}=F_1d_1=(10\ \mathrm{N})(0.30\ \mathrm{m})=3.0\ \mathrm{N\cdot m}` },
         { type: 'math', tex: raw`\tau_{CW}=-(5\ \mathrm{N})(0.20\ \mathrm{m})=-1.0\ \mathrm{N\cdot m}` },
@@ -134,7 +134,7 @@ export default {
       part: 'a',
       phase: 'solve',
       title: 'Substitute signed moments',
-      say: raw`Substitute \(\tau_{CCW}=3.0\ \mathrm{N\cdot m}\) and \(\tau_{CW}=-1.0\ \mathrm{N\cdot m}\), keeping the negative sign in parentheses: \((3.0\ \mathrm{N\cdot m})+(-1.0\ \mathrm{N\cdot m})=2.0\ \mathrm{N\cdot m}\).`,
+      say: raw`Substitute the counterclockwise and clockwise moments, keeping the negative sign in parentheses. The signs are opposite, so the moments partially cancel.`,
       work: [
         { type: 'math', tex: raw`\tau_{net}=(3.0\ \mathrm{N\cdot m})+(-1.0\ \mathrm{N\cdot m})` },
         { type: 'math', tex: raw`\tau_{net}=2.0\ \mathrm{N\cdot m}` },
@@ -146,7 +146,7 @@ export default {
       part: 'a',
       phase: 'check',
       title: 'State and check the net moment',
-      say: raw`The net moment is \(2.0\ \mathrm{N\cdot m}\) counterclockwise. Check: the counterclockwise moment \(3.0\ \mathrm{N\cdot m}\) is larger than the clockwise moment \(1.0\ \mathrm{N\cdot m}\), and their difference is \(2.0\ \mathrm{N\cdot m}\) counterclockwise.`,
+      say: raw`The net moment is \(2.0\ \mathrm{N\cdot m}\) counterclockwise. Check: the \(3.0\ \mathrm{N\cdot m}\) counterclockwise moment is larger than the \(1.0\ \mathrm{N\cdot m}\) clockwise moment, so the net moment must point counterclockwise.`,
       work: [{ type: 'math', tex: raw`\tau_{net}=\boxed{2.0\ \mathrm{N\cdot m}\ \text{counterclockwise}}` }],
     },
 
@@ -157,7 +157,7 @@ export default {
       part: 'b',
       phase: 'equation',
       title: 'Set the net moment to zero for balance',
-      say: raw`A balanced beam has zero net moment: \(\tau_{net}=\tau_{CCW}+\tau_{CW}=0\ \mathrm{N\cdot m}\). The new \(d_2'\) is still right of the pivot, so its clockwise moment is negative and must match \(F_1d_1\): \(F_1d_1=F_2d_2'\).`,
+      say: raw`A balanced beam has zero net moment. The new \(d_2'\) is still right of the pivot, so its clockwise moment is negative and must balance the counterclockwise moment from the left force.`,
       work: [
         { type: 'math', tex: raw`\tau_{net}=\tau_{CCW}+\tau_{CW}=0\ \mathrm{N\cdot m}` },
         { type: 'math', tex: raw`F_1d_1=F_2d_2'` },
@@ -190,7 +190,7 @@ export default {
       part: 'b',
       phase: 'check',
       title: 'State and check the balanced distance',
-      say: raw`The new distance is \(0.60\ \mathrm{m}\) to the right of the pivot. Check: \(F_1d_1=(10\ \mathrm{N})(0.30\ \mathrm{m})=3.0\ \mathrm{N\cdot m}\) and \(F_2d_2'=(5\ \mathrm{N})(0.60\ \mathrm{m})=3.0\ \mathrm{N\cdot m}\); equal magnitudes and opposite signs give zero net moment.`,
+      say: raw`The new distance is \(0.60\ \mathrm{m}\) to the right of the pivot. Check: at that distance the two forces produce moments of equal magnitudes with opposite signs, giving zero net moment.`,
       work: [{ type: 'math', tex: raw`d_2'=\boxed{0.60\ \mathrm{m}}` }],
     },
   ],

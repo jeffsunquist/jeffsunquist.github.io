@@ -1,4 +1,4 @@
-// HTML + KaTeX rendering for the FOR FRQ Problem Solver.
+// HTML + KaTeX rendering for the Physics FRQ Problem Solver.
 // Walkthrough styling follows the Slidev worked-example slides: clean sheet,
 // inline overset/underline annotations, plain line-art FBDs, boxed answers in
 // the math itself, and one speech bubble that moves from statement to work.
@@ -163,9 +163,9 @@ export function renderLibrary(problems, completed = new Set()) {
     <main class="library-main">
       <section class="lib-hero" aria-labelledby="library-title">
         <div class="hero-copy">
-          <p class="eyebrow">Forces · Free-response questions</p>
-          <h1 id="library-title">FOR FRQ Problem Solver</h1>
-          <p class="lede">Click through a forces FRQ one step at a time. Every move is explained in a speech bubble, with sub-steps and side questions along the way.</p>
+          <p class="eyebrow">Forces &amp; Kinematics · Free-response questions</p>
+          <h1 id="library-title">Physics FRQ Problem Solver</h1>
+          <p class="lede">Click through a forces or kinematics FRQ one step at a time. Every move is explained in a speech bubble, with sub-steps and side questions along the way.</p>
         </div>
         <div class="method-band">
           <div class="method-band-head">
@@ -184,7 +184,7 @@ export function renderLibrary(problems, completed = new Set()) {
           </div>
         </div>
         <div class="card-grid" id="problem-grid">${grid}</div>
-        <p class="proto-note">Eight FOR walkthroughs, from free-body diagrams and Newton's laws through friction, universal gravitation, and moments.</p>
+        <p class="proto-note">${problems.length} FRQ walkthroughs across forces and kinematics: free-body diagrams, Newton's laws, friction, gravitation, moments, motion graphs, and kinematics equations.</p>
       </section>
     </main>
 

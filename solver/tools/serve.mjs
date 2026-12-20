@@ -52,7 +52,7 @@ const server = http.createServer((req, res) => {
     const rel = urlPath.replace(/^\/+/, '');
     if (!rel) {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-      res.end('<!doctype html><meta charset="utf-8"><title>Preview</title><p><a href="/solver/">Open the FOR FRQ Problem Solver</a></p>');
+      res.end('<!doctype html><meta charset="utf-8"><title>Preview</title><p><a href="/solver/">Open the Physics FRQ Problem Solver</a></p>');
       return;
     }
 
@@ -96,7 +96,7 @@ server.on('error', (error) => {
 // Windows, localhost resolves to ::1 first, so an IPv4-only listener makes
 // http://localhost:PORT unreachable in some browsers.
 server.listen({ port: PORT, host: '::' }, () => {
-  console.log(`FOR FRQ Problem Solver preview: http://localhost:${PORT}/solver/`);
+  console.log(`Physics FRQ Problem Solver preview: http://localhost:${PORT}/solver/`);
   console.log(`Fallback address:              http://127.0.0.1:${PORT}/solver/`);
   console.log('Press Ctrl+C to stop.');
 });

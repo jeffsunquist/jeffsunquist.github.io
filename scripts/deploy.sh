@@ -57,7 +57,7 @@ if [ -d sims ]; then
   cp -r sims/. dist/sims/
 fi
 
-# FOR FRQ Problem Solver (static ES-module app at /solver/, linked from the
+# Physics FRQ Problem Solver (static ES-module app at /solver/, linked from the
 # reference band on the landing page). Publish runtime files only; dev docs
 # and tools stay out of dist/.
 if [ -d solver ]; then

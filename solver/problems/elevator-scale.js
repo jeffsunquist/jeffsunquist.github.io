@@ -94,7 +94,7 @@ export default {
       part: 'a',
       phase: 'solve',
       title: 'Substitute and solve for weight',
-      say: raw`Substitute \(70\ \mathrm{kg}\) and \(9.8\ \dfrac{\mathrm{m}}{\mathrm{s^2}}\): \(F_g=(70)(9.8)=686\ \mathrm{N}\) downward, so with up positive \(F_g=-686\ \mathrm{N}\). Check: \(\mathrm{kg}\cdot\dfrac{\mathrm{m}}{\mathrm{s^2}}\) gives newtons.`,
+      say: raw`Substitute the mass and \(g\). Weight points downward, so it is \(686\ \mathrm{N}\) downward and \(-686\ \mathrm{N}\) with upward positive. Check: \(\mathrm{kg}\cdot\dfrac{\mathrm{m}}{\mathrm{s^2}}\) gives newtons.`,
       work: [
         { type: 'math', tex: raw`F_g=(70\ \mathrm{kg})\left(9.8\ \frac{\mathrm{m}}{\mathrm{s^2}}\right)` },
         { type: 'math', tex: raw`F_g=\boxed{686\ \mathrm{N}\ \text{downward}}` },
@@ -133,7 +133,7 @@ export default {
       part: 'c',
       phase: 'equation',
       title: 'Use the individual forces on the student',
-      say: raw`Part (b) gave us the net force directly. Now use the individual forces for the unknown normal force. Take upward as positive: the floor pushes up with \(F_N\), and gravity pulls down with signed weight \(F_g=-686\ \mathrm{N}\). So \(F_{net}=F_N+F_g\).`,
+      say: raw`Part (b) gave us the net force directly. Now use the individual forces for the unknown normal force. Take upward as positive: the floor pushes up with \(F_N\), and gravity pulls down with signed weight \(F_g=-686\ \mathrm{N}\).`,
       work: [{ type: 'math', tex: raw`F_{net}=F_N+F_g` }],
     },
     {
@@ -159,7 +159,7 @@ export default {
       part: 'c',
       phase: 'solve',
       title: 'Substitute signed values',
-      say: raw`Substitute \(F_{net}=84\ \mathrm{N}\) and \(F_g=-686\ \mathrm{N}\), keeping the negative sign in parentheses. Subtracting a negative is the same as adding: \(84\ \mathrm{N}+686\ \mathrm{N}\).`,
+      say: raw`Substitute the net force and the signed weight, keeping the negative sign in parentheses. Subtracting a negative is the same as adding magnitudes.`,
       work: [
         { type: 'math', tex: raw`F_N=(84\ \mathrm{N})-(-686\ \mathrm{N})` },
         { type: 'math', tex: raw`F_N=84\ \mathrm{N}+686\ \mathrm{N}` },

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Content + structure validator for the FOR FRQ Problem Solver.
+// Content + structure validator for the Physics FRQ Problem Solver.
 // Run from anywhere:  node solver/tools/validate.mjs
 
 import fs from 'node:fs';
@@ -10,7 +10,8 @@ import problems from '../problems/index.js';
 import { buildView, getProblemStats, PHASES } from '../engine.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const FRQ_DIR = path.resolve(__dirname, '../../../handouts_builder/content/questions/frq/FOR');
+const FRQ_ROOT = path.resolve(__dirname, '../../../handouts_builder/content/questions/frq');
+const SOURCE_TOPICS = new Set(['FOR', 'KIN']);
 
 const errors = [];
 const warnings = [];
@@ -27,7 +28,7 @@ const VALID_KINDS = new Set(['annotate', 'step', 'sub', 'side']);
 // A question part prompt has to ask something. This rules out problem-solving
 // procedure labels such as "Annotate the problem." or "Equation, plug in,
 // solve, and check." while allowing normal task verbs and question words.
-const QUESTION_START_RE = /^(?:draw|find|calculate|determine|explain|describe|compare|choose|sketch|label|identify|what|why|how|which|show|state|rank|predict|justify|use|write|solve|a|an|the|if|suppose|consider)\b/i;
+const QUESTION_START_RE = /^(?:draw|find|calculate|determine|explain|describe|compare|choose|sketch|label|identify|what|why|how|which|when|where|show|state|rank|predict|justify|use|write|solve|during|at|after|before|between|for|from|over|a|an|the|if|suppose|consider)\b/i;
 const VALID_FBD_DIRS = new Set(['up', 'down', 'left', 'right']);
 const VALID_WORK_TYPES = new Set(['math', 'text', 'fbd']);
 const MATH_RE = /\\\(([\s\S]*?)\\\)|\\\[([\s\S]*?)\\\]/g;
@@ -120,6 +121,11 @@ function lintTex(problemId, where, tex, { allowBox = false, allowCheck = false, 
   if (tex.includes('/')) {
     fail(problemId, `${where}: slash inside math; use \\frac{...}{...} (${tex.trim().slice(0, 56)})`);
   }
+  if (/\\Delta\s*t\b/.test(tex)) fail(problemId, `${where}: use t for elapsed time, not \\Delta t`);
+  if (/(?:^|[^A-Za-z])t_0\b|t_\{0\}/.test(tex)) fail(problemId, `${where}: use t for elapsed time, not t_0`);
+  if (/\\Delta\s*d\b/.test(tex)) fail(problemId, `${where}: displacement is \\Delta x; d is distance`);
+  const avgVelocity = tex.match(/v_\{?(?:avg|ave|average)\}?/);
+  if (avgVelocity) fail(problemId, `${where}: average velocity is \\bar v, not ${avgVelocity[0]}`);
   if (/9\.81|9\.80665/.test(tex)) fail(problemId, `${where}: use g = 9.8, not ${tex.match(/9\.8\d+/)?.[0]}`);
   if (/\bW\s*=\s*mg/.test(tex)) fail(problemId, `${where}: weight is F_g = mg, not W = mg`);
   if (/(?:^|[=(,;])\s*\+\s*\d/.test(tex)) {
@@ -139,7 +145,12 @@ function checkSource(problem, problemId) {
     fail(problemId, 'source.ref is missing');
     return;
   }
-  const file = path.join(FRQ_DIR, `${source.ref}.tex`);
+  const topic = String(source.code || source.ref || '').split('-')[0];
+  if (!SOURCE_TOPICS.has(topic)) {
+    fail(problemId, `source code "${source.code}" must start with a supported topic (${[...SOURCE_TOPICS].join(', ')})`);
+    return;
+  }
+  const file = path.join(FRQ_ROOT, topic, `${source.ref}.tex`);
   if (!fs.existsSync(file)) {
     fail(problemId, `source FRQ file not found: ${file}`);
     return;
@@ -475,8 +486,8 @@ for (const problem of problems) {
   validateProblem(problem);
 }
 
-console.log('FOR FRQ Problem Solver — content check');
-console.log('---------------------------------------');
+console.log('Physics FRQ Problem Solver — content check');
+console.log('-------------------------------------------');
 for (const problem of problems) {
   const stats = getProblemStats(problem);
   const fbdCount = new Set(problem.steps.flatMap((b) => (b.work || []).filter((w) => w.type === 'fbd').map((w) => w.id))).size;

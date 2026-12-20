@@ -26,15 +26,27 @@ const ELEVATOR = problems.find((p) => p.id === 'elevator-scale');
 const COEFF = problems.find((p) => p.id === 'friction-coefficients');
 const GRAV = problems.find((p) => p.id === 'universal-gravitation');
 const MOMENTS = problems.find((p) => p.id === 'moments-balance');
+const CYCLIST = problems.find((p) => p.id === 'three-leg-cyclist');
+const GOKART = problems.find((p) => p.id === 'gokart-motion');
+const FREEFALL = problems.find((p) => p.id === 'free-fall-drop');
+const REACTION = problems.find((p) => p.id === 'reaction-braking');
+const POSGRAPH = problems.find((p) => p.id === 'position-time-graph');
+const VELGRAPH = problems.find((p) => p.id === 'velocity-time-graph');
 const EXPECTED_LIBRARY_ORDER = [
-  'lifted-crate',
-  'friction-net-force',
-  'mass-weight-inertia',
-  'hanging-sign',
-  'elevator-scale',
-  'friction-coefficients',
-  'universal-gravitation',
+  'velocity-time-graph',
+  'position-time-graph',
+  'reaction-braking',
+  'free-fall-drop',
+  'gokart-motion',
+  'three-leg-cyclist',
   'moments-balance',
+  'universal-gravitation',
+  'friction-coefficients',
+  'elevator-scale',
+  'hanging-sign',
+  'mass-weight-inertia',
+  'friction-net-force',
+  'lifted-crate',
 ];
 
 const sideWord = (problem) => {
@@ -446,7 +458,7 @@ async function verifyStep(page, problem, index, label, { mobile = false, shotNam
   const wantedNewArrows = animatedBeat ? exp.newFbdArrows : 0;
   check(info.totalNewFbdArrows === wantedNewArrows, `${where}: new FBD arrows this beat ${info.totalNewFbdArrows}, expected ${wantedNewArrows}`);
   check(info.fboxCount === exp.fboxCount, `${where}: boxed answers ${info.fboxCount}, expected ${exp.fboxCount}`);
-  check(info.title.includes(problem.title) && info.title.includes('FOR FRQ Problem Solver'), `${where}: document title is "${info.title}"`);
+  check(info.title.includes(problem.title) && info.title.includes('Physics FRQ Problem Solver'), `${where}: document title is "${info.title}"`);
 
   if (shotName) {
     await page.waitForTimeout(700);
@@ -725,6 +737,8 @@ async function desktopPass(browser, base) {
   const finishText = await page.locator('#finish-desc').innerText();
   check(finishText.includes('15 steps') && finishText.includes('2 side questions'), `lifted finish text wrong: "${finishText}"`);
   check((await page.locator('#finish-title').innerText()).includes('Lifted Crate — solved!'), 'lifted finish heading wrong');
+  const liftedPrimary = await page.locator('.finish-actions .btn-primary').innerText();
+  check(/Back to all problems/i.test(liftedPrimary), `lifted finish: last problem primary action should return to all problems, got "${liftedPrimary}"`);
   check(await page.evaluate(() => (JSON.parse(localStorage.getItem('solver:completed:v1') || '[]')).includes('lifted-crate')), 'lifted finish: completion not stored');
   check((await page.evaluate(() => document.activeElement?.classList.contains('finish-card'))) === true, 'lifted finish: focus should land on dialog');
   await shot(page, 'desktop-lifted-finish.png');
@@ -925,9 +939,8 @@ async function desktopPass(browser, base) {
             /weight on the right/i.test(now.bubbleVisibleText) &&
             /divide both sides/i.test(now.bubbleVisibleText) &&
             /mass cancels/i.test(now.bubbleVisibleText) &&
-            /its own line/i.test(now.bubbleVisibleText) &&
             /same acceleration/i.test(now.bubbleVisibleText),
-          `mass step 8: bubble should go from ma = mg to a = g and compare accelerations (${now.bubbleVisibleText})`,
+          `mass step 8: bubble should explain Newton's second law and the mass cancellation (${now.bubbleVisibleText})`,
         );
       }
       if (i === 8) {
@@ -1094,11 +1107,11 @@ async function desktopPass(browser, base) {
   check((await page.locator('#finish-title').innerText()).includes('Hanging Sign — solved!'), 'sign finish heading wrong');
   await shot(page, 'desktop-sign-finish.png');
   const signPrimary = await page.locator('.finish-actions .btn-primary').innerText();
-  check(/Next: Elevator Scale/i.test(signPrimary), `sign finish: primary action should lead to Elevator Scale, got "${signPrimary}"`);
+  check(/Next: Mass, Weight & Inertia/i.test(signPrimary), `sign finish: primary action should lead to Mass, Weight & Inertia, got "${signPrimary}"`);
   await page.locator('.finish-actions a[href="#/"]').click();
   await page.waitForSelector('.library-view');
   const fourSolved = await page.evaluate(() => JSON.parse(localStorage.getItem('solver:completed:v1') || '[]'));
-  for (const id of EXPECTED_LIBRARY_ORDER.slice(0, 4)) {
+  for (const id of ['lifted-crate', 'friction-net-force', 'mass-weight-inertia', 'hanging-sign']) {
     check(fourSolved.includes(id), `completed storage missing ${id}: ${JSON.stringify(fourSolved)}`);
     const cls = await page.locator(`[data-problem-id="${id}"]`).getAttribute('class');
     check(cls.includes('is-done'), `library after first four finishes: ${id} card should be solved`);
@@ -1107,6 +1120,7 @@ async function desktopPass(browser, base) {
 
   // --- New problems: desktop detailed walkthroughs ---------------------------
   await desktopNewProblems(page, base);
+  await desktopKinProblems(page);
 
   await context.close();
   return errors;
@@ -1512,14 +1526,404 @@ async function desktopNewProblems(page, base) {
   });
   check(momentRun.flipCount >= 5, `desktop moments: expected at least 5 bubble relocations, got ${momentRun.flipCount}`);
   await finishAndReturnToLibrary(page, { steps: 12, side: '1 side question', title: 'Moments Balance', shotName: 'desktop-moments-finish.png' });
+}
+
+// ---------------------------------------------------------------------------
+// Desktop detailed checks for the six kinematics problems
+// ---------------------------------------------------------------------------
+
+async function desktopKinProblems(page) {
+  // --- Three Intervals Cyclist Trip
+  await page.locator('[data-problem-id="three-leg-cyclist"]').click();
+  await waitForProblem(page, 'three-leg-cyclist');
+  const cyclistShots = {
+    0: 'desktop-cyclist-01-read.png',
+    1: 'desktop-cyclist-02-annotate.png',
+    3: 'desktop-cyclist-04-distance.png',
+    7: 'desktop-cyclist-08-average-speed.png',
+    9: 'desktop-cyclist-10-displacement.png',
+    10: 'desktop-cyclist-11-side-question.png',
+    12: 'desktop-cyclist-13-average-velocity.png',
+    13: 'desktop-cyclist-14-explain.png',
+  };
+  const cyclistRun = await walkForward(page, CYCLIST, {
+    label: 'desktop',
+    shots: cyclistShots,
+    after: async (p, i) => {
+      const now = await inspect(p);
+      const part = (id) => now.sections.find((s) => s.part === id);
+      if (i === 0) {
+        check(now.bubbleContext === 'statement' && now.annotated.length === 0 && now.totalAnnot === 6 && now.sections.length === 5, 'cyclist step 1: clean start with five sections and six annotations expected');
+        const prompts = now.sections.map((s) => s.promptText);
+        check(
+          prompts[0] === "Find the cyclist's total distance traveled." &&
+            prompts[1] === "Find the cyclist's average speed for the whole trip." &&
+            prompts[2] === "Find the cyclist's total displacement. Give the magnitude and direction." &&
+            prompts[3] === "Find the cyclist's average velocity for the whole trip. Give the magnitude and direction." &&
+            prompts[4] === "Explain the difference between adding scalars and adding vectors. Use the cyclist's trip as an example.",
+          `cyclist step 1: prompts wrong (${prompts.join(' | ')})`,
+        );
+        check(/120\s*m[\s\S]*15\s*s[\s\S]*75\s*m[\s\S]*west[\s\S]*45\s*m/i.test(now.statementVisibleText), `cyclist step 1: statement wrong (${now.statementVisibleText})`);
+      }
+      if (i === 1) {
+        check(now.bubbleContext === 'statement' && now.annotated.join(',') === 'd1,t1,d2,t2,d3,t3' && now.annotatedInPrompts.length === 0, `cyclist step 2: annotation order/location wrong (${JSON.stringify(now.annotated)})`);
+        check(now.sections.every((s) => s.lines === 0 && s.texts === 0), 'cyclist step 2: annotating must not add work');
+        check(/East is positive and west is negative\./.test(now.bubbleVisibleText), `cyclist step 2: sign convention wording wrong (${now.bubbleVisibleText})`);
+      }
+      if (i === 2) {
+        check(part('a')?.lines === 1 && part('a').lineSources[0] === 'd=d_1+d_2+d_3', 'cyclist step 3: distance equation wrong');
+        check(/add all three/i.test(now.bubbleVisibleText), `cyclist step 3: distance wording wrong (${now.bubbleVisibleText})`);
+      }
+      if (i === 3) {
+        const a = part('a');
+        check(a?.lines === 3 && a.lineSources[1] === 'd=120\\ \\mathrm{m}+75\\ \\mathrm{m}+45\\ \\mathrm{m}' && a.lineSources[2] === 'd=\\boxed{240\\ \\mathrm{m}}' && now.fboxCount === 1, `cyclist step 4: distance answer wrong (${JSON.stringify(a?.lineSources)})`);
+      }
+      if (i === 4) check(part('b')?.lines === 1 && part('b').lineSources[0] === 't=t_1+t_2+t_3', 'cyclist step 5: total-time equation wrong');
+      if (i === 5) check(part('b')?.lines === 2 && part('b').lineSources[1] === 't=15\\ \\mathrm{s}+25\\ \\mathrm{s}+20\\ \\mathrm{s}=60\\ \\mathrm{s}', 'cyclist step 6: total time substitution wrong');
+      if (i === 6) {
+        check(part('b')?.lines === 3 && part('b').lineSources[2] === 's=\\frac{d}{t}', 'cyclist step 7: average speed equation wrong');
+        check(/Average speed is total distance divided by total time/.test(now.bubbleVisibleText) && !/already solved/i.test(now.bubbleVisibleText), `cyclist step 7: average speed wording wrong (${now.bubbleVisibleText})`);
+      }
+      if (i === 7) {
+        const b = part('b');
+        check(b?.lines === 5 && b.lineSources[3] === 's=\\frac{240\\ \\mathrm{m}}{60\\ \\mathrm{s}}' && b.lineSources[4] === 's=\\boxed{4.0\\ \\frac{\\mathrm{m}}{\\mathrm{s}}}' && now.fboxCount === 2, `cyclist step 8: average speed solve wrong (${JSON.stringify(b?.lineSources)})`);
+      }
+      if (i === 8) {
+        check(part('c')?.lines === 1 && part('c').lineSources[0] === '\\Delta x=\\Delta x_1+\\Delta x_2+\\Delta x_3', 'cyclist step 9: displacement sum equation wrong');
+        check(/East is positive and west is negative/.test(now.bubbleVisibleText) && /Add all three displacements/.test(now.bubbleVisibleText), `cyclist step 9: displacement sum wording wrong (${now.bubbleVisibleText})`);
+      }
+      if (i === 9) {
+        const c = part('c');
+        check(c?.lines === 3 && c.lineSources[1] === '\\Delta x=(120\\ \\mathrm{m})+(-75\\ \\mathrm{m})+(45\\ \\mathrm{m})=90\\ \\mathrm{m}' && c.lineSources[2] === '\\Delta x=\\boxed{90\\ \\mathrm{m}\\ \\text{east}}' && now.fboxCount === 3, `cyclist step 10: displacement answer wrong (${JSON.stringify(c?.lineSources)})`);
+        check(/Write each displacement with its sign before adding/.test(now.bubbleVisibleText), `cyclist step 10: signed substitution wording wrong (${now.bubbleVisibleText})`);
+      }
+      if (i === 10) {
+        const c = part('c');
+        check(now.bubbleSide && now.bubbleSectionPart === 'c' && c?.lines === 3 && now.fboxCount === 3, 'cyclist step 11: side question should sit inside part (c) and add no work');
+        check(/Distance is always positive/i.test(now.bubbleVisibleText) && /larger than total displacement/i.test(now.bubbleVisibleText), `cyclist step 11: side question should contrast distance and displacement (${now.bubbleVisibleText})`);
+      }
+      if (i === 11) check(part('d')?.lines === 1 && part('d').lineSources[0] === '\\bar v=\\frac{\\Delta x}{t}', 'cyclist step 12: average velocity equation wrong');
+      if (i === 12) {
+        const d = part('d');
+        check(d?.lines === 3 && d.lineSources[1] === '\\bar v=\\frac{90\\ \\mathrm{m}}{60\\ \\mathrm{s}}' && d.lineSources[2] === '\\bar v=\\boxed{1.5\\ \\frac{\\mathrm{m}}{\\mathrm{s}}\\ \\text{east}}' && now.fboxCount === 4, `cyclist step 13: average velocity answer wrong (${JSON.stringify(d?.lineSources)})`);
+      }
+      if (i === 13) {
+        const e = part('e');
+        check(e?.lines === 0 && e?.texts === 2 && e.textSources.some((t) => /Scalars add by magnitude only/.test(t)) && e.textSources.some((t) => /Vectors add signed displacements/.test(t)), `cyclist final: scalar/vector explanation lines wrong (${JSON.stringify(e?.textSources)})`);
+        check(now.totalLines === 14 && now.fboxCount === 4, `cyclist final: expected 14 math lines and 4 boxes, got ${now.totalLines}/${now.fboxCount}`);
+        check(/Distances are scalars/i.test(now.bubbleVisibleText) && /Displacements are vectors/i.test(now.bubbleVisibleText), `cyclist final: bubble should explain scalar vs vector addition (${now.bubbleVisibleText})`);
+      }
+    },
+  });
+  check(cyclistRun.flipCount >= 7, `desktop cyclist: expected at least 7 bubble relocations, got ${cyclistRun.flipCount}`);
+  await finishAndReturnToLibrary(page, { steps: 14, side: '1 side question', title: 'Three Intervals Cyclist Trip', shotName: 'desktop-cyclist-finish.png' });
+
+  // --- Go-Kart Slowing Down
+  await page.locator('[data-problem-id="gokart-motion"]').click();
+  await waitForProblem(page, 'gokart-motion');
+  const gokartShots = {
+    0: 'desktop-gokart-01-read.png',
+    1: 'desktop-gokart-02-annotate.png',
+    3: 'desktop-gokart-04-acceleration.png',
+    4: 'desktop-gokart-05-slow-down.png',
+    5: 'desktop-gokart-06-side-question.png',
+    7: 'desktop-gokart-08-distance.png',
+  };
+  const gokartRun = await walkForward(page, GOKART, {
+    label: 'desktop',
+    shots: gokartShots,
+    after: async (p, i) => {
+      const now = await inspect(p);
+      const part = (id) => now.sections.find((s) => s.part === id);
+      if (i === 0) {
+        check(now.bubbleContext === 'statement' && now.annotated.length === 0 && now.totalAnnot === 3 && now.sections.length === 3, 'gokart step 1: clean start with three sections expected');
+        check(now.sections[0].promptText === "Determine the go-kart's acceleration. Give its magnitude and direction." && now.sections[1].promptText === 'State whether the go-kart is speeding up or slowing down.' && now.sections[2].promptText === 'Determine how far the go-kart travels in this time, and state the direction.', `gokart step 1: prompts wrong (${now.sections.map((s) => s.promptText).join(' | ')})`);
+      }
+      if (i === 1) check(now.bubbleContext === 'statement' && now.annotated.join(',') === 'v0,v,t' && now.annotatedInPrompts.length === 0, `gokart step 2: annotations wrong (${JSON.stringify(now.annotated)})`);
+      if (i === 2) {
+        check(part('a')?.lines === 1 && part('a').lineSources[0] === 'a=\\frac{\\Delta v}{t}=\\frac{v-v_0}{t}', 'gokart step 3: acceleration equation wrong');
+      }
+      if (i === 3) {
+        const a = part('a');
+        check(
+          a?.lines === 3 &&
+            a.lineSources[1] === 'a=\\frac{\\left(3.0\\ \\frac{\\mathrm{m}}{\\mathrm{s}}\\right)-\\left(11\\ \\frac{\\mathrm{m}}{\\mathrm{s}}\\right)}{4.0\\ \\mathrm{s}}=-2.0\\ \\frac{\\mathrm{m}}{\\mathrm{s^2}}' &&
+            a.lineSources[2] === 'a=\\boxed{2.0\\ \\frac{\\mathrm{m}}{\\mathrm{s^2}}\\ \\text{west}}' &&
+            !a.lineSources.some((line) => line.startsWith('\\Delta v=')) &&
+            now.fboxCount === 1,
+          `gokart step 4: acceleration answer wrong (${JSON.stringify(a?.lineSources)})`,
+        );
+      }
+      if (i === 4) {
+        const b = part('b');
+        check(b?.lines === 0 && b?.texts === 1 && /slows down/i.test(b.textSources[0]) && /opposite/i.test(b.textSources[0]), 'gokart step 5: slowing-down explanation missing');
+      }
+      if (i === 5) {
+        const b = part('b');
+        check(now.bubbleSide && now.bubbleSectionPart === 'b' && b?.texts === 1, 'gokart step 6: side question should sit inside part (b) and add no work');
+        check(/negative acceleration/i.test(now.bubbleVisibleText) && /opposite its velocity/i.test(now.bubbleVisibleText), `gokart step 6: side question should explain negative acceleration (${now.bubbleVisibleText})`);
+        check(!/^No\.\s/.test(now.bubbleVisibleText.trim()), `gokart step 6: side question should not start with "No." (${now.bubbleVisibleText})`);
+      }
+      if (i === 6) {
+        const c = part('c');
+        check(c?.lines === 1 && c.lineSources[0] === '\\Delta x=\\frac{v+v_0}{2}t' && now.fboxCount === 1, `gokart step 7: average-velocity equation wrong (${c?.lineSources[0]})`);
+      }
+      if (i === 7) {
+        const c = part('c');
+        check(c?.lines === 4 && c.lineSources[1] === '\\Delta x=\\frac{\\left(3.0\\ \\frac{\\mathrm{m}}{\\mathrm{s}}\\right)+\\left(11\\ \\frac{\\mathrm{m}}{\\mathrm{s}}\\right)}{2}(4.0\\ \\mathrm{s})' && c.lineSources[2] === '\\Delta x=(7.0\\ \\frac{\\mathrm{m}}{\\mathrm{s}})(4.0\\ \\mathrm{s})=28\\ \\mathrm{m}' && c.lineSources[3] === '\\Delta x=\\boxed{28\\ \\mathrm{m}\\ \\text{east}}', `gokart final: distance solution wrong (${JSON.stringify(c?.lineSources)})`);
+        check(now.totalLines === 7 && now.fboxCount === 2, `gokart final: expected 7 math lines and 2 boxes, got ${now.totalLines}/${now.fboxCount}`);
+      }
+    },
+  });
+  check(gokartRun.flipCount >= 4, `desktop gokart: expected at least 4 bubble relocations, got ${gokartRun.flipCount}`);
+  await finishAndReturnToLibrary(page, { steps: 8, side: '1 side question', title: 'Go-Kart Slowing Down', shotName: 'desktop-gokart-finish.png' });
+
+  // --- Free-Fall Drop
+  await page.locator('[data-problem-id="free-fall-drop"]').click();
+  await waitForProblem(page, 'free-fall-drop');
+  const freefallShots = {
+    0: 'desktop-freefall-01-read.png',
+    1: 'desktop-freefall-02-annotate.png',
+    4: 'desktop-freefall-05-ground-speed.png',
+    6: 'desktop-freefall-07-rearrange.png',
+    7: 'desktop-freefall-08-height.png',
+  };
+  const freefallRun = await walkForward(page, FREEFALL, {
+    label: 'desktop',
+    shots: freefallShots,
+    after: async (p, i) => {
+      const now = await inspect(p);
+      const part = (id) => now.sections.find((s) => s.part === id);
+      if (i === 0) {
+        check(now.bubbleContext === 'statement' && now.annotated.length === 0 && now.totalAnnot === 4 && now.sections.length === 2, 'freefall step 1: clean start with two sections expected');
+        check(/An object is\s*released from rest\s*at a height of\s*40\s*m/i.test(now.statementVisibleText), `freefall step 1: statement text wrong (${now.statementVisibleText})`);
+        check(/take downward as negative/i.test(now.statementVisibleText), `freefall step 1: downward-negative convention missing (${now.statementVisibleText})`);
+        check(/^Use\s+v/.test(now.sections[0].promptText) && /calculate the object's velocity just before it hits the ground\. Give its direction\.$/.test(now.sections[0].promptText), `freefall step 1: part (a) prompt wrong (${now.sections[0].promptText})`);
+        check(/^Calculate the height from which the object should be dropped to hit the ground at/i.test(now.sections[1].promptText), `freefall step 1: part (b) prompt wrong (${now.sections[1].promptText})`);
+      }
+      if (i === 1) {
+        check(now.bubbleContext === 'statement' && now.annotated.join(',') === 'rest,height,g,vgoal', `freefall step 2: annotations wrong (${JSON.stringify(now.annotated)})`);
+        check(now.annotatedInStatement.join(',') === 'rest,height,g' && now.annotatedInPrompts.join(',') === 'vgoal', `freefall step 2: annotation locations wrong (${now.annotatedInStatement} / ${now.annotatedInPrompts})`);
+        check(now.annotationSourceByKey.rest === '\\overset{v_0=0}{\\underline{\\text{released from rest}}}', `freefall step 2: rest annotation wrong (${now.annotationSourceByKey.rest})`);
+        check(now.annotationSourceByKey.height === '\\overset{\\Delta x}{\\underline{40\\ \\mathrm{m}}}', `freefall step 2: height annotation wrong (${now.annotationSourceByKey.height})`);
+        check(/Downward is negative\./.test(now.bubbleVisibleText), `freefall step 2: downward-negative wording missing (${now.bubbleVisibleText})`);
+      }
+      if (i === 2) check(part('a')?.lines === 1 && part('a').lineSources[0] === 'v^2=v_0^2+2a\\Delta x', 'freefall step 3: velocity-squared equation wrong');
+      if (i === 3) check(part('a')?.lines === 2 && part('a').lineSources[1] === 'v=-\\sqrt{v_0^2+2a\\Delta x}', 'freefall step 4: negative-square-root rearrangement wrong');
+      if (i === 4) {
+        const a = part('a');
+        check(a?.lines === 5 && a.lineSources[2] === 'v^2=0+2\\left(-9.8\\ \\frac{\\mathrm{m}}{\\mathrm{s^2}}\\right)(-40\\ \\mathrm{m})=784\\ \\frac{\\mathrm{m^2}}{\\mathrm{s^2}}' && a.lineSources[3] === 'v=-\\sqrt{784\\ \\frac{\\mathrm{m^2}}{\\mathrm{s^2}}}=-28\\ \\frac{\\mathrm{m}}{\\mathrm{s}}' && a.lineSources[4] === 'v=\\boxed{28\\ \\frac{\\mathrm{m}}{\\mathrm{s}}\\ \\text{downward}}' && now.fboxCount === 1, `freefall step 5: ground velocity solution wrong (${JSON.stringify(a?.lineSources)})`);
+      }
+      if (i === 5) check(part('b')?.lines === 1 && part('b').lineSources[0] === 'v^2=v_0^2+2a\\Delta x', 'freefall step 6: part (b) equation wrong');
+      if (i === 6) check(part('b')?.lines === 2 && part('b').lineSources[1] === '\\Delta x=\\frac{v^2-v_0^2}{2a}', 'freefall step 7: rearrange for height wrong');
+      if (i === 7) {
+        const b = part('b');
+        check(b?.lines === 5 && b.lineSources[2] === '\\Delta x=\\frac{\\left(-40\\ \\frac{\\mathrm{m}}{\\mathrm{s}}\\right)^2-0}{2\\left(-9.8\\ \\frac{\\mathrm{m}}{\\mathrm{s^2}}\\right)}' && b.lineSources[3] === '\\Delta x=\\frac{1600\\ \\frac{\\mathrm{m^2}}{\\mathrm{s^2}}}{-19.6\\ \\frac{\\mathrm{m}}{\\mathrm{s^2}}}\\approx-81.6\\ \\mathrm{m}' && b.lineSources[4] === '\\text{height}=\\boxed{81.6\\ \\mathrm{m}}', `freefall final: height solution wrong (${JSON.stringify(b?.lineSources)})`);
+        check(now.totalLines === 10 && now.fboxCount === 2, `freefall final: expected 10 math lines and 2 boxes, got ${now.totalLines}/${now.fboxCount}`);
+      }
+    },
+  });
+  check(freefallRun.flipCount >= 4, `desktop freefall: expected at least 4 bubble relocations, got ${freefallRun.flipCount}`);
+  await finishAndReturnToLibrary(page, { steps: 8, side: '', title: 'Free-Fall Drop', shotName: 'desktop-freefall-finish.png' });
+
+  // --- Reaction Time & Braking Distance
+  await page.locator('[data-problem-id="reaction-braking"]').click();
+  await waitForProblem(page, 'reaction-braking');
+  const reactionShots = {
+    0: 'desktop-reaction-01-read.png',
+    1: 'desktop-reaction-02-annotate.png',
+    3: 'desktop-reaction-04-reaction-distance.png',
+    6: 'desktop-reaction-07-braking-distance.png',
+    7: 'desktop-reaction-08-side-question.png',
+    9: 'desktop-reaction-10-total-distance.png',
+  };
+  const reactionRun = await walkForward(page, REACTION, {
+    label: 'desktop',
+    shots: reactionShots,
+    after: async (p, i) => {
+      const now = await inspect(p);
+      const part = (id) => now.sections.find((s) => s.part === id);
+      if (i === 0) {
+        check(now.bubbleContext === 'statement' && now.annotated.length === 0 && now.totalAnnot === 3 && now.sections.length === 3, 'reaction step 1: clean start with three sections expected');
+        check(now.sections[0].promptText === 'Calculate the displacement of the car during the reaction time.' && now.sections[1].promptText === 'Calculate the displacement while the brakes are applied.' && now.sections[2].promptText === "Calculate the car's total displacement from seeing the hazard to stopping.", `reaction step 1: prompts wrong (${now.sections.map((s) => s.promptText).join(' | ')})`);
+      }
+      if (i === 1) check(now.bubbleContext === 'statement' && now.annotated.join(',') === 'v0,t,a' && now.annotatedInPrompts.length === 0, `reaction step 2: annotations wrong (${JSON.stringify(now.annotated)})`);
+      if (i === 2) check(part('a')?.lines === 1 && part('a').lineSources[0] === '\\Delta x_1=v_0t', 'reaction step 3: reaction-distance equation wrong');
+      if (i === 3) {
+        const a = part('a');
+        check(a?.lines === 3 && a.lineSources[1] === '\\Delta x_1=\\left(25\\ \\frac{\\mathrm{m}}{\\mathrm{s}}\\right)(0.80\\ \\mathrm{s})' && a.lineSources[2] === '\\Delta x_1=\\boxed{20\\ \\mathrm{m}\\ \\text{east}}' && now.fboxCount === 1, `reaction step 4: reaction distance wrong (${JSON.stringify(a?.lineSources)})`);
+      }
+      if (i === 4) check(part('b')?.lines === 1 && part('b').lineSources[0] === 'v^2=v_0^2+2a\\Delta x_2', 'reaction step 5: braking equation wrong');
+      if (i === 5) check(part('b')?.lines === 3 && part('b').lineSources[1] === '2a\\Delta x_2=v^2-v_0^2' && part('b').lineSources[2] === '\\Delta x_2=\\frac{v^2-v_0^2}{2a}', 'reaction step 6: rearrange for braking distance wrong');
+      if (i === 6) {
+        const b = part('b');
+        check(b?.lines === 6 && b.lineSources[3] === '\\Delta x_2=\\frac{0-\\left(25\\ \\frac{\\mathrm{m}}{\\mathrm{s}}\\right)^2}{2\\left(-5.0\\ \\frac{\\mathrm{m}}{\\mathrm{s^2}}\\right)}' && b.lineSources[4] === '\\Delta x_2=\\frac{-625\\ \\frac{\\mathrm{m^2}}{\\mathrm{s^2}}}{-10.0\\ \\frac{\\mathrm{m}}{\\mathrm{s^2}}}=62.5\\ \\mathrm{m}' && b.lineSources[5] === '\\Delta x_2=\\boxed{62.5\\ \\mathrm{m}\\ \\text{east}}' && now.fboxCount === 2, `reaction step 7: braking distance wrong (${JSON.stringify(b?.lineSources)})`);
+      }
+      if (i === 7) {
+        const b = part('b');
+        check(now.bubbleSide && now.bubbleSectionPart === 'b' && b?.lines === 6, 'reaction step 8: side question should sit inside part (b) and add no work');
+        check(/constant-velocity equation/i.test(now.bubbleVisibleText) && /constant-acceleration equation/i.test(now.bubbleVisibleText), `reaction step 8: side question should distinguish the equations (${now.bubbleVisibleText})`);
+      }
+      if (i === 8) check(part('c')?.lines === 1 && part('c').lineSources[0] === '\\Delta x=\\Delta x_1+\\Delta x_2', 'reaction step 9: total distance equation wrong');
+      if (i === 9) {
+        const c = part('c');
+        check(c?.lines === 3 && c.lineSources[1] === '\\Delta x=20\\ \\mathrm{m}+62.5\\ \\mathrm{m}=82.5\\ \\mathrm{m}' && c.lineSources[2] === '\\Delta x=\\boxed{82.5\\ \\mathrm{m}\\ \\text{east}}' && now.fboxCount === 3, `reaction step 10: total stopping distance wrong (${JSON.stringify(c?.lineSources)})`);
+        check(now.totalLines === 12 && now.fboxCount === 3, `reaction final: expected 12 math lines and 3 boxes, got ${now.totalLines}/${now.fboxCount}`);
+      }
+    },
+  });
+  check(reactionRun.flipCount >= 4, `desktop reaction: expected at least 4 bubble relocations, got ${reactionRun.flipCount}`);
+  await finishAndReturnToLibrary(page, { steps: 10, side: '1 side question', title: 'Reaction Time & Braking Distance', shotName: 'desktop-reaction-finish.png' });
+
+  // --- Position-Time Graph
+  await page.locator('[data-problem-id="position-time-graph"]').click();
+  await waitForProblem(page, 'position-time-graph');
+  const posGraphShots = {
+    0: 'desktop-posgraph-01-read.png',
+    1: 'desktop-posgraph-02-annotate.png',
+    2: 'desktop-posgraph-03-rest.png',
+    5: 'desktop-posgraph-06-distance.png',
+    7: 'desktop-posgraph-08-displacement.png',
+    8: 'desktop-posgraph-09-side-question.png',
+  };
+  const posGraphRun = await walkForward(page, POSGRAPH, {
+    label: 'desktop',
+    shots: posGraphShots,
+    after: async (p, i) => {
+      const now = await inspect(p);
+      const part = (id) => now.sections.find((s) => s.part === id);
+      if (i === 0) {
+        check(now.bubbleContext === 'statement' && now.annotated.length === 0 && now.totalAnnot === 3 && now.sections.length === 5, 'posgraph step 1: clean start with five sections expected');
+        check(now.figureCount === 1 && /Position-time graph\./.test(now.figureAlt) && /from 2 to 6 s/.test(now.figureAlt), `posgraph step 1: statement figure or alt missing (${now.figureCount} / ${now.figureAlt})`);
+        const prompts = now.sections.map((s) => s.promptText);
+        check(
+          prompts[0] === 'During which time interval is the object at rest?' &&
+            prompts[1] === 'During which time interval does the object have the greatest speed?' &&
+            prompts[2] === 'At what time does the object turn around?' &&
+            /^Calculate the total distance traveled from/i.test(prompts[3]) &&
+            /^Calculate the total displacement from/i.test(prompts[4]),
+          `posgraph step 1: prompts wrong (${prompts.join(' | ')})`,
+        );
+      }
+      if (i === 1) {
+        check(now.bubbleContext === 'statement' && now.annotated.join(',') === 'atrest,distance,displacement', `posgraph step 2: annotations wrong (${JSON.stringify(now.annotated)})`);
+        check(now.annotatedInStatement.length === 0 && now.annotatedInPrompts.join(',') === 'atrest,distance,displacement', `posgraph step 2: annotations should live in prompts (${now.annotatedInStatement} / ${now.annotatedInPrompts})`);
+        check(now.annotationSourceByKey.atrest === '\\overset{v=0}{\\underline{\\text{at rest}}}' && now.annotationSourceByKey.distance === '\\overset{d}{\\underline{\\text{distance}}}' && now.annotationSourceByKey.displacement === '\\overset{\\Delta x}{\\underline{\\text{displacement}}}', 'posgraph step 2: annotation sources wrong');
+      }
+      if (i === 2) {
+        const a = part('a');
+        check(a?.lines === 0 && a?.texts === 1 && /At rest from/.test(a.textSources[0]) && /2\.0\\s*s|2\.0 s/.test(a.textSources[0]), `posgraph step 3: at-rest answer wrong (${a?.textSources[0]})`);
+      }
+      if (i === 3) {
+        const b = part('b');
+        check(b?.texts === 1 && /Greatest speed from/.test(b.textSources[0]) && /6\.0/.test(b.textSources[0]) && /9\.0/.test(b.textSources[0]), `posgraph step 4: greatest-speed answer wrong (${b?.textSources[0]})`);
+      }
+      if (i === 4) {
+        const c = part('c');
+        check(c?.texts === 1 && /turns around at/.test(c.textSources[0]) && /6\.0/.test(c.textSources[0]), `posgraph step 5: turnaround answer wrong (${c?.textSources[0]})`);
+      }
+      if (i === 5) {
+        const d = part('d');
+        check(d?.lines === 5 && d.lineSources[0] === 'd_1=0\\ \\mathrm{m}' && d.lineSources[1] === 'd_2=6.0\\ \\mathrm{m}-2.0\\ \\mathrm{m}=4.0\\ \\mathrm{m}' && d.lineSources[2] === 'd_3=6.0\\ \\mathrm{m}-0\\ \\mathrm{m}=6.0\\ \\mathrm{m}' && d.lineSources[3] === 'd=0\\ \\mathrm{m}+4.0\\ \\mathrm{m}+6.0\\ \\mathrm{m}=10\\ \\mathrm{m}' && d.lineSources[4] === 'd=\\boxed{10\\ \\mathrm{m}}' && now.fboxCount === 1, `posgraph step 6: total distance solution wrong (${JSON.stringify(d?.lineSources)})`);
+      }
+      if (i === 6) check(part('e')?.lines === 1 && part('e').lineSources[0] === '\\Delta x=x-x_0', 'posgraph step 7: displacement equation wrong');
+      if (i === 7) {
+        const e = part('e');
+        check(e?.lines === 3 && e.lineSources[1] === '\\Delta x=0\\ \\mathrm{m}-2.0\\ \\mathrm{m}=-2.0\\ \\mathrm{m}' && e.lineSources[2] === '\\Delta x=\\boxed{2.0\\ \\mathrm{m}\\ \\text{west}}' && now.fboxCount === 2, `posgraph step 8: displacement answer wrong (${JSON.stringify(e?.lineSources)})`);
+      }
+      if (i === 8) {
+        const e = part('e');
+        check(now.bubbleSide && now.bubbleSectionPart === 'e' && e?.lines === 3, 'posgraph step 9: side question should sit inside part (e) and add no work');
+        check(/Displacement compares only the final position with the start\./.test(now.bubbleVisibleText) && !/Distance counts/i.test(now.bubbleVisibleText) && !/cancels/i.test(now.bubbleVisibleText), `posgraph step 9: side question should only define displacement (${now.bubbleVisibleText})`);
+        check(now.totalLines === 8 && now.fboxCount === 2, `posgraph final: expected 8 math lines and 2 boxes, got ${now.totalLines}/${now.fboxCount}`);
+      }
+    },
+  });
+  check(posGraphRun.flipCount >= 4, `desktop posgraph: expected at least 4 bubble relocations, got ${posGraphRun.flipCount}`);
+  await finishAndReturnToLibrary(page, { steps: 9, side: '1 side question', title: 'Position-Time Graph', shotName: 'desktop-posgraph-finish.png' });
+
+  // --- Velocity-Time Graph
+  await page.locator('[data-problem-id="velocity-time-graph"]').click();
+  await waitForProblem(page, 'velocity-time-graph');
+  const velGraphShots = {
+    0: 'desktop-velgraph-01-read.png',
+    1: 'desktop-velgraph-02-annotate.png',
+    2: 'desktop-velgraph-03-speed-up.png',
+    5: 'desktop-velgraph-06-acceleration.png',
+    8: 'desktop-velgraph-09-area.png',
+    9: 'desktop-velgraph-10-side-question.png',
+  };
+  const velGraphRun = await walkForward(page, VELGRAPH, {
+    label: 'desktop',
+    shots: velGraphShots,
+    after: async (p, i) => {
+      const now = await inspect(p);
+      const part = (id) => now.sections.find((s) => s.part === id);
+      if (i === 0) {
+        check(now.bubbleContext === 'statement' && now.annotated.length === 0 && now.totalAnnot === 3 && now.sections.length === 5, 'velgraph step 1: clean start with five sections expected');
+        check(now.figureCount === 1 && /Velocity-time graph\./.test(now.figureAlt) && /from 2 to 5 s/.test(now.figureAlt), `velgraph step 1: statement figure or alt missing (${now.figureCount} / ${now.figureAlt})`);
+        const prompts = now.sections.map((s) => s.promptText);
+        check(
+          prompts[0] === 'During which time interval is the cyclist speeding up?' &&
+            prompts[1] === 'During which time interval is the cyclist slowing down?' &&
+            /^During which time interval does the cyclist move at constant velocity\?$/.test(prompts[2]) &&
+            /^Calculate the acceleration for the interval/i.test(prompts[3]) &&
+            /^Calculate the cyclist's displacement from/i.test(prompts[4]),
+          `velgraph step 1: prompts wrong (${prompts.join(' | ')})`,
+        );
+      }
+      if (i === 1) {
+        check(now.bubbleContext === 'statement' && now.annotated.join(',') === 'constant,acceleration,displacement', `velgraph step 2: annotations wrong (${JSON.stringify(now.annotated)})`);
+        check(now.annotatedInStatement.length === 0 && now.annotatedInPrompts.join(',') === 'constant,acceleration,displacement', `velgraph step 2: annotations should live in prompts (${now.annotatedInStatement} / ${now.annotatedInPrompts})`);
+        check(now.annotationSourceByKey.constant === '\\overset{a=0}{\\underline{\\text{constant velocity}}}' && now.annotationSourceByKey.acceleration === '\\overset{a}{\\underline{\\text{acceleration}}}' && now.annotationSourceByKey.displacement === '\\overset{\\Delta x}{\\underline{\\text{displacement}}}', 'velgraph step 2: annotation sources wrong');
+      }
+      if (i === 2) {
+        const a = part('a');
+        check(a?.texts === 1 && /speeds up from/.test(a.textSources[0]) && /2\.0/.test(a.textSources[0]), `velgraph step 3: speeding-up interval wrong (${a?.textSources[0]})`);
+      }
+      if (i === 3) {
+        const b = part('b');
+        check(b?.texts === 1 && /slows down from/.test(b.textSources[0]) && /5\.0/.test(b.textSources[0]) && /7\.0/.test(b.textSources[0]), `velgraph step 4: slowing-down interval wrong (${b?.textSources[0]})`);
+      }
+      if (i === 4) {
+        const c = part('c');
+        check(c?.texts === 1 && /Constant velocity from/.test(c.textSources[0]) && /2\.0/.test(c.textSources[0]) && /5\.0/.test(c.textSources[0]), `velgraph step 5: constant-velocity interval wrong (${c?.textSources[0]})`);
+      }
+      if (i === 5) check(part('d')?.lines === 1 && part('d').lineSources[0] === 'a=\\frac{\\Delta v}{t}=\\frac{v-v_0}{t}', 'velgraph step 6: slope equation wrong');
+      if (i === 6) {
+        const d = part('d');
+        check(d?.lines === 3 && d.lineSources[1] === 'a=\\frac{4.0\\ \\frac{\\mathrm{m}}{\\mathrm{s}}-0}{2.0\\ \\mathrm{s}}=2.0\\ \\frac{\\mathrm{m}}{\\mathrm{s^2}}' && d.lineSources[2] === 'a=\\boxed{2.0\\ \\frac{\\mathrm{m}}{\\mathrm{s^2}}\\ \\text{east}}' && now.fboxCount === 1, `velgraph step 7: acceleration solution wrong (${JSON.stringify(d?.lineSources)})`);
+      }
+      if (i === 7) check(part('e')?.lines === 1 && part('e').lineSources[0] === '\\Delta x=\\frac{1}{2}(b_1+b_2)h', 'velgraph step 8: trapezoid area equation wrong');
+      if (i === 8) {
+        const e = part('e');
+        check(
+          e?.lines === 4 &&
+            e.lineSources[1] === '\\Delta x=\\frac{1}{2}(7.0\\ \\mathrm{s}+3.0\\ \\mathrm{s})\\left(4.0\\ \\frac{\\mathrm{m}}{\\mathrm{s}}\\right)' &&
+            e.lineSources[2] === '\\Delta x=\\frac{1}{2}(10.0\\ \\mathrm{s})\\left(4.0\\ \\frac{\\mathrm{m}}{\\mathrm{s}}\\right)=20\\ \\mathrm{m}' &&
+            e.lineSources[3] === '\\Delta x=\\boxed{20\\ \\mathrm{m}\\ \\text{east}}' &&
+            now.fboxCount === 2,
+          `velgraph step 9: trapezoid area solution wrong (${JSON.stringify(e?.lineSources)})`,
+        );
+      }
+      if (i === 9) {
+        const e = part('e');
+        check(now.bubbleSide && now.bubbleSectionPart === 'e' && e?.lines === 4, 'velgraph step 10: side question should sit inside part (e) and add no work');
+        check(/Area is velocity multiplied by time/i.test(now.bubbleVisibleText) && /displacement/i.test(now.bubbleVisibleText), `velgraph step 10: side question should explain area as displacement (${now.bubbleVisibleText})`);
+        check(now.totalLines === 7 && now.fboxCount === 2, `velgraph final: expected 7 math lines and 2 boxes, got ${now.totalLines}/${now.fboxCount}`);
+      }
+    },
+  });
+  check(velGraphRun.flipCount >= 4, `desktop velgraph: expected at least 4 bubble relocations, got ${velGraphRun.flipCount}`);
+  await finishAndReturnToLibrary(page, { steps: 10, side: '1 side question', title: 'Velocity-Time Graph', shotName: 'desktop-velgraph-finish.png' });
 
   const allSolved = await page.evaluate(() => JSON.parse(localStorage.getItem('solver:completed:v1') || '[]'));
   for (const id of EXPECTED_LIBRARY_ORDER) {
     check(allSolved.includes(id), `completed storage missing ${id}: ${JSON.stringify(allSolved)}`);
     const cls = await page.locator(`[data-problem-id="${id}"]`).getAttribute('class');
-    check(cls.includes('is-done'), `library after all eight finishes: ${id} card should be solved`);
+    check(cls.includes('is-done'), `library after all 14 finishes: ${id} card should be solved`);
   }
-  check((await page.locator('.solved-badge').count()) === problems.length, 'library after all eight finishes: every card should show a solved badge');
+  check((await page.locator('.solved-badge').count()) === problems.length, 'library after all 14 finishes: every card should show a solved badge');
   await shot(page, 'desktop-library-all-solved.png', { fullPage: true });
 }
 
@@ -1612,6 +2016,8 @@ async function mobilePass(browser, base) {
   });
   check(modalBox.top >= 0 && modalBox.bottom <= 844, `mobile finish modal: outside viewport (${JSON.stringify(modalBox)})`);
   check(modalBox.overflowX <= 1, `mobile finish modal: horizontal overflow ${modalBox.overflowX}px`);
+  const liftedMobilePrimary = await page.locator('.finish-actions .btn-primary').innerText();
+  check(/Back to all problems/i.test(liftedMobilePrimary), `mobile lifted finish: last problem primary action should return to all problems, got "${liftedMobilePrimary}"`);
   await shot(page, 'mobile-lifted-finish.png');
   await page.locator('#finish-close').click();
   await page.waitForSelector('.finish-card', { state: 'detached' });
@@ -1727,6 +2133,7 @@ async function mobilePass(browser, base) {
   check((await page.locator('.solved-badge').count()) === 4, 'mobile library: four problems should be solved before the new problems');
 
   await mobileNewProblems(page);
+  await mobileKinProblems(page);
 
   await context.close();
   return errors;
@@ -1778,7 +2185,7 @@ async function mobileNewProblems(page) {
     },
   });
   check(elevatorRun.flipCount >= 3, `mobile elevator: expected bubble movement, got ${elevatorRun.flipCount}`);
-  await finishMobileAndReturn(page, { steps: 11, side: '1 side question', title: 'Elevator Scale', index: 4, shotName: 'mobile-elevator-finish.png' });
+  await finishMobileAndReturn(page, { steps: 11, side: '1 side question', title: 'Elevator Scale', index: 9, shotName: 'mobile-elevator-finish.png' });
 
   // Friction Coefficients
   await page.locator('[data-problem-id="friction-coefficients"]').click();
@@ -1807,7 +2214,7 @@ async function mobileNewProblems(page) {
     },
   });
   check(coeffRun.flipCount >= 5, `mobile coeff: expected bubble movement, got ${coeffRun.flipCount}`);
-  await finishMobileAndReturn(page, { steps: 18, side: '1 side question', title: 'Friction Coefficients', index: 5, shotName: 'mobile-coeff-finish.png' });
+  await finishMobileAndReturn(page, { steps: 18, side: '1 side question', title: 'Friction Coefficients', index: 8, shotName: 'mobile-coeff-finish.png' });
 
   // Universal Gravitation
   await page.locator('[data-problem-id="universal-gravitation"]').click();
@@ -1834,7 +2241,7 @@ async function mobileNewProblems(page) {
     },
   });
   check(gravRun.flipCount >= 3, `mobile grav: expected bubble movement, got ${gravRun.flipCount}`);
-  await finishMobileAndReturn(page, { steps: 11, side: '1 side question', title: 'Universal Gravitation', index: 6, shotName: 'mobile-grav-finish.png' });
+  await finishMobileAndReturn(page, { steps: 11, side: '1 side question', title: 'Universal Gravitation', index: 7, shotName: 'mobile-grav-finish.png' });
 
   // Moments Balance
   await page.locator('[data-problem-id="moments-balance"]').click();
@@ -1859,8 +2266,154 @@ async function mobileNewProblems(page) {
     },
   });
   check(momentRun.flipCount >= 4, `mobile moments: expected bubble movement, got ${momentRun.flipCount}`);
-  await finishMobileAndReturn(page, { steps: 12, side: '1 side question', title: 'Moments Balance', index: 7, shotName: 'mobile-moments-finish.png' });
-  check((await page.locator('.solved-badge').count()) === problems.length, 'mobile library: every problem should be solved after all eight passes');
+  await finishMobileAndReturn(page, { steps: 12, side: '1 side question', title: 'Moments Balance', index: 6, shotName: 'mobile-moments-finish.png' });
+  check((await page.locator('.solved-badge').count()) === 8, 'mobile library: eight problems should be solved after the FOR walkthroughs');
+}
+
+async function mobileKinProblems(page) {
+  // Three Intervals Cyclist Trip
+  await page.locator('[data-problem-id="three-leg-cyclist"]').click();
+  await waitForProblem(page, 'three-leg-cyclist');
+  const cyclistShots = {
+    0: 'mobile-cyclist-01-read.png',
+    1: 'mobile-cyclist-02-annotate.png',
+    3: 'mobile-cyclist-04-distance.png',
+    9: 'mobile-cyclist-10-displacement.png',
+    10: 'mobile-cyclist-11-side-question.png',
+    13: 'mobile-cyclist-14-explain.png',
+  };
+  const cyclistRun = await walkForward(page, CYCLIST, {
+    label: 'mobile',
+    mobile: true,
+    shots: cyclistShots,
+    after: async (p, i) => {
+      const now = await inspect(p);
+      if (i === 0) check(now.annotated.length === 0 && now.totalAnnot === 6 && now.sections.length === 5, 'mobile cyclist step 1: clean start with five sections expected');
+      if (i === 13) {
+        const e = now.sections.find((s) => s.part === 'e');
+        check(now.fboxCount === 4 && now.totalLines === 14 && e?.texts === 2, 'mobile cyclist final: 14 math lines, 2 written lines, and 4 boxes expected');
+      }
+    },
+  });
+  check(cyclistRun.flipCount >= 5, `mobile cyclist: expected bubble movement, got ${cyclistRun.flipCount}`);
+  await finishMobileAndReturn(page, { steps: 14, side: '1 side question', title: 'Three Intervals Cyclist Trip', index: 5, shotName: 'mobile-cyclist-finish.png' });
+
+  // Go-Kart Slowing Down
+  await page.locator('[data-problem-id="gokart-motion"]').click();
+  await waitForProblem(page, 'gokart-motion');
+  const gokartShots = {
+    0: 'mobile-gokart-01-read.png',
+    1: 'mobile-gokart-02-annotate.png',
+    3: 'mobile-gokart-04-acceleration.png',
+    5: 'mobile-gokart-06-side-question.png',
+    7: 'mobile-gokart-08-distance.png',
+  };
+  const gokartRun = await walkForward(page, GOKART, {
+    label: 'mobile',
+    mobile: true,
+    shots: gokartShots,
+    after: async (p, i) => {
+      const now = await inspect(p);
+      if (i === 0) check(now.annotated.length === 0 && now.totalAnnot === 3 && now.sections.length === 3, 'mobile gokart step 1: clean start with three sections expected');
+      if (i === 7) check(now.fboxCount === 2 && now.totalLines === 7, 'mobile gokart final: 7 math lines and 2 boxes expected');
+    },
+  });
+  check(gokartRun.flipCount >= 3, `mobile gokart: expected bubble movement, got ${gokartRun.flipCount}`);
+  await finishMobileAndReturn(page, { steps: 8, side: '1 side question', title: 'Go-Kart Slowing Down', index: 4, shotName: 'mobile-gokart-finish.png' });
+
+  // Free-Fall Drop
+  await page.locator('[data-problem-id="free-fall-drop"]').click();
+  await waitForProblem(page, 'free-fall-drop');
+  const freefallShots = {
+    0: 'mobile-freefall-01-read.png',
+    1: 'mobile-freefall-02-annotate.png',
+    4: 'mobile-freefall-05-ground-speed.png',
+    7: 'mobile-freefall-08-height.png',
+  };
+  const freefallRun = await walkForward(page, FREEFALL, {
+    label: 'mobile',
+    mobile: true,
+    shots: freefallShots,
+    after: async (p, i) => {
+      const now = await inspect(p);
+      if (i === 0) check(now.annotated.length === 0 && now.totalAnnot === 4 && now.sections.length === 2, 'mobile freefall step 1: clean start with two sections expected');
+      if (i === 7) check(now.fboxCount === 2 && now.totalLines === 10, 'mobile freefall final: 10 math lines and 2 boxes expected');
+    },
+  });
+  check(freefallRun.flipCount >= 3, `mobile freefall: expected bubble movement, got ${freefallRun.flipCount}`);
+  await finishMobileAndReturn(page, { steps: 8, side: '', title: 'Free-Fall Drop', index: 3, shotName: 'mobile-freefall-finish.png' });
+
+  // Reaction Time & Braking Distance
+  await page.locator('[data-problem-id="reaction-braking"]').click();
+  await waitForProblem(page, 'reaction-braking');
+  const reactionShots = {
+    0: 'mobile-reaction-01-read.png',
+    1: 'mobile-reaction-02-annotate.png',
+    3: 'mobile-reaction-04-reaction-distance.png',
+    7: 'mobile-reaction-08-side-question.png',
+    9: 'mobile-reaction-10-total-distance.png',
+  };
+  const reactionRun = await walkForward(page, REACTION, {
+    label: 'mobile',
+    mobile: true,
+    shots: reactionShots,
+    after: async (p, i) => {
+      const now = await inspect(p);
+      if (i === 0) check(now.annotated.length === 0 && now.totalAnnot === 3 && now.sections.length === 3, 'mobile reaction step 1: clean start with three sections expected');
+      if (i === 9) check(now.fboxCount === 3 && now.totalLines === 12, 'mobile reaction final: 12 math lines and 3 boxes expected');
+    },
+  });
+  check(reactionRun.flipCount >= 3, `mobile reaction: expected bubble movement, got ${reactionRun.flipCount}`);
+  await finishMobileAndReturn(page, { steps: 10, side: '1 side question', title: 'Reaction Time & Braking Distance', index: 2, shotName: 'mobile-reaction-finish.png' });
+
+  // Position-Time Graph
+  await page.locator('[data-problem-id="position-time-graph"]').click();
+  await waitForProblem(page, 'position-time-graph');
+  const posGraphShots = {
+    0: 'mobile-posgraph-01-read.png',
+    1: 'mobile-posgraph-02-annotate.png',
+    2: 'mobile-posgraph-03-rest.png',
+    5: 'mobile-posgraph-06-distance.png',
+    7: 'mobile-posgraph-08-displacement.png',
+    8: 'mobile-posgraph-09-side-question.png',
+  };
+  const posGraphRun = await walkForward(page, POSGRAPH, {
+    label: 'mobile',
+    mobile: true,
+    shots: posGraphShots,
+    after: async (p, i) => {
+      const now = await inspect(p);
+      if (i === 0) check(now.annotated.length === 0 && now.figureCount === 1 && now.sections.length === 5, 'mobile posgraph step 1: graph and five empty sections expected');
+      if (i === 8) check(now.fboxCount === 2 && now.totalLines === 8, 'mobile posgraph final: 8 math lines and 2 boxes expected');
+    },
+  });
+  check(posGraphRun.flipCount >= 4, `mobile posgraph: expected bubble movement, got ${posGraphRun.flipCount}`);
+  await finishMobileAndReturn(page, { steps: 9, side: '1 side question', title: 'Position-Time Graph', index: 1, shotName: 'mobile-posgraph-finish.png' });
+
+  // Velocity-Time Graph
+  await page.locator('[data-problem-id="velocity-time-graph"]').click();
+  await waitForProblem(page, 'velocity-time-graph');
+  const velGraphShots = {
+    0: 'mobile-velgraph-01-read.png',
+    1: 'mobile-velgraph-02-annotate.png',
+    2: 'mobile-velgraph-03-speed-up.png',
+    6: 'mobile-velgraph-07-acceleration.png',
+    8: 'mobile-velgraph-09-area.png',
+    9: 'mobile-velgraph-10-side-question.png',
+  };
+  const velGraphRun = await walkForward(page, VELGRAPH, {
+    label: 'mobile',
+    mobile: true,
+    shots: velGraphShots,
+    after: async (p, i) => {
+      const now = await inspect(p);
+      if (i === 0) check(now.annotated.length === 0 && now.figureCount === 1 && now.sections.length === 5, 'mobile velgraph step 1: graph and five empty sections expected');
+      if (i === 9) check(now.fboxCount === 2 && now.totalLines === 7, 'mobile velgraph final: 7 math lines and 2 boxes expected');
+    },
+  });
+  check(velGraphRun.flipCount >= 4, `mobile velgraph: expected bubble movement, got ${velGraphRun.flipCount}`);
+  await finishMobileAndReturn(page, { steps: 10, side: '1 side question', title: 'Velocity-Time Graph', index: 0, shotName: 'mobile-velgraph-finish.png' });
+  check((await page.locator('.solved-badge').count()) === problems.length, 'mobile library: every problem should be solved after all 14 passes');
 }
 
 // ---------------------------------------------------------------------------
@@ -1907,6 +2460,25 @@ async function responsivePass(browser, base) {
     { width: 360, height: 740, id: 'moments-balance', problem: MOMENTS, step: 1, total: 12, shot: 'viewport-360x740-moments-read.png', stacked: true, title: 'Moments Balance' },
     { width: 360, height: 740, id: 'moments-balance', problem: MOMENTS, step: 6, total: 12, shot: 'viewport-360x740-moments-signed.png', stacked: true, title: 'Moments Balance' },
     { width: 360, height: 740, id: 'moments-balance', problem: MOMENTS, step: 12, total: 12, shot: 'viewport-360x740-moments-final.png', stacked: true, title: 'Moments Balance' },
+    { width: 1366, height: 768, id: 'three-leg-cyclist', problem: CYCLIST, step: 14, total: 14, shot: 'viewport-1366x768-cyclist-final.png', stacked: false, title: 'Three Intervals Cyclist Trip' },
+    { width: 1024, height: 768, id: 'three-leg-cyclist', problem: CYCLIST, step: 10, total: 14, shot: 'viewport-1024x768-cyclist-displacement.png', stacked: false, title: 'Three Intervals Cyclist Trip' },
+    { width: 768, height: 1024, id: 'position-time-graph', problem: POSGRAPH, step: 1, total: 9, shot: 'viewport-768x1024-posgraph-read.png', stacked: true, title: 'Position-Time Graph' },
+    { width: 768, height: 1024, id: 'velocity-time-graph', problem: VELGRAPH, step: 9, total: 10, shot: 'viewport-768x1024-velgraph-area.png', stacked: true, title: 'Velocity-Time Graph' },
+    { width: 360, height: 740, id: 'three-leg-cyclist', problem: CYCLIST, step: 1, total: 14, shot: 'viewport-360x740-cyclist-read.png', stacked: true, title: 'Three Intervals Cyclist Trip' },
+    { width: 360, height: 740, id: 'three-leg-cyclist', problem: CYCLIST, step: 10, total: 14, shot: 'viewport-360x740-cyclist-displacement.png', stacked: true, title: 'Three Intervals Cyclist Trip' },
+    { width: 360, height: 740, id: 'three-leg-cyclist', problem: CYCLIST, step: 14, total: 14, shot: 'viewport-360x740-cyclist-final.png', stacked: true, title: 'Three Intervals Cyclist Trip' },
+    { width: 360, height: 740, id: 'gokart-motion', problem: GOKART, step: 1, total: 8, shot: 'viewport-360x740-gokart-read.png', stacked: true, title: 'Go-Kart Slowing Down' },
+    { width: 360, height: 740, id: 'gokart-motion', problem: GOKART, step: 8, total: 8, shot: 'viewport-360x740-gokart-final.png', stacked: true, title: 'Go-Kart Slowing Down' },
+    { width: 360, height: 740, id: 'free-fall-drop', problem: FREEFALL, step: 1, total: 8, shot: 'viewport-360x740-freefall-read.png', stacked: true, title: 'Free-Fall Drop' },
+    { width: 360, height: 740, id: 'free-fall-drop', problem: FREEFALL, step: 8, total: 8, shot: 'viewport-360x740-freefall-final.png', stacked: true, title: 'Free-Fall Drop' },
+    { width: 360, height: 740, id: 'reaction-braking', problem: REACTION, step: 1, total: 10, shot: 'viewport-360x740-reaction-read.png', stacked: true, title: 'Reaction Time & Braking Distance' },
+    { width: 360, height: 740, id: 'reaction-braking', problem: REACTION, step: 10, total: 10, shot: 'viewport-360x740-reaction-final.png', stacked: true, title: 'Reaction Time & Braking Distance' },
+    { width: 360, height: 740, id: 'position-time-graph', problem: POSGRAPH, step: 1, total: 9, shot: 'viewport-360x740-posgraph-read.png', stacked: true, title: 'Position-Time Graph' },
+    { width: 360, height: 740, id: 'position-time-graph', problem: POSGRAPH, step: 6, total: 9, shot: 'viewport-360x740-posgraph-distance.png', stacked: true, title: 'Position-Time Graph' },
+    { width: 360, height: 740, id: 'position-time-graph', problem: POSGRAPH, step: 9, total: 9, shot: 'viewport-360x740-posgraph-final.png', stacked: true, title: 'Position-Time Graph' },
+    { width: 360, height: 740, id: 'velocity-time-graph', problem: VELGRAPH, step: 1, total: 10, shot: 'viewport-360x740-velgraph-read.png', stacked: true, title: 'Velocity-Time Graph' },
+    { width: 360, height: 740, id: 'velocity-time-graph', problem: VELGRAPH, step: 9, total: 10, shot: 'viewport-360x740-velgraph-area.png', stacked: true, title: 'Velocity-Time Graph' },
+    { width: 360, height: 740, id: 'velocity-time-graph', problem: VELGRAPH, step: 10, total: 10, shot: 'viewport-360x740-velgraph-final.png', stacked: true, title: 'Velocity-Time Graph' },
   ];
 
   for (const c of cases) {

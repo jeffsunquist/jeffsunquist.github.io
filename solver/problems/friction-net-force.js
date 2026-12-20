@@ -162,7 +162,7 @@ export default {
       part: 'b',
       phase: 'solve',
       title: 'Substitute values',
-      say: raw`Substitute \(F_{net}=20\ \mathrm{N}\) and \(F_{push}=55\ \mathrm{N}\), using parentheses: \(F_f=(20\ \mathrm{N})-(55\ \mathrm{N})=-35\ \mathrm{N}\).`,
+      say: raw`Substitute the net force and the push force, using parentheses around each value. Keep the sign of the result for the next step.`,
       work: [{ type: 'math', tex: raw`F_f=(20\ \mathrm{N})-(55\ \mathrm{N})=-35\ \mathrm{N}` }],
     },
     {
@@ -185,7 +185,7 @@ export default {
       part: 'b',
       phase: 'check',
       title: 'Check with the vector sum',
-      say: raw`Add the individual forces with their signs: \(55\ \mathrm{N}+(-35\ \mathrm{N})=20\ \mathrm{N}\) to the right, matching the given net force.`,
+      say: raw`Check: the push and friction combine to give the original net force to the right, so the magnitude and direction are consistent.`,
       work: [
         {
           type: 'math',

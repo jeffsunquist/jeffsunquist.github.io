@@ -205,7 +205,7 @@ export default {
       part: 'd',
       phase: 'solve',
       title: 'Substitute signed values',
-      say: raw`Substitute \(F_{net}=24\ \mathrm{N}\) and \(F_g=-118\ \mathrm{N}\), keeping the negative sign in parentheses. Subtracting a negative is the same as adding: \(24\ \mathrm{N}+118\ \mathrm{N}\).`,
+      say: raw`Substitute the net force and the signed weight, keeping the negative sign in parentheses. Subtracting a negative is the same as adding.`,
       work: [
         { type: 'math', tex: raw`F_T=(24\ \mathrm{N})-(-118\ \mathrm{N})` },
         { type: 'math', tex: raw`F_T=24\ \mathrm{N}+118\ \mathrm{N}` },
@@ -217,7 +217,7 @@ export default {
       part: 'd',
       phase: 'check',
       title: 'State and check tension',
-      say: raw`Tension is \(142\ \mathrm{N}\) upward. Check: \(F_T+F_g=142\ \mathrm{N}+(-118\ \mathrm{N})=24\ \mathrm{N}\) upward, matching part (c). Tension is also greater than weight, as it must be for an upward acceleration.`,
+      say: raw`Tension is \(142\ \mathrm{N}\) upward. Check: the tension exceeds the \(118\ \mathrm{N}\) weight, as it must for an upward acceleration, and adding the signed forces returns the net force from part (c).`,
       work: [
         {
           type: 'math',

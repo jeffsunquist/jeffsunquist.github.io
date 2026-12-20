@@ -495,6 +495,23 @@
 
     .card[hidden] { display: none; }
 
+    .card.coming-soon {
+      border-style: dashed;
+      border-left-style: solid;
+      background: #fbfaf6;
+      opacity: 0.72;
+      cursor: default;
+    }
+
+    .card.coming-soon:hover {
+      transform: none;
+      box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+    }
+
+    .card.coming-soon .card-title {
+      color: var(--muted);
+    }
+
     .card-icon {
       flex: 0 0 auto;
       width: 44px;
@@ -654,8 +671,8 @@
 
           <a class="solver-cta" href="/solver/">
             <span class="solver-cta-kicker">Interactive practice</span>
-            <span class="solver-cta-title">FOR FRQ Problem Solver</span>
-            <span class="solver-cta-copy">Step through forces FRQs one click at a time, with free-body diagrams, equations, and speech-bubble explanations.</span>
+            <span class="solver-cta-title">Physics FRQ Problem Solver</span>
+            <span class="solver-cta-copy">Step through forces and kinematics FRQs one click at a time, with free-body diagrams, motion graphs, equations, and speech-bubble explanations.</span>
             <span class="solver-cta-action">Open the Solver <span aria-hidden="true">→</span></span>
           </a>
         </div>
@@ -744,11 +761,27 @@
       <div class="columns">
         <div class="column" data-grade="6">
           <h3><span class="grade-dot"></span>Grade 6</h3>
-          <div class="cards" id="lessons-g6"></div>
+          <div class="cards" id="lessons-g6">
+            <div class="card lesson coming-soon" role="note" aria-label="ENE lessons coming soon">
+              <span class="card-icon" aria-hidden="true"><span class="card-glyph" style="--icon:url(/icons/ENE-L01.svg)"></span></span>
+              <div class="card-body">
+                <div class="card-top"><span class="code">ENE</span></div>
+                <h4 class="card-title">Coming soon...</h4>
+              </div>
+            </div>
+          </div>
         </div>
         <div class="column" data-grade="7">
           <h3><span class="grade-dot"></span>Grade 7</h3>
-          <div class="cards" id="lessons-g7"></div>
+          <div class="cards" id="lessons-g7">
+            <div class="card lesson coming-soon" role="note" aria-label="ENE lessons coming soon">
+              <span class="card-icon" aria-hidden="true"><span class="card-glyph" style="--icon:url(/icons/ENE-L01.svg)"></span></span>
+              <div class="card-body">
+                <div class="card-top"><span class="code">ENE</span></div>
+                <h4 class="card-title">Coming soon...</h4>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -777,6 +810,26 @@
   <script>
     const LESSONS = __LESSONS_JSON__;
     const SIMS = __SIMS_JSON__;
+
+    /* Lessons: reverse chronological order (ENE, FOR, KIN, SCI; newest lesson first).
+       ENE decks are hidden from the home page for now and represented by the
+       "Coming soon..." card in each grade column. */
+    const TOPIC_ORDER = { ENE: 0, FOR: 1, KIN: 2, SCI: 3 };
+    const HIDDEN_TOPICS = { ENE: true };
+    function topicOf(code) {
+      return String(code || '').split('-')[0];
+    }
+    LESSONS.sort(function (a, b) {
+      const ta = topicOf(a.code), tb = topicOf(b.code);
+      const ao = Object.prototype.hasOwnProperty.call(TOPIC_ORDER, ta) ? TOPIC_ORDER[ta] : 99;
+      const bo = Object.prototype.hasOwnProperty.call(TOPIC_ORDER, tb) ? TOPIC_ORDER[tb] : 99;
+      if (ao !== bo) return ao - bo;
+      if (a.lesson !== b.lesson) return b.lesson - a.lesson;
+      return String(b.slug).localeCompare(String(a.slug));
+    });
+    const VISIBLE_LESSONS = LESSONS.filter(function (l) {
+      return !HIDDEN_TOPICS[topicOf(l.code)];
+    });
 
     /* --- Icons: standalone monochrome SVGs in public/icons/, tinted via CSS mask --- */
 
@@ -832,8 +885,8 @@
       items.forEach(function (it) { box.appendChild(make(it)); });
     }
 
-    fill('lessons-g6', LESSONS.filter(function (l) { return l.g6; }), lessonCard);
-    fill('lessons-g7', LESSONS.filter(function (l) { return l.g7; }), lessonCard);
+    fill('lessons-g6', VISIBLE_LESSONS.filter(function (l) { return l.g6; }), lessonCard);
+    fill('lessons-g7', VISIBLE_LESSONS.filter(function (l) { return l.g7; }), lessonCard);
     fill('sims-g6', SIMS.filter(function (s) { return s.g6; }), simCard);
     fill('sims-g7', SIMS.filter(function (s) { return s.g7; }), simCard);
 

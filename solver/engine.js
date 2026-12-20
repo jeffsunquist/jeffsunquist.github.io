@@ -1,4 +1,4 @@
-// Pure state derivation for the FOR FRQ Problem Solver.
+// Pure state derivation for the Physics FRQ Problem Solver.
 //
 // A problem is an ordered list of beats. Everything visible at step N is
 // derived from beats 0..N, so Next/Previous, the Steps drawer, and deep links
